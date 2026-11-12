@@ -1,0 +1,10 @@
+# Cloudflare Worker settings for the KindSkin Vent chat server.
+# The API key is NOT stored here — add it as a secret:  npx wrangler secret put ANTHROPIC_API_KEY
+name = "kindskin-vent-chat"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Websites allowed to talk to this server (comma-separated, no trailing slash).
+ALLOWED_ORIGINS = "https://mi3law.github.io,http://localhost:5173"
