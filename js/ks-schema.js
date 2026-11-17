@@ -19,7 +19,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const SCHEMA_VERSION = 3;
+  const SCHEMA_VERSION = 4;
 
   // Every localStorage key KindSkin uses.
   const KEYS = {
@@ -102,17 +102,43 @@
         tip: 'A gentle moisturizer usually helps. A doctor or pharmacist can tell you what it is.' }
     ],
     // How the person looks after their acne right now. KindSkin never assumes a treatment.
+    // Summary used by the engines: tracking only · products/treatments · prescribed
     careTypes: [
       { id: 'tracking',   label: 'Just tracking',         emoji: '📒', sub: 'No acne products or medicine right now' },
-      { id: 'otc',        label: 'Shop-bought products',  emoji: '🧴', sub: 'Washes, gels or creams from a pharmacy or shop' },
+      { id: 'otc',        label: 'Products or treatments', emoji: '🧴', sub: 'Acne washes, creams, gels or patches' },
       { id: 'prescribed', label: 'Prescribed medication', emoji: '💊', sub: 'Something a doctor prescribed for my skin' }
     ],
+    // What people actually use — pick as many as fit. group: basic · treat · rx · other · none
+    careItems: [
+      { id: 'cleanser',    label: 'Gentle face wash',            emoji: '🫧', sub: 'A mild cleanser from any shop',                    group: 'basic' },
+      { id: 'moisturizer', label: 'Moisturizer',                 emoji: '🧴', sub: 'A day or night cream',                              group: 'basic' },
+      { id: 'sunscreen',   label: 'Sunscreen',                   emoji: '🌞', sub: 'Any SPF',                                          group: 'basic' },
+      { id: 'acneWash',    label: 'Acne face wash',              emoji: '💧', sub: 'e.g. with salicylic acid or benzoyl peroxide',      group: 'treat' },
+      { id: 'spot',        label: 'Spot treatment or patches',   emoji: '🩹', sub: 'Spot gels, creams or pimple patches',               group: 'treat' },
+      { id: 'pharmacy',    label: 'Acne cream or gel',           emoji: '🧪', sub: 'From a pharmacy or shop, no prescription',          group: 'treat' },
+      { id: 'prescribed',  label: 'Prescribed by a doctor',      emoji: '💊', sub: 'Creams, gels or tablets a doctor gave me',          group: 'rx' },
+      { id: 'natural',     label: 'Home or natural remedies',    emoji: '🌿', sub: 'e.g. aloe vera',                                   group: 'other' },
+      { id: 'nothing',     label: 'Nothing yet — just tracking', emoji: '📒', sub: 'Totally fine — tracking is a great start',         group: 'none' }
+    ],
+    // There's no such thing as "normal" skin. Sensitivity is a separate yes/no (profile.sensitiveSkin).
     skinTypes: [
-      { id: 'oily',        label: 'Oily',        emoji: '✨' },
-      { id: 'dry',         label: 'Dry',         emoji: '🏜️' },
-      { id: 'combination', label: 'Combination', emoji: '🌗' },
-      { id: 'sensitive',   label: 'Sensitive',   emoji: '🌸' },
-      { id: 'normal',      label: 'Normal',      emoji: '🙂' }
+      { id: 'oily',        label: 'Oily',        emoji: '✨', sub: 'Shiny all over by midday' },
+      { id: 'dry',         label: 'Dry',         emoji: '🏜️', sub: 'Feels tight or flaky' },
+      { id: 'combination', label: 'Combination', emoji: '🌗', sub: 'Oily in some places, dry in others' },
+      { id: 'balanced',    label: 'Balanced',    emoji: '⚖️', sub: 'Not very oily or dry' }
+    ],
+    // For combination skin: how each face area usually feels
+    skinAreas: [
+      { id: 'forehead', label: 'Forehead', emoji: '🙆' },
+      { id: 'nose',     label: 'Nose',     emoji: '👃' },
+      { id: 'cheeks',   label: 'Cheeks',   emoji: '😊' },
+      { id: 'chin',     label: 'Chin',     emoji: '🫦' },
+      { id: 'jawline',  label: 'Jawline',  emoji: '🧏' }
+    ],
+    skinAreaStates: [
+      { id: 'oily', label: 'Oily', emoji: '💧' },
+      { id: 'dry', label: 'Dry', emoji: '🏜️' },
+      { id: 'balanced', label: 'Balanced', emoji: '⚖️' }
     ],
     cyclePhases: [
       { id: 'menstruation', name: 'Period',     label: 'Period',                    emoji: '🩸' },
@@ -154,6 +180,30 @@
         { id: 'moisturize', label: 'Moisturize', emoji: '💧', hint: 'Night moisturizer' }
       ]
     },
+    // How someone feels about a big day (both excitement and stress can matter)
+    eventFeelings: [
+      { id: 'excited',     label: 'Excited',                emoji: '🤩' },
+      { id: 'happy',       label: 'Happy',                  emoji: '😊' },
+      { id: 'confident',   label: 'Confident',              emoji: '😎' },
+      { id: 'calm',        label: 'Calm',                   emoji: '😌' },
+      { id: 'nervous',     label: 'Nervous',                emoji: '😬' },
+      { id: 'pressured',   label: 'Under pressure',         emoji: '🏋️' },
+      { id: 'overwhelmed', label: 'Overwhelmed',            emoji: '🌊' },
+      { id: 'skinWorry',   label: 'Worried about my skin',  emoji: '🪞' },
+      { id: 'judged',      label: 'Scared of being judged', emoji: '🫣' },
+      { id: 'tired',       label: 'Tired',                  emoji: '😴' }
+    ],
+    // Things around a big day that can affect acne (NIAMS / MedlinePlus / CDC)
+    eventFactors: [
+      { id: 'lessSleep',   label: 'Less sleep',                   emoji: '🌙' },
+      { id: 'newProducts', label: 'New makeup or products',       emoji: '💄' },
+      { id: 'sweat',       label: 'Lots of sweat or heat',        emoji: '💦' },
+      { id: 'gear',        label: 'Helmet, mask or tight gear',   emoji: '⛑️' },
+      { id: 'skippedCare', label: 'Skipped skincare',             emoji: '⏭️' },
+      { id: 'picking',     label: 'Picking or touching my face',  emoji: '🤏' },
+      { id: 'screens',     label: 'Late-night screens',           emoji: '📱' },
+      { id: 'routine',     label: 'Travel or a change of routine', emoji: '✈️' }
+    ],
     eventKinds: [
       { id: 'exam',   label: 'Exam or test',               emoji: '📝' },
       { id: 'school', label: 'Presentation / school event', emoji: '🎤' },
@@ -229,17 +279,36 @@
     };
   }
 
+  // Acne care: a list of what someone uses → one summary ('tracking' | 'otc' | 'prescribed') for the engines.
+  const LEGACY_CARE = { tracking: ['nothing'], otc: ['pharmacy'], prescribed: ['prescribed'] };
+  function careListOf(p) {
+    const list = Array.isArray(p.careList) ? pickIds(p.careList, TAXONOMY.careItems) : (LEGACY_CARE[p.care] || []);
+    return list.includes('nothing') && list.length > 1 ? list.filter(x => x !== 'nothing') : list;
+  }
+  function careSummary(list) {
+    if (!list.length) return null;
+    const group = id => (TAXONOMY.careItems.find(c => c.id === id) || {}).group;
+    if (list.some(id => group(id) === 'rx')) return 'prescribed';
+    if (list.some(id => group(id) === 'treat')) return 'otc';
+    return 'tracking';
+  }
+
   function normalizeProfile(p) {
     p = p && typeof p === 'object' ? p : {};
     return {
       schemaVersion: SCHEMA_VERSION,
-      skinType: oneOf(p.skinType, TAXONOMY.skinTypes),
+      // older saves: "normal" → balanced, "sensitive" → its own yes/no
+      skinType: oneOf(p.skinType === 'normal' ? 'balanced' : p.skinType, TAXONOMY.skinTypes),
+      sensitiveSkin: typeof p.sensitiveSkin === 'boolean' ? p.sensitiveSkin : p.skinType === 'sensitive',
+      skinAreas: Object.fromEntries(TAXONOMY.skinAreas
+        .map(a => [a.id, oneOf(p.skinAreas && p.skinAreas[a.id], TAXONOMY.skinAreaStates)]).filter(([, v]) => v)),
       sex: ['female', 'male', 'unspecified'].includes(p.sex) ? p.sex : 'unspecified',
       trackCycle: typeof p.trackCycle === 'boolean' ? p.trackCycle : null,
       cycleLength: clamp(Math.round(Number(p.cycleLength)) || 28, 21, 45),
       lastPeriodStart: isDateKey(p.lastPeriodStart) ? p.lastPeriodStart : null,
       labsEnabled: !!p.labsEnabled,
-      care: oneOf(p.care, TAXONOMY.careTypes),
+      careList: careListOf(p),
+      care: careSummary(careListOf(p)),
       medication: {
         name: String((p.medication && p.medication.name) || '').trim().slice(0, 40),
         times: [...new Set(strArr(p.medication && p.medication.times).filter(t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort().slice(0, 3)
@@ -265,6 +334,8 @@
     return profile.trackCycle === true;
   }
 
+  const level = v => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : clamp(Math.round(Number(v)), 1, 10));
+
   function normalizeEvent(ev) {
     if (!ev || !isDateKey(ev.date)) return null;
     const title = String(ev.title || '').trim().slice(0, 60);
@@ -274,6 +345,14 @@
       date: ev.date,
       title,
       kind: oneOf(ev.kind, TAXONOMY.eventKinds) || 'other',
+      // v4 · how it feels (1–10), key feelings, things around it, and countdown check-ins
+      excitement: level(ev.excitement),
+      stress: level(ev.stress),
+      feelings: pickIds(ev.feelings, TAXONOMY.eventFeelings),
+      factors: pickIds(ev.factors, TAXONOMY.eventFactors),
+      checkins: Object.fromEntries(['7', '3', '1', '0']
+        .filter(k => ev.checkins && ev.checkins[k] && typeof ev.checkins[k] === 'object')
+        .map(k => { const c = ev.checkins[k]; return [k, c.skipped ? { skipped: true } : { excitement: level(c.excitement), stress: level(c.stress), feelings: pickIds(c.feelings, TAXONOMY.eventFeelings), at: c.at || Date.now() }]; })),
       createdAt: ev.createdAt || Date.now(),
       demo: !!ev.demo
     };
@@ -327,6 +406,13 @@
       const logs = readArray(storage, KEYS.logs);
       if (logs) storage.setItem(KEYS.logs, JSON.stringify(logs.filter(e => e && isDateKey(e.date)).map(normalizeEntry)));
       if (!storage.getItem(KEYS.cdlqi)) storage.setItem(KEYS.cdlqi, '[]');
+    },
+    // v3 → v4: skin type "normal" becomes "balanced", "sensitive" becomes a yes/no, acne care becomes a list;
+    // events get excitement, stress, feelings, factors and countdown check-ins.
+    4(storage) {
+      try { const prof = JSON.parse(storage.getItem(KEYS.profile) || 'null'); if (prof) storage.setItem(KEYS.profile, JSON.stringify(normalizeProfile(prof))); } catch { /* leave it */ }
+      const evs = readArray(storage, KEYS.events);
+      if (evs) storage.setItem(KEYS.events, JSON.stringify(evs.map(normalizeEvent).filter(Boolean)));
     }
   };
 

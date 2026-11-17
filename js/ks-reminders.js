@@ -23,7 +23,7 @@
   const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const monthKeyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-  const monthName = mk => { const [y, m] = mk.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long' }); };
+  const monthName = mk => { const [y, m] = mk.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString((globalThis.KindSkinI18n || {}).locale, { month: 'long' }); };
 
   // Which month's report should we nudge about today (or null)?
   function reportMonthDue(now) {

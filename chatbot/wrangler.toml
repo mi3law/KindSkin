@@ -5,6 +5,13 @@ main = "worker.js"
 compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Site counters (page views + check-ins started). Create the storage once with:
+#   npx wrangler kv namespace create STATS
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "STATS"
+id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"
+
 [vars]
 # Websites allowed to talk to this server (comma-separated, no trailing slash).
 ALLOWED_ORIGINS = "https://mi3law.github.io,http://localhost:5173"

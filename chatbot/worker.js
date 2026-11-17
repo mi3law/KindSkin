@@ -4,8 +4,13 @@
 // index.html, anyone could copy it. This tiny server keeps the key,
 // checks every message, and passes the conversation to Claude.
 //
-//   website (js/vent-chat.js) ──POST {messages}──▶ this worker ──▶ Claude API
+//   website (js/vent-chat.js) ──POST {messages, lang, context?}──▶ this worker ──▶ Claude API
 //                                              ◀── {reply, risk} ◀──
+//
+// It also keeps two site counters (js/ks-stats.js), stored in Cloudflare KV:
+//   POST /hit   {"event":"view"|"checkin"}   → adds 1
+//   GET  /stats                              → {"views": n, "checkins": n}
+// No personal data is stored — just the two totals.
 //
 // Setup steps are in docs/INTEGRATION.md → "Deploy the Vent chat server".
 
@@ -17,6 +22,7 @@ const MODEL = "claude-opus-5-5";
 const MAX_TURNS = 20;          // only the most recent messages are sent
 const MAX_CHARS = 1500;        // per message
 const RATE_LIMIT = 20;         // requests per minute per visitor (best-effort)
+const MAX_CONTEXT = 1200;      // characters of check-in summary the app may send
 
 const SAFE_FALLBACK =
   "I'm here with you. I couldn't put a good reply together just now — could you tell me a bit more about what's going on? " +
@@ -56,6 +62,27 @@ function cleanHistory(raw) {
   return messages;
 }
 
+const COUNTERS = { view: "views", checkin: "checkins" };
+
+// Site counters. Needs the STATS KV namespace from wrangler.toml.
+async function handleStats(request, env, url, cors) {
+  if (!env.STATS) return json({ error: "stats_not_configured" }, 501, cors);
+  if (request.method === "GET" && url.pathname === "/stats") {
+    const [views, checkins] = await Promise.all(Object.values(COUNTERS).map(k => env.STATS.get(k)));
+    return json({ views: Number(views) || 0, checkins: Number(checkins) || 0 }, 200, { ...cors, "Cache-Control": "public, max-age=60" });
+  }
+  if (request.method === "POST" && url.pathname === "/hit") {
+    let event;
+    try { event = JSON.parse(await request.text()).event; } catch { return json({ error: "bad_json" }, 400, cors); }
+    const key = COUNTERS[event];
+    if (!key) return json({ error: "unknown_event" }, 400, cors);
+    const now = Number(await env.STATS.get(key)) || 0;   // simple counter: good enough for a student site
+    await env.STATS.put(key, String(now + 1));
+    return json({ ok: true }, 200, cors);
+  }
+  return json({ error: "not_found" }, 404, cors);
+}
+
 function json(body, status, cors) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...cors } });
 }
@@ -66,12 +93,17 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const cors = {
       "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0] || "",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Vary": "Origin"
     };
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    const url = new URL(request.url);
+    if (url.pathname === "/stats" || url.pathname === "/hit") {
+      if (request.method === "POST" && (!allowed.includes(origin) || rateLimited(request))) return json({ error: "not_allowed" }, 403, cors);
+      return handleStats(request, env, url, cors);
+    }
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, cors);
     if (!allowed.includes(origin)) return json({ error: "origin_not_allowed" }, 403, cors);
     if (rateLimited(request)) return json({ error: "rate_limited" }, 429, cors);
@@ -83,15 +115,22 @@ export default {
 
     // Screen on the server too — never trust the browser alone.
     const risk = Safety.screen(messages[messages.length - 1].content);
-    const note = SAFETY_NOTES[risk.level];
-    const requestMessages = note ? [...messages, { role: "system", content: note }] : messages;
+
+    // Notes for Sky, added as ONE system message after their latest message
+    // (keeps the cached start of the conversation the same every turn).
+    const notes = [];
+    if (SAFETY_NOTES[risk.level]) notes.push(SAFETY_NOTES[risk.level]);
+    if (body.lang === "ar") notes.push("The website is set to Arabic. Reply in Arabic unless they write to you in English.");
+    const context = typeof body.context === "string" ? body.context.replace(/[<>]/g, "").trim().slice(0, MAX_CONTEXT) : "";
+    if (context) notes.push("Their recent KindSkin check-ins (shared with their permission — use gently, see your instructions): " + context);
+    const requestMessages = notes.length ? [...messages, { role: "system", content: notes.join(" ") }] : messages;
 
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
       const response = await client.beta.messages.create({
         model: MODEL,
-        max_tokens: 4096,
-        output_config: { effort: "low" },          // chat replies are short; low effort keeps them fast
+        max_tokens: 16000,                         // room for Sky to think before a short reply
+        output_config: { effort: "medium" },       // enough thinking to read the room; still quick for chat
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",                      // if a request is declined, the API retries on a fallback model
         cache_control: { type: "ephemeral" },

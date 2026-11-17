@@ -200,7 +200,7 @@
   function whenLabel(p) {
     if (p.offset === 0) return 'today';
     if (p.offset === 1) return 'tomorrow';
-    return 'on ' + fromKey(p.date).toLocaleDateString(undefined, { weekday: 'long' });
+    return 'on ' + fromKey(p.date).toLocaleDateString((globalThis.KindSkinI18n || {}).locale, { weekday: 'long' });
   }
 
   function buildCoachMessage(p) {
@@ -238,7 +238,7 @@
     }
     if (ids.has('feelings') || ids.has('lifeImpact')) {
       return { title: 'Carrying a lot lately 💛',
-        body: `The last couple of days have felt heavy. You don't have to push through alone — the Vent chat is always open, and so are the people who care about you.`,
+        body: `The last couple of days have felt heavy. You don't have to push through alone — Sky is there to talk it through, and so are the people who care about you.`,
         action: 'Text one person you trust, even just "rough day".' };
     }
     if (ids.has('skin')) {
@@ -403,7 +403,7 @@
         title: 'You’ve felt self-conscious or alone for a few days',
         body: `That’s ${c.heavyRun} check-ins in a row. Acne affects how people feel, not just how skin looks — and feelings this heavy deserve support.`,
         reframe: 'Needing support is not dramatic or weak. It’s what people do when something matters.',
-        tip: 'Open the Vent chat, or tell a trusted adult or your school counselor how things have been.',
+        tip: 'Talk it through with Sky, or tell a trusted adult or your school counselor how things have been.',
         note: ''
       })
     }

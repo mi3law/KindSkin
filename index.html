@@ -4,9 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>KindSkin · Understand your skin, be kind to your mind</title>
-<meta name="description" content="KindSkin helps teens track acne, stress and mood together, spot their own patterns, and get kind, research-based support. A CAPS student project." />
+<meta name="description" content="KindSkin helps teens track acne, stress and mood together, spot their own patterns, and get kind, research-based support. A student passion project." />
 <meta name="theme-color" content="#F9A8D4" />
 <link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/svg+xml" href="icons/logo.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -83,7 +84,10 @@
 </head>
 
 <body class="min-h-screen font-sans text-slate-700 antialiased">
-<script src="js/ks-splash.js?v=3.3"></script>   <!-- opening heart animation (once per visit) -->
+<script src="js/ks-i18n-ar.js?v=4.12"></script>
+<script src="js/ks-i18n.js?v=4.12"></script>   <!-- English / العربية -->
+<script src="js/ks-icons.js?v=4.12"></script>   <!-- emojis → drawn icons -->
+<script src="js/ks-splash.js?v=4.12"></script>   <!-- opening heart animation (once per visit) -->
 
 <!-- ═══════════════════════ HEADER ═══════════════════════ -->
 <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
@@ -91,7 +95,7 @@
   <div class="wrap flex items-center justify-between gap-3 py-3">
     <a href="#top" class="flex items-center gap-2.5 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" aria-label="KindSkin, back to top">
       <span class="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-pink-300 to-rose-400 shadow-sm">
-        <svg viewBox="0 0 24 24" class="h-5 w-5 text-white" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.9 4.5 6.6 4.5c2.1 0 3.6 1.1 4.4 2.6.8-1.5 2.3-2.6 4.4-2.6 3.7 0 5.7 4.1 4.2 7.4C19.5 16.4 12 21 12 21z"/></svg>
+        <svg viewBox="0 0 48 48" class="h-6 w-6" aria-hidden="true"><path d="M24 38.4 C24 38.4 9 29.4 9 18.9 C9 13.4 13 9.9 17.6 9.9 C20.6 9.9 22.8 11.6 24 13.8 C25.2 11.6 27.4 9.9 30.4 9.9 C35 9.9 39 13.4 39 18.9 C39 29.4 24 38.4 24 38.4 Z" fill="#fff"/></svg>
       </span>
       <span class="text-lg font-extrabold tracking-tight text-slate-900">KindSkin</span>
     </a>
@@ -102,7 +106,10 @@
       <a href="#doctors" class="navlink">Doctors</a>
       <a href="#premium" class="navlink">Premium</a>
     </nav>
-    <a href="app.html" class="btn-primary !px-5 !py-2.5">Open KindSkin <span aria-hidden="true">→</span></a>
+    <div class="flex items-center gap-2">
+      <button type="button" data-lang-toggle data-i18n-skip class="btn-mini !py-1.5" aria-label="English / العربية">🌐 <span data-lang-label>العربية</span></button>
+      <a href="app.html" class="btn-primary !px-5 !py-2.5">Open KindSkin <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </header>
 
@@ -114,7 +121,7 @@
     <div aria-hidden="true" class="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-sky-100/60 blur-3xl"></div>
     <div class="wrap relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:py-20">
       <div data-reveal>
-        <span class="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-white px-3 py-1.5 text-xs font-bold text-pink-600">💗 Made by students, for teens 13–18</span>
+        <span class="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-white px-3 py-1.5 text-xs font-bold text-pink-600">💗 Made by a student, for teens 13–18</span>
         <h1 class="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem]">
           Understand your skin.<br><span class="bg-gradient-to-r from-pink-500 via-violet-500 to-sky-500 bg-clip-text text-transparent">Be kind to your mind.</span>
         </h1>
@@ -130,7 +137,7 @@
         </ul>
       </div>
 
-      <!-- Product preview: a few example cards around Kindie -->
+      <!-- Product preview: a few example cards around Kumi, KindSkin's mascot -->
       <div class="relative mx-auto w-full max-w-md" data-reveal aria-hidden="true">
         <div class="card relative grid place-items-center overflow-hidden px-6 pb-8 pt-10">
           <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-pink-50 to-transparent"></div>
@@ -168,7 +175,7 @@
         <p class="max-w-sm text-sm text-slate-500">Acne is one of the most common things teens deal with — and it affects how people feel, not just how skin looks. Every number links to its government or NIH research source.</p>
       </div>
       <div id="researchStats" class="mt-8 grid gap-4 sm:grid-cols-3"></div>
-      <div id="communityStats" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3"></div>
+      <div id="communityStats" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3" aria-live="polite"></div>
     </div>
   </section>
 
@@ -225,11 +232,11 @@
 
   <!-- ═══════════════════════ FREE vs PREMIUM ═══════════════════════
        Limits & price live in js/ks-premium.js -->
-  <section id="premium" class="wrap py-14 sm:py-20" aria-labelledby="premiumTitle">
+  <section id="premium" class="wrap py-14 sm:py-20" aria-labelledby="plansTitle">
     <div class="text-center" data-reveal>
       <p class="eyebrow text-violet-600">Plans</p>
-      <h2 id="premiumTitle" class="h2 mt-1">Start free. Go further with Premium.</h2>
-      <p class="lead mx-auto">Tracking, patterns and reports are free forever. Premium unlocks unlimited support and every lesson.</p>
+      <h2 id="plansTitle" class="h2 mt-1">Start free. Go further with Premium.</h2>
+      <p class="lead mx-auto">Tracking, patterns and reports are free forever. Premium is just 0.500 KWD for your first month — unlimited support and every lesson.</p>
     </div>
     <div class="mx-auto mt-10 grid max-w-4xl items-start gap-5 md:grid-cols-2" data-reveal>
       <div class="card p-6 sm:p-8">
@@ -241,9 +248,14 @@
       <div class="relative overflow-hidden rounded-3xl bg-slate-900 p-6 text-white shadow-soft sm:p-8">
         <div aria-hidden="true" class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-pink-500/30 blur-3xl"></div>
         <p class="relative text-sm font-extrabold uppercase tracking-widest text-pink-300">✨ Premium</p>
-        <p class="relative mt-2"><span id="premiumPrice" class="text-4xl font-extrabold tracking-tight">$2.99</span><span class="text-sm font-semibold text-slate-300"> / month</span></p>
+        <div class="relative mt-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-extrabold text-emerald-300">🎁 <span>First month</span> <span id="introPrice">0.500 KWD</span></span>
+          <div id="curToggle" class="inline-flex rounded-full bg-white/10 p-1 text-xs font-bold" role="radiogroup" aria-label="Currency"></div>
+        </div>
+        <p class="relative mt-3"><span class="text-sm font-semibold text-slate-300">then </span><span id="premiumPrice" class="text-4xl font-extrabold tracking-tight">1.900 KWD</span><span class="text-sm font-semibold text-slate-300"> / month</span></p>
+        <p id="premiumAlt" class="relative mt-1 text-xs font-semibold text-slate-400"></p>
         <ul class="relative mt-6 space-y-3 text-sm text-slate-100" id="premiumList"></ul>
-        <button type="button" id="premiumCta" class="btn-primary relative mt-8 w-full">Get Premium</button>
+        <button type="button" id="premiumCta" class="btn-primary relative mt-8 w-full">Start my first month</button>
         <p class="relative mt-3 text-center text-[11px] text-slate-400">Under 18? Ask a parent before paying for anything online.</p>
       </div>
     </div>
@@ -273,14 +285,19 @@
 
 <footer class="border-t border-slate-200/70 bg-white">
   <div class="wrap flex flex-col gap-3 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-    <p><b class="text-slate-700">KindSkin</b> · Personal Passion Project, CAPS · Made with care for teens 13–18</p>
+    <p><b class="text-slate-700">KindSkin</b> · Personal Passion Project · Made with care for teens 13–18</p>
     <p class="text-xs">Not medical advice · © <span id="year"></span></p>
   </div>
 </footer>
 
-<script src="js/ks-illustrations.js?v=3.3"></script>
-<script src="js/ks-charts.js?v=3.3"></script>
-<script src="js/ks-premium.js?v=3.3"></script>
+<script src="js/ks-illustrations.js?v=4.12"></script>
+<script src="js/ks-charts.js?v=4.12"></script>
+<script>
+  // Same settings as app.html. Paste your deployed server address here too (see docs/INTEGRATION.md).
+  window.KINDSKIN_CONFIG = { statsEndpoint: '' };   // Worker URL for the live counters (docs/INTEGRATION.md)
+</script>
+<script src="js/ks-premium.js?v=4.12"></script>
+<script src="js/ks-stats.js?v=4.12"></script>
 <script>
 (function () {
   'use strict';
@@ -296,19 +313,17 @@
     { value: 1, prefix: '', suffix: ' in 4', label: 'U.S. high-school students get the 8+ hours of sleep teens need on a school night', source: 'CDC Youth Risk Behavior Survey, 2025', url: 'https://www.cdc.gov/yrbs/youth-health-in-focus/sleep.html', color: 'text-sky-600' }
   ];
 
-  // Your KindSkin community numbers. Only show numbers you can prove (e.g. from your survey,
-  // sign-up sheet or analytics) — judges and teachers will ask where they come from.
-  // FILL IN LATER: replace each null with your real number, e.g. activeUsers: 500
-  const SITE_STATS = {
-    activeUsers: null,   // shown as "500+ active users"
-    checkIns: null,      // total check-ins logged
-    schools: null        // schools that have tried KindSkin
-  };
+  // KindSkin community numbers, counted live by js/ks-stats.js (all visitors, on KindSkin's own server).
+  // A number only appears once it reaches SHOW_FROM, so the page never looks empty while KindSkin is new.
+  const SHOW_FROM = 50;
+  const SITE_STATS = { schools: null };   // FILL IN LATER (optional): schools that have tried KindSkin, e.g. 4
   const COMMUNITY = [
-    ['activeUsers', '👥', 'active users'],
-    ['checkIns', '✅', 'check-ins logged'],
+    ['views', '👀', 'page views'],
+    ['checkins', '✍️', 'check-ins started'],
     ['schools', '🏫', 'schools trying KindSkin']
   ];
+  // 1,234 → "1,200+", 187 → "180+": rounded DOWN, so the "+" is always true.
+  const roundDown = n => (n >= 1000 ? Math.floor(n / 100) * 100 : n >= 100 ? Math.floor(n / 10) * 10 : n);
 
   const statCard = s => `
     <div class="card p-6" data-reveal>
@@ -317,15 +332,20 @@
       <p class="mt-2 text-[11px] text-slate-400">Source: <a href="${s.url}" target="_blank" rel="noopener" class="underline decoration-slate-300 underline-offset-2 hover:text-slate-600">${s.source}</a></p>
     </div>`;
   $('#researchStats').innerHTML = RESEARCH_STATS.map(statCard).join('');
-  $('#communityStats').innerHTML = COMMUNITY.map(([k, icon, label]) => SITE_STATS[k] != null ? `
-    <div class="flex items-center gap-4 rounded-3xl bg-gradient-to-br from-pink-50 to-violet-50 px-6 py-5" data-reveal>
-      <span class="text-3xl" aria-hidden="true">${icon}</span>
-      <div><p class="text-3xl font-extrabold tracking-tight text-slate-900" data-count="${SITE_STATS[k]}" data-suffix="+">0+</p><p class="text-sm font-semibold text-slate-600">${label}</p></div>
-    </div>` : `
-    <div class="flex items-center gap-4 rounded-3xl border-2 border-dashed border-amber-300 bg-amber-50/70 px-6 py-5" data-reveal>
-      <span class="text-3xl" aria-hidden="true">${icon}</span>
-      <div><p class="font-mono text-sm font-bold text-amber-800">[ADD REAL NUMBER]</p><p class="text-sm font-semibold text-amber-900/80">${label}</p></div>
-    </div>`).join('');
+  async function paintCommunity() {
+    const live = window.KindSkinStats ? await window.KindSkinStats.get() : null;
+    const values = { ...(live || {}), schools: SITE_STATS.schools };
+    const shown = COMMUNITY.filter(([k]) => values[k] != null && values[k] >= (k === 'schools' ? 1 : SHOW_FROM));
+    const box = $('#communityStats');
+    if (!shown.length) { box.hidden = true; return; }
+    box.className = `mt-4 grid grid-cols-1 gap-4 sm:grid-cols-${Math.min(3, shown.length)}`;
+    box.innerHTML = shown.map(([k, icon, label], i) => `
+      <div class="flex items-center gap-4 rounded-3xl bg-gradient-to-br ${['from-pink-100 to-rose-50', 'from-violet-100 to-sky-50', 'from-amber-100 to-orange-50'][i % 3]} px-6 py-5">
+        <span class="text-3xl" aria-hidden="true">${icon}</span>
+        <div><p class="text-3xl font-extrabold tracking-tight text-slate-900" data-count="${roundDown(values[k])}" data-suffix="+">0+</p><p class="text-sm font-semibold text-slate-600">${label}</p></div>
+      </div>`).join('');
+    box.querySelectorAll('[data-count]').forEach(countUp);
+  }
 
   /* ════════════════════════════════════════════════════════════
      PICK YOUR PATH — each card links into the app
@@ -333,11 +353,11 @@
   const PATHS = [
     { href: 'app.html#checkin', emoji: '🫧', tint: 'bg-pink-50', title: 'My skin is acting up', sub: 'Log it in about a minute and see what might be behind it.', cta: 'Do a check-in' },
     { href: 'app.html#patterns', emoji: '📈', tint: 'bg-violet-50', title: 'I want to see my patterns', sub: 'Compare stress, sleep and screen time with your skin.', cta: 'Open my patterns' },
-    { href: 'app.html#vent', emoji: '☁️', tint: 'bg-sky-50', title: 'I’m stressed and need to vent', sub: 'Talk it out with Sky, a kind chat buddy.', cta: 'Open the Vent chat' },
+    { href: 'app.html#vent', emoji: '☁️', tint: 'bg-sky-50', title: 'I’m stressed and need to vent', sub: 'Tap through it with Sky, a cute chat buddy (Premium).', cta: 'Talk to Sky' },
     { href: 'app.html#scenarios', emoji: '🎭', tint: 'bg-amber-50', title: 'A tough moment is coming up', sub: 'Practise comments, photos and presentation days.', cta: 'Try a scenario' },
     { href: 'app.html#cdlqi', emoji: '📝', tint: 'bg-emerald-50', title: 'How much is acne affecting me?', sub: 'A 2-minute, 10-question check doctors use.', cta: 'Take the check' },
     { href: 'app.html#report', emoji: '📊', tint: 'bg-rose-50', title: 'Show me my month', sub: 'Your automatic monthly report, ready to share with a doctor.', cta: 'See my report' },
-    { href: 'app.html#lessons', emoji: '📚', tint: 'bg-violet-50', title: 'I want to understand my skin', sub: 'Illustrated lessons and quizzes built on NIH & CDC research.', cta: 'Explore lessons ✨' }
+    { href: 'app.html#lessons', emoji: '🌸', tint: 'bg-violet-50', title: 'I want to understand my skin', sub: 'A new daily lesson with Kumi, built on NIH & CDC research.', cta: 'Meet Kumi' }
   ];
   $('#pathCards').innerHTML = PATHS.map((p, i) => `
     <a href="${p.href}" class="card group flex items-start gap-4 p-5 transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 sm:p-6" data-reveal style="transition-delay:${i * 60}ms">
@@ -369,18 +389,18 @@
       art: () => Art.thinking('h-32 w-40 sm:h-40 sm:w-48'),
       body: '10 questions based on the CDLQI, a questionnaire dermatologists use to see how much skin affects daily life.',
       points: ['Scores you can track week to week', 'Tips for the areas that feel hardest', 'Gentle support if things feel heavy'] },
-    { emoji: '🎭', title: 'Practise & get support', time: 'Any time', where: 'Scenarios tab · Vent button', href: 'app.html#scenarios', go: 'Try a scenario',
+    { emoji: '🎭', title: 'Practise & get support', time: 'Any time', where: 'Scenarios tab · Sky button', href: 'app.html#scenarios', go: 'Try a scenario',
       art: () => Art.scenarios('h-32 w-44 sm:h-40 sm:w-52'),
-      body: 'Rehearse real moments — a comment at school, photo day, a presentation — and talk things out with Sky in the Vent chat.',
-      points: ['9 real-life scenarios (any 3 free)', 'Research-informed reflections', 'Sky chat: 3 free chats a day, crisis help always free'] },
+      body: 'Rehearse real moments — a comment at school, photo day, a presentation — and tap through your feelings with Sky.',
+      points: ['9 real-life scenarios (any 3 free)', 'Research-informed reflections', 'Sky the chat buddy with Premium, crisis help always free'] },
     { emoji: '📊', title: 'Read your monthly report', time: 'Every month', where: 'Report tab', href: 'app.html#report', go: 'See the report',
       art: () => Art.report('h-32 w-40 sm:h-40 sm:w-48'),
       body: 'A clean summary of your month with charts: stress and skin side by side, how you feel when you’re most stressed, and how exams, events and your cycle affect you.',
       points: ['Stress & skin chart for the whole month', 'Your mood on your most stressed days', 'Exams, events and your cycle'] },
-    { emoji: '📚', title: 'Learn with lessons', time: '1–3 minutes each', where: 'Lessons tab (Premium)', href: 'app.html#lessons', go: 'See the lessons',
+    { emoji: '📚', title: 'A daily lesson with Kumi', time: '2 minutes a day', where: 'Lessons tab', href: 'app.html#lessons', go: 'Meet Kumi',
       art: () => Art.step('reflect', 'h-32 w-40 sm:h-40 sm:w-48'),
-      body: 'Illustrated comics, a myth-busting quiz, a trigger calculator, first-aid cards and printables — all based on NIH and CDC research.',
-      points: ['The brain–skin loop, as a comic', 'Myth vs. Math quiz with real numbers', 'Download wallpapers & a habit tracker'] }
+      body: 'Every day Kumi, our mascot, has a new little story — a test-week breakout, a late-night scroll, a party spot — and you help her with real NIH and CDC research.',
+      points: ['A new lesson with Kumi every day (3 days free)', 'Stories, comics, quizzes and tools take turns', 'Build a streak 🔥 — see tomorrow’s lesson on your path'] }
   ];
   let tourStep = 0;
 
@@ -459,9 +479,19 @@
   /* Free vs Premium lists */
   const Prem = window.KindSkinPremium;
   const tick = (t, dark) => `<li class="flex items-start gap-2.5"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${dark ? 'bg-pink-500/20 text-pink-300' : 'bg-emerald-100 text-emerald-700'} text-[11px] font-extrabold" aria-hidden="true">✓</span>${t}</li>`;
-  $('#freeList').innerHTML = ['Daily check-ins & reminders', 'Patterns tab & correlation charts', 'Monthly report with charts', 'Weekly CDLQI check', `${Prem.FREE.skyChats} Sky chats a day`, `Any ${Prem.FREE.scenarios} of the 9 scenarios`].map(t => tick(t)).join('');
-  $('#premiumList').innerHTML = ['Everything in Free', 'Unlimited Sky chats', 'All 9 scenarios', '6 illustrated lessons & quizzes', 'Flare-up first-aid cards', 'Wallpapers, mirror notes & habit trackers'].map(t => tick(t, true)).join('');
-  $('#premiumPrice').textContent = Prem.PRICE;
+  $('#freeList').innerHTML = ['Daily check-ins & reminders', 'Patterns tab & correlation charts', 'Monthly report with charts', 'Weekly CDLQI check', `Any ${Prem.FREE.scenarios} of the 9 scenarios`, `${Prem.FREE.dailyLessonDays} days of daily lessons with Kumi`].map(t => tick(t)).join('');
+  $('#premiumList').innerHTML = ['Everything in Free', 'A new lesson with Kumi every day', 'Sky, your tap-to-talk buddy', 'All 9 scenarios', 'Replay past lessons: stories, comics, quizzes & tools', 'Printables: wallpapers, mirror notes, trackers', '🎁 Welcome gift: a Kumi sticker sheet'].map(t => tick(t, true)).join('');
+  // Price in Kuwaiti dinar or US dollars (set in js/ks-premium.js)
+  const paintPrice = () => {
+    const cur = Prem.currency();
+    $('#premiumPrice').textContent = Prem.priceText();
+    $('#introPrice').textContent = Prem.introText();
+    $('#premiumAlt').textContent = `${Prem.otherPriceText()} · cancel anytime`;
+    $('#curToggle').innerHTML = ['KWD', 'USD'].map(c => `<button type="button" role="radio" aria-checked="${c === cur}" data-cur="${c}" class="rounded-full px-3 py-1 transition ${c === cur ? 'bg-white text-slate-900' : 'text-slate-300 hover:text-white'}">${c}</button>`).join('');
+    $('#premiumCta').textContent = Prem.isPremium() ? (Prem.inTrial() ? `First month · ${Prem.trialDaysLeft()} days left` : 'You have Premium ✓') : Prem.trialUsed() ? `Continue for ${Prem.priceText()} / month` : 'Start my first month';
+  };
+  $('#curToggle').addEventListener('click', e => { const b = e.target.closest('[data-cur]'); if (b) Prem.setCurrency(b.dataset.cur); });
+  Prem.onChange(paintPrice); paintPrice();
   $('#premiumCta').addEventListener('click', () => Prem.showUpgrade('general'));
 
   $('#heroArt').innerHTML = Art.welcome('h-40 w-44 sm:h-48 sm:w-52');
@@ -474,7 +504,7 @@
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(), dur = reduce ? 1 : 1400;
     const tick = now => {
       const p = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = pre + (end * eased).toFixed(dec) + suf;
+      el.textContent = pre + (dec ? (end * eased).toFixed(dec) : Math.round(end * eased).toLocaleString('en-US')) + suf;
       if (p < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -485,6 +515,8 @@
     const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { reveal(en.target); io.unobserve(en.target); } }), { threshold: 0.15 });
     items.forEach(el => io.observe(el));
   } else items.forEach(reveal);
+
+  paintCommunity();
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
