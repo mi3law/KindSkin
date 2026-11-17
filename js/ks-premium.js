@@ -43,6 +43,14 @@
   const FREE = { skyChats: 0, scenarios: 3, dailyLessonDays: 3 };   // Sky is Premium only
   const KEYS = { plan: 'kindSkinPremium', usage: 'kindSkinUsage', scenarios: 'kindSkinFreeScenarios', currency: 'kindSkinCurrency', daily: 'kindSkinDailyFree', gift: 'kindSkinGift' };
 
+  /* Pop-up windows: .ks-sheet scrolls, and its card sits at the bottom on phones / in the middle on
+     bigger screens using auto margins — so a card taller than the screen can still be scrolled to the top. */
+  if (typeof document !== 'undefined' && !document.getElementById('ksSheetCss')) {
+    const st = document.createElement('style');
+    st.id = 'ksSheetCss';
+    st.textContent = '.ks-sheet>*{margin-top:auto;margin-inline:auto;flex-shrink:0}@media (min-width:640px){.ks-sheet>*{margin-bottom:auto}}';
+    document.head.appendChild(st);
+  }
   const read = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? fb; } catch { return fb; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
   const keyOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -133,14 +141,14 @@
     closeUpgrade();
     const Art = root.KindSkinArt;
     modal = document.createElement('div');
-    modal.className = 'fixed inset-0 z-[70] flex items-end justify-center overflow-y-auto bg-slate-900/40 p-3 backdrop-blur-sm sm:items-center sm:p-6';
+    modal.className = 'fixed inset-0 z-[70] flex flex-col overflow-y-auto overscroll-contain bg-slate-900/40 p-3 backdrop-blur-sm sm:p-6 ks-sheet';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'giftTitle');
     modal.innerHTML = `
       <div class="relative w-full max-w-md overflow-hidden rounded-[2rem] bg-white shadow-2xl" style="animation: ksUp .35s cubic-bezier(.22,1,.36,1) both">
         <div class="bg-gradient-to-br from-pink-100 via-rose-50 to-violet-100 px-6 pb-5 pt-6 text-center">
-          <button type="button" data-premium="close" class="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-white/70 text-slate-500 hover:bg-white hover:text-slate-800" aria-label="Close">✕</button>
+          <button type="button" data-premium="close" class="absolute end-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-white/70 text-slate-500 hover:bg-white hover:text-slate-800" aria-label="Close">✕</button>
           <p class="text-4xl" aria-hidden="true">🎁</p>
           <h2 id="giftTitle" class="mt-2 text-xl font-extrabold text-slate-900">Welcome to Premium!</h2>
           <p class="mt-1 text-sm text-slate-600">Here’s a little gift from Kumi: a printable sticker sheet for your mirror, notebook or phone case.</p>
@@ -200,7 +208,7 @@
         ${['KWD', 'USD'].map(c => `<button type="button" role="radio" aria-checked="${c === cur}" data-premium="cur" data-v="${c}" class="rounded-full px-3 py-1 transition ${c === cur ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">${c}</button>`).join('')}
       </div>`;
     modal = document.createElement('div');
-    modal.className = 'fixed inset-0 z-[70] flex items-end justify-center overflow-y-auto bg-slate-900/40 p-3 backdrop-blur-sm sm:items-center sm:p-6';
+    modal.className = 'fixed inset-0 z-[70] flex flex-col overflow-y-auto overscroll-contain bg-slate-900/40 p-3 backdrop-blur-sm sm:p-6 ks-sheet';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'premiumTitle');
@@ -208,14 +216,14 @@
     modal.innerHTML = `
       <div class="relative w-full max-w-md overflow-hidden rounded-[2rem] bg-white shadow-2xl" style="animation: ksUp .35s cubic-bezier(.22,1,.36,1) both">
         <div class="relative bg-gradient-to-br from-pink-100 via-violet-50 to-sky-100 px-6 pb-4 pt-6">
-          <button type="button" data-premium="close" class="absolute right-4 top-4 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/70 text-slate-500 hover:bg-white hover:text-slate-800" aria-label="Close">✕</button>
+          <button type="button" data-premium="close" class="absolute end-4 top-4 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/70 text-slate-500 hover:bg-white hover:text-slate-800" aria-label="Close">✕</button>
           <div class="flex items-end justify-between gap-2">
             <div class="min-w-0 pb-2">
               <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">✨ Premium</span>
               <h2 id="premiumTitle" class="mt-3 text-xl font-extrabold leading-snug text-slate-900">${title}</h2>
               <p class="mt-1 text-sm text-slate-600">${sub}</p>
             </div>
-            <div class="-mb-2 -mr-2 shrink-0">${art}</div>
+            <div class="-mb-2 -me-2 shrink-0">${art}</div>
           </div>
         </div>
         <div class="px-6 py-5">

@@ -175,6 +175,9 @@
       last = m.index + m[0].length;
     }
     if (last < v.length) frag.appendChild(document.createTextNode(v.slice(last)));
+    // Pieces with no English left were already translated (and their arrows flipped) — tell the translator.
+    const I18n = window.KindSkinI18n;
+    if (I18n && I18n.markDone) frag.childNodes.forEach(n => { if (n.nodeType === 3 && !/[A-Za-z]/.test(n.nodeValue)) I18n.markDone(n); });
     node.replaceWith(frag);
   }
 

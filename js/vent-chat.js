@@ -60,19 +60,19 @@
   const root = document.createElement('div');
   root.innerHTML = `
     <button type="button" id="ventFab" aria-controls="ventPanel" aria-expanded="false"
-      class="no-print fixed bottom-5 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-sky-500 py-2 pe-5 ps-2 text-sm font-extrabold text-white shadow-lg ring-4 ring-white/80 transition hover:-translate-y-0.5 hover:bg-sky-600 focus:outline-none focus-visible:ring-sky-200 sm:right-6">
+      class="no-print fixed bottom-5 end-4 z-40 inline-flex items-center gap-2 rounded-full bg-sky-500 py-2 pe-5 ps-2 text-sm font-extrabold text-white shadow-lg ring-4 ring-white/80 transition hover:-translate-y-0.5 hover:bg-sky-600 focus:outline-none focus-visible:ring-sky-200 sm:end-6">
       <span aria-hidden="true" class="relative grid h-10 w-10 place-items-center rounded-full bg-white">${sky('h-9 w-9 ks-bob', 'wave')}
-        <span id="ventLock" class="absolute -bottom-1 -right-1 hidden h-5 w-5 place-items-center rounded-full bg-slate-900 ring-2 ring-white">
+        <span id="ventLock" class="absolute -bottom-1 -end-1 hidden h-5 w-5 place-items-center rounded-full bg-slate-900 ring-2 ring-white">
           <svg viewBox="0 0 24 24" class="h-3 w-3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="#fff" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
         </span>
       </span>
       Talk to ${BOT}
     </button>
     <section id="ventPanel" role="dialog" aria-labelledby="ventTitle"
-      class="no-print fixed inset-x-2 bottom-2 z-50 hidden max-h-[90vh] flex-col overflow-hidden rounded-[2rem] border border-sky-100 bg-white shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:w-[410px]">
+      class="no-print fixed inset-x-2 bottom-2 z-50 hidden max-h-[90dvh] flex-col overflow-hidden rounded-[2rem] border border-sky-100 bg-white shadow-2xl sm:inset-x-auto sm:bottom-6 sm:end-6 sm:h-[640px] sm:w-[410px]">
       <header class="relative flex items-center gap-3 overflow-hidden bg-gradient-to-br from-sky-400 via-sky-300 to-indigo-300 px-4 pb-3 pt-3 text-white">
-        <span aria-hidden="true" class="pointer-events-none absolute -right-6 -top-8 h-24 w-24 rounded-full bg-white/20"></span>
-        <span aria-hidden="true" class="pointer-events-none absolute right-24 top-9 h-8 w-8 rounded-full bg-white/15"></span>
+        <span aria-hidden="true" class="pointer-events-none absolute -end-6 -top-8 h-24 w-24 rounded-full bg-white/20"></span>
+        <span aria-hidden="true" class="pointer-events-none absolute end-24 top-9 h-8 w-8 rounded-full bg-white/15"></span>
         <span id="ventAvatar" class="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/90 shadow-sm" aria-hidden="true">${sky('h-11 w-11', 'happy')}</span>
         <div class="relative min-w-0 flex-1">
           <h2 id="ventTitle" class="text-base font-extrabold leading-tight">${BOT}</h2>

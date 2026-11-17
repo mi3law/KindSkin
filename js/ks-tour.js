@@ -11,13 +11,16 @@
       the check-in count and confetti (milestones at 1, 3, 7, 14, 30).
 
    To change the words, edit STEPS and TAB_INTROS below.
-   Saved in this browser: kindSkinTourDone, kindSkinTabIntros.
+   Saved in this browser: kindSkinTourDone, kindSkinTabIntros (and …Ar versions,
+   so someone who switches to Arabic gets the tour once in Arabic too).
    ════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
   const Art = window.KindSkinArt;
-  const DONE_KEY = 'kindSkinTourDone', INTRO_KEY = 'kindSkinTabIntros';
+  // Remembered per language: switching to Arabic shows the tour (and tab intros) again, in Arabic.
+  const LANG = window.KindSkinI18n && window.KindSkinI18n.isAr ? 'Ar' : '';
+  const DONE_KEY = 'kindSkinTourDone' + LANG, INTRO_KEY = 'kindSkinTabIntros' + LANG;
   const read = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? fb; } catch { return fb; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
   const art = (fn, ...a) => (Art && Art[fn] ? Art[fn](...a) : '');
@@ -181,7 +184,7 @@
     if (old) old.remove();
     const el = document.createElement('div');
     el.id = 'ksTabIntro';
-    el.className = 'no-print fixed inset-x-3 bottom-3 z-[45] sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[380px]';
+    el.className = 'no-print fixed inset-x-3 bottom-3 z-[45] sm:inset-x-auto sm:bottom-6 sm:start-6 sm:w-[380px]';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', t.title);
     el.innerHTML = `
@@ -217,7 +220,7 @@
     const msg = MILESTONES[count] || MILESTONES[streak] || (streak > 1 ? 'Another day of looking after yourself. Keep it going!' : 'Nice work looking after yourself today.');
     const el = document.createElement('div');
     el.id = 'ksCelebrate';
-    el.className = 'no-print fixed inset-0 z-[85] grid place-items-center bg-indigo-950/40 p-4 backdrop-blur-sm';
+    el.className = 'no-print fixed inset-0 z-[85] flex flex-col overflow-y-auto overscroll-contain bg-indigo-950/40 p-4 backdrop-blur-sm ks-sheet';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Check-in saved');
     el.innerHTML = `

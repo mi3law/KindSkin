@@ -1,7 +1,7 @@
 /* KindSkin service worker — lets the home-screen app open without internet.
    "Network first": always try for the newest files, and fall back to the
    last saved copy only when offline (so updates are never stuck). */
-const CACHE = 'kindskin-v15';
+const CACHE = 'kindskin-v20';
 const SHELL = [
   './', 'index.html', 'app.html', 'manifest.json',
   'js/ks-schema.js', 'js/ks-engines.js', 'js/ks-cdlqi.js', 'js/ks-reminders.js',

@@ -86,7 +86,7 @@
   .q-open { position: relative; }
 
   /* Callouts: a coloured line on the left instead of a box */
-  .callout { border-left: 4px solid; padding: .15rem 0 .15rem 1rem; }
+  .callout { border-inline-start: 4px solid; padding-block: .15rem; padding-inline: 1rem 0; }
   .callout-violet { border-color: #A78BFA; } .callout-amber { border-color: #F59E0B; } .callout-pink { border-color: #F472B6; }
 
   /* Report: each section's cards are tinted in its own colour */
@@ -118,7 +118,7 @@
   .float-y { animation: floaty 3.6s ease-in-out infinite; }
   details > summary::-webkit-details-marker { display: none; }
   .choice[aria-pressed="true"] .choice-check::after, .choice[aria-checked="true"] .choice-check::after { content: '✓'; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; animation: popIn .35s cubic-bezier(.34,1.56,.64,1) both; }
-  .chip[aria-pressed="true"]::after, .chip[aria-checked="true"]::after { content: '✓'; position: absolute; top: -6px; right: -4px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 999px; background: #0ea5e9; color: #fff; font-size: 10px; font-weight: 800; box-shadow: 0 0 0 2px #fff; animation: popIn .35s cubic-bezier(.34,1.56,.64,1) both; }
+  .chip[aria-pressed="true"]::after, .chip[aria-checked="true"]::after { content: '✓'; position: absolute; top: -6px; inset-inline-end: -4px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 999px; background: #0ea5e9; color: #fff; font-size: 10px; font-weight: 800; box-shadow: 0 0 0 2px #fff; animation: popIn .35s cubic-bezier(.34,1.56,.64,1) both; }
 
   /* Face & body zone map */
   .zone { fill: #fff1f2; stroke: #fbcfe8; stroke-width: 2; transition: fill .2s, stroke .2s; }
@@ -212,10 +212,10 @@
 
 <body class="min-h-screen font-sans text-slate-700 antialiased" data-tab="today">
 
-<script src="js/ks-i18n-ar.js?v=4.12"></script>
-<script src="js/ks-i18n.js?v=4.12"></script>   <!-- English / العربية -->
-<script src="js/ks-icons.js?v=4.12"></script>   <!-- emojis → drawn icons -->
-<script src="js/ks-splash.js?v=4.12"></script>   <!-- opening heart animation (once per visit) -->
+<script src="js/ks-i18n-ar.js?v=4.17"></script>
+<script src="js/ks-i18n.js?v=4.17"></script>   <!-- English / العربية -->
+<script src="js/ks-icons.js?v=4.17"></script>   <!-- emojis → drawn icons -->
+<script src="js/ks-splash.js?v=4.17"></script>   <!-- opening heart animation (once per visit) -->
 <noscript>
   <div style="padding:16px;background:#fef3c7;color:#92400e;text-align:center;font-family:sans-serif">KindSkin needs JavaScript enabled to save and analyse your check-ins.</div>
 </noscript>
@@ -228,7 +228,7 @@
       <span class="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-pink-300 to-rose-400 shadow-sm">
         <svg viewBox="0 0 48 48" class="h-6 w-6" aria-hidden="true"><path d="M24 38.4 C24 38.4 9 29.4 9 18.9 C9 13.4 13 9.9 17.6 9.9 C20.6 9.9 22.8 11.6 24 13.8 C25.2 11.6 27.4 9.9 30.4 9.9 C35 9.9 39 13.4 39 18.9 C39 29.4 24 38.4 24 38.4 Z" fill="#fff"/></svg>
       </span>
-      <span class="text-left">
+      <span class="text-start">
         <span class="block text-lg font-extrabold leading-tight tracking-tight text-slate-800">KindSkin</span>
         <span class="hidden text-[11px] font-medium leading-tight text-slate-400 sm:block">← Home · Skin &amp; mind, tracked kindly</span>
       </span>
@@ -425,7 +425,7 @@
           <button type="button" data-action="month-prev" class="icon-btn" aria-label="Previous month">‹</button>
           <span id="reportMonthLabel" class="min-w-[9.5rem] rounded-full bg-sky-50 px-4 py-2 text-center text-sm font-bold text-sky-600"></span>
           <button type="button" id="monthNext" data-action="month-next" class="icon-btn" aria-label="Next month">›</button>
-          <button type="button" data-action="print" class="btn-mini ml-1 hidden sm:inline-flex">🖨 Print</button>
+          <button type="button" data-action="print" class="btn-mini ms-1 hidden sm:inline-flex">🖨 Print</button>
         </div>
       </div>
     </section>
@@ -515,14 +515,15 @@
         </div>
       </details>
     </div>
-    <p class="mt-4 text-center text-xs text-slate-400">© <span id="year"></span> KindSkin · [INSERT STUDENT / TEAM NAME &amp; SCHOOL] · v3.0</p>
+    <p class="mt-4 text-center text-xs text-slate-400">© <span id="year"></span> KindSkin · Sarah Almehaileej · The Universal American School · v3.0</p>
   </div>
 </footer>
 
 <!-- Modal + toast roots -->
-<div id="modal" class="fixed inset-0 z-50 hidden" aria-hidden="true">
-  <div class="fade-in absolute inset-0 bg-slate-900/30 backdrop-blur-sm"></div>
-  <div id="modalWrap" class="relative z-10 flex min-h-full items-end justify-center overflow-y-auto p-4 sm:items-center">
+<!-- #modal is the part that scrolls, so tall windows (like the profile) can be scrolled on phones -->
+<div id="modal" class="fixed inset-0 z-50 hidden overflow-y-auto overscroll-contain" aria-hidden="true">
+  <div class="fade-in fixed inset-0 bg-slate-900/30 backdrop-blur-sm"></div>
+  <div id="modalWrap" class="relative z-10 flex min-h-full items-end justify-center p-4 sm:items-center">
     <div id="modalPanel" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="card modal-in w-full max-w-lg p-6 sm:p-7"></div>
   </div>
 </div>
@@ -533,16 +534,16 @@
   // the live visit / check-in counters on the home page (see docs/INTEGRATION.md).
   window.KINDSKIN_CONFIG = { statsEndpoint: '' };
 </script>
-<script src="js/ks-schema.js?v=4.12"></script>
-<script src="js/ks-engines.js?v=4.12"></script>
-<script src="js/ks-cdlqi.js?v=4.12"></script>
-<script src="js/ks-reminders.js?v=4.12"></script>
-<script src="js/ks-safety.js?v=4.12"></script>
-<script src="js/ks-illustrations.js?v=4.12"></script>
-<script src="js/ks-charts.js?v=4.12"></script>
-<script src="js/ks-premium.js?v=4.12"></script>
-<script src="js/ks-stats.js?v=4.12"></script>
-<script src="js/ks-lessons.js?v=4.12"></script>
+<script src="js/ks-schema.js?v=4.17"></script>
+<script src="js/ks-engines.js?v=4.17"></script>
+<script src="js/ks-cdlqi.js?v=4.17"></script>
+<script src="js/ks-reminders.js?v=4.17"></script>
+<script src="js/ks-safety.js?v=4.17"></script>
+<script src="js/ks-illustrations.js?v=4.17"></script>
+<script src="js/ks-charts.js?v=4.17"></script>
+<script src="js/ks-premium.js?v=4.17"></script>
+<script src="js/ks-stats.js?v=4.17"></script>
+<script src="js/ks-lessons.js?v=4.17"></script>
 <script>
 (() => {
   'use strict';
@@ -1134,7 +1135,7 @@
         : '<span class="h-1.5 w-1.5"></span>';
 
       const ev = eventsOn.get(k);
-      const evBadge = ev ? `<span class="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-white text-[11px] shadow" aria-hidden="true">${eventEmoji(ev.kind)}</span>` : '';
+      const evBadge = ev ? `<span class="absolute -end-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-white text-[11px] shadow" aria-hidden="true">${eventEmoji(ev.kind)}</span>` : '';
       const label = `${fmt(k, { weekday: 'long', month: 'long', day: 'numeric' })}${e ? `, logged, flare ${e.flare} of 10` : future ? ', upcoming' : ', not logged'}${isWatch ? ', forecast watch day' : ''}${ev ? `, event: ${ev.title}` : ''}`;
       return `
         <button type="button" data-action="select-day" data-date="${k}" ${future ? 'disabled' : ''} aria-label="${esc(label)}" ${selected ? 'aria-current="date"' : ''}
@@ -1184,7 +1185,7 @@
     const qTrend = Q.trend(state.cdlqi), qDue = Q.dueStatus(state.cdlqi, todayKey());
     const qBand = qTrend.latest ? Q.band(qTrend.latest.total) : null;
     const stat = (emoji, value, label, attrs = '') => `
-      <${attrs ? 'button type="button"' : 'div'} ${attrs} class="hero-stat flex min-w-0 items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left shadow-sm ${attrs ? 'transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300' : ''}">
+      <${attrs ? 'button type="button"' : 'div'} ${attrs} class="hero-stat flex min-w-0 items-center gap-2.5 rounded-2xl px-3 py-2.5 text-start shadow-sm ${attrs ? 'transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300' : ''}">
         <span class="text-xl leading-none" aria-hidden="true">${emoji}</span>
         <span class="min-w-0"><span class="block truncate text-sm font-extrabold text-slate-800">${value}</span><span class="block truncate text-[11px] font-semibold text-slate-500">${label}</span></span>
       </${attrs ? 'button' : 'div'}>`;
@@ -1194,7 +1195,7 @@
       stat('📝', qBand ? `${qTrend.latest.total}/30 ${qBand.emoji}` : 'Not yet', qBand ? `CDLQI · ${qDue.due ? 'retake due' : qBand.label}` : 'CDLQI · 2 min', 'data-action="tab" data-tab="cdlqi"')
     ].join('');
     const qBanner = state.logs.length && qDue.due ? `
-      <button type="button" data-action="tab" data-tab="cdlqi" class="mt-4 flex w-full items-center gap-3 rounded-2xl border border-violet-100 bg-violet-50/80 px-4 py-3 text-left transition hover:bg-violet-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">
+      <button type="button" data-action="tab" data-tab="cdlqi" class="mt-4 flex w-full items-center gap-3 rounded-2xl border border-violet-100 bg-violet-50/80 px-4 py-3 text-start transition hover:bg-violet-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">
         <span class="text-xl" aria-hidden="true">📝</span>
         <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-violet-700">${qDue.never ? 'New: how is your skin affecting your life?' : 'Your weekly CDLQI check is due'}</span>
         <span class="block text-xs text-violet-600/80">10 quick questions · it powers your forecasts and monthly report.</span></span>
@@ -1202,7 +1203,7 @@
       </button>` : '';
 
     const countdowns = dueCountdowns().slice(0, 2).map(({ ev, key, d }) => `
-      <button type="button" data-action="ev-countdown" data-id="${ev.id}" data-key="${key}" class="mt-3 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-amber-100 via-orange-50 to-pink-100 px-4 py-3 text-left transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+      <button type="button" data-action="ev-countdown" data-id="${ev.id}" data-key="${key}" class="mt-3 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-amber-100 via-orange-50 to-pink-100 px-4 py-3 text-start transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
         <span class="text-2xl" aria-hidden="true">${eventEmoji(ev.kind)}</span>
         <span class="min-w-0 flex-1"><span class="block text-[11px] font-extrabold uppercase tracking-widest text-amber-700">⏳ Countdown check-in</span>
         <span class="block truncate text-sm font-bold text-slate-800">${esc(ev.title)} ${countdownWhen(d)} — how are you feeling about it?</span></span>
@@ -1210,7 +1211,7 @@
       </button>`).join('');
     const kumiToday = window.KindSkinLessons ? window.KindSkinLessons.today() : null;
     const kumiBanner = kumiToday ? `
-      <button type="button" data-action="tab" data-tab="lessons" class="mt-4 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-pink-100 via-rose-50 to-violet-100 px-4 py-3 text-left transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-300">
+      <button type="button" data-action="tab" data-tab="lessons" class="mt-4 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-pink-100 via-rose-50 to-violet-100 px-4 py-3 text-start transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-300">
         <span class="shrink-0">${Art.kumi ? `<svg viewBox="40 40 120 110" class="h-12 w-12" aria-hidden="true">${Art.kumi(100, 96, 0.9, 'happy')}</svg>` : '🌸'}</span>
         <span class="min-w-0 flex-1"><span class="block text-[11px] font-extrabold uppercase tracking-widest text-pink-600">Today’s lesson with Kumi</span>
         <span class="block truncate text-sm font-bold text-slate-800">${kumiToday.emoji} ${kumiToday.title}</span></span>
@@ -1231,7 +1232,7 @@
                 <span class="text-xs font-semibold text-slate-500">${done ? 'You showed up for yourself today 💗' : '⏱️ About 1 minute · 🔒 private'}</span>`}
             </div>
           </div>
-          <div class="-mr-3 -mt-3 shrink-0">${Art.welcome('h-24 w-28 sm:h-44 sm:w-52')}</div>
+          <div class="-me-3 -mt-3 shrink-0">${Art.welcome('h-24 w-28 sm:h-44 sm:w-52')}</div>
         </div>
         <div class="relative mt-6 grid grid-cols-3 gap-2 sm:gap-3">${stats}</div>
         <div class="relative">${remindersHTML()}${extra}${countdowns}${kumiBanner}${qBanner}${installHTML()}${backfill}</div>
@@ -1257,7 +1258,7 @@
             <label for="sl-${field}" class="block text-sm font-bold text-slate-700">${c.label}</label>
             <p class="mt-0.5 text-xs text-slate-400">${c.hint}</p>
           </div>
-          <div class="shrink-0 text-right">
+          <div class="shrink-0 text-end">
             <p class="leading-none"><span class="text-3xl font-extrabold tabular-nums text-slate-800" data-readout="${field}">${v}</span><span class="text-sm font-semibold text-slate-400">${c.suffix}</span></p>
             <p class="mt-1 text-xs font-semibold text-slate-500" data-desc="${field}">${c.describe(v)}</p>
           </div>
@@ -1587,7 +1588,7 @@
     $('#formBody').innerHTML = `
       <ol class="grid gap-2" style="grid-template-columns:repeat(${steps.length},minmax(0,1fr))" aria-label="Check-in steps">
         ${steps.map((s, i) => `
-          <li><button type="button" data-action="step-goto" data-index="${i}" class="w-full rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" aria-label="Go to step ${i + 1}: ${s.label}">
+          <li><button type="button" data-action="step-goto" data-index="${i}" class="w-full rounded-lg text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" aria-label="Go to step ${i + 1}: ${s.label}">
             <span data-progress class="block h-1.5 rounded-full"></span>
             <span data-progress-label class="mt-2 block truncate text-[11px] font-semibold"><span aria-hidden="true">${STEP_EMOJI[s.id] || ''}</span> ${s.label}</span>
           </button></li>`).join('')}
@@ -1697,7 +1698,7 @@
       <div class="mt-4 flex flex-wrap justify-center gap-1.5">${tags.map(tagPill).join('')}</div>
       ${entry.note ? `<p class="mt-4 rounded-2xl bg-blush px-4 py-3 text-sm italic text-slate-600">“${esc(entry.note)}”</p>` : ''}
       ${heads ? `
-        <div class="mt-5 rounded-3xl bg-sky-50 p-4 text-left">
+        <div class="mt-5 rounded-3xl bg-sky-50 p-4 text-start">
           <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-600">💬 A note for ${heads.offset === 0 ? 'today' : 'tomorrow'}</p>
           <p class="mt-1.5 text-sm font-semibold leading-relaxed text-slate-700">${esc(heads.message.body)}</p>
         </div>` : ''}
@@ -1966,7 +1967,7 @@
       const tone = flareTone(e.flare), sel = e.date === state.selected;
       const tags = [...e.symptoms, ...e.emotions];
       return `
-        <li><button type="button" data-action="select-day" data-date="${e.date}" class="flex w-full items-center gap-3 rounded-2xl border p-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${sel ? 'border-sky-100 bg-sky-50/70' : 'border-transparent hover:border-petal hover:bg-blush/60'}">
+        <li><button type="button" data-action="select-day" data-date="${e.date}" class="flex w-full items-center gap-3 rounded-2xl border p-2.5 text-start transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${sel ? 'border-sky-100 bg-sky-50/70' : 'border-transparent hover:border-petal hover:bg-blush/60'}">
           <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-sm font-extrabold ${tone.cell}" aria-label="Flare ${e.flare}">${e.flare}</span>
           <span class="min-w-0 flex-1">
             <span class="flex items-center justify-between gap-2"><span class="text-sm font-bold text-slate-700">${relDay(e.date)}</span><span class="shrink-0 text-[11px] font-semibold text-slate-400">Stress ${e.stress}/10</span></span>
@@ -2146,7 +2147,7 @@
         ${allFeel.length || ev.factors.length ? `<div class="mt-3 flex flex-wrap gap-1.5">
           ${allFeel.map(f => `<span class="pill bg-pink-50 text-pink-800">${feelingOf(f).emoji} ${feelingOf(f).label}</span>`).join('')}
           ${ev.factors.map(f => `<span class="pill bg-sky-50 text-sky-800">${factorOf(f).emoji} ${factorOf(f).label}</span>`).join('')}</div>` : ''}
-        ${tipKeys.length ? `<ul class="mt-3 space-y-1.5 border-l-4 border-amber-300 pl-3">${tipKeys.map(k => `<li class="text-xs leading-relaxed text-slate-700">${EV_TIPS[k][0]} <a href="${EV_TIPS[k][1]}" target="_blank" rel="noopener" class="font-semibold text-sky-700 underline">${EV_TIPS[k][2]}</a></li>`).join('')}</ul>` : ''}
+        ${tipKeys.length ? `<ul class="mt-3 space-y-1.5 border-s-4 border-amber-300 ps-3">${tipKeys.map(k => `<li class="text-xs leading-relaxed text-slate-700">${EV_TIPS[k][0]} <a href="${EV_TIPS[k][1]}" target="_blank" rel="noopener" class="font-semibold text-sky-700 underline">${EV_TIPS[k][2]}</a></li>`).join('')}</ul>` : ''}
       </li>`;
   }
 
@@ -2280,7 +2281,7 @@
             ${TX.acneTypes.map(t => { const c = withAcne.filter(e => e.acne.types.includes(t.id)).length; return reportBar(`<span class="inline-flex items-center gap-2">${Art.acneType(t.id, 'h-7 w-7')}${t.label}</span>`, c / n, `${days(c)}`); }).join('')}
           </ul>
         </div>
-        <div class="mt-5 flex flex-wrap gap-2">${sev.map(s => `<span class="pill border border-petal bg-blush text-slate-600">${s.label}: <b class="ml-1 text-slate-800">${s.count}</b></span>`).join('')}</div>
+        <div class="mt-5 flex flex-wrap gap-2">${sev.map(s => `<span class="pill border border-petal bg-blush text-slate-600">${s.label}: <b class="ms-1 text-slate-800">${s.count}</b></span>`).join('')}</div>
       </section>`;
   }
 
@@ -2455,10 +2456,10 @@
       else { cls = 'border border-dashed border-pink-200 bg-white text-slate-400'; label = `${fmtShort(k)}: not logged`; }
       cells.push(`
         <button type="button" data-action="open-date" data-date="${k}" ${future ? 'disabled' : ''} title="${esc(label)}" aria-label="${esc(label)}"
-          class="relative flex aspect-square flex-col items-start justify-between rounded-xl p-1.5 text-left text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 sm:rounded-2xl sm:p-2 ${cls} ${isToday ? 'ring-2 ring-sky-400 ring-offset-2' : ''} ${future ? 'cursor-default' : 'hover:-translate-y-0.5 hover:shadow-md'}">
+          class="relative flex aspect-square flex-col items-start justify-between rounded-xl p-1.5 text-start text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 sm:rounded-2xl sm:p-2 ${cls} ${isToday ? 'ring-2 ring-sky-400 ring-offset-2' : ''} ${future ? 'cursor-default' : 'hover:-translate-y-0.5 hover:shadow-md'}">
           <span>${d}</span>
           ${e ? `<span class="hidden text-[10px] font-semibold opacity-70 sm:inline">${e.flare}/10</span>` : ''}
-          ${e && e.stress >= HIGH_STRESS ? '<span class="absolute right-1 top-1 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-white sm:right-1.5 sm:top-1.5" aria-hidden="true"></span>' : ''}
+          ${e && e.stress >= HIGH_STRESS ? '<span class="absolute end-1 top-1 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-white sm:end-1.5 sm:top-1.5" aria-hidden="true"></span>' : ''}
         </button>`);
     }
     const calm = runsInMonth(mk, map, e => e.flare <= CALM_FLARE_MAX);
@@ -2504,7 +2505,7 @@
         <p class="eyebrow">Emotional landscape</p>
         <h2 class="mt-1 text-lg font-extrabold text-slate-800">How skin felt on the inside</h2>
         <div class="mt-5 flex flex-wrap gap-2">${counts.map(c => `
-          <span class="inline-flex items-center gap-2 rounded-full border border-petal bg-blush/60 py-1.5 pl-3 pr-1.5 text-sm font-semibold text-slate-600">
+          <span class="inline-flex items-center gap-2 rounded-full border border-petal bg-blush/60 py-1.5 ps-3 pe-1.5 text-sm font-semibold text-slate-600">
             <span aria-hidden="true">${c.emoji}</span>${c.label}
             <span class="rounded-full bg-white px-2 py-0.5 text-xs font-extrabold tabular-nums text-slate-700">${c.count}</span>
           </span>`).join('')}
@@ -2544,7 +2545,7 @@
           : open && !premium ? '<span class="pill border border-violet-200 bg-violet-50 text-violet-700">Free pick</span>'
           : '<span class="pill border border-slate-200 bg-white text-slate-500">New</span>';
         return `
-          <button type="button" data-action="open-scenario" data-id="${s.id}" class="card rise group flex flex-col p-5 text-left transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 sm:p-6 ${locked ? 'opacity-70' : ''}" style="animation-delay:${i * 50}ms">
+          <button type="button" data-action="open-scenario" data-id="${s.id}" class="card rise group flex flex-col p-5 text-start transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 sm:p-6 ${locked ? 'opacity-70' : ''}" style="animation-delay:${i * 50}ms">
             <div class="flex items-start justify-between gap-3">
               <span class="grid h-12 w-12 place-items-center rounded-2xl bg-blush text-2xl transition group-hover:scale-110" aria-hidden="true">${s.emoji}</span>
               ${badge}
@@ -2562,7 +2563,7 @@
     const visited = prog[s.id] || [];
     root.innerHTML = `
       <section class="card rise p-5 sm:p-8">
-        <button type="button" data-action="scenarios-home" class="btn-ghost -ml-3">← All scenarios</button>
+        <button type="button" data-action="scenarios-home" class="btn-ghost -ms-3">← All scenarios</button>
         <div class="mt-3 flex items-start gap-4">
           <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-blush text-3xl" aria-hidden="true">${s.emoji}</span>
           <div><p class="eyebrow">${s.tag}</p><h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-800">${s.title}</h2></div>
@@ -2572,7 +2573,7 @@
           const inner = l.who.startsWith('You');
           return `
             <div class="bubble flex ${inner ? 'justify-end' : 'justify-start'}" style="animation-delay:${150 + i * 350}ms">
-              <div class="max-w-[85%] rounded-3xl px-4 py-3 ${inner ? 'rounded-br-lg bg-sky-50 text-sky-900' : 'rounded-bl-lg border border-petal bg-white text-slate-700 shadow-sm'}">
+              <div class="max-w-[85%] rounded-3xl px-4 py-3 ${inner ? 'rounded-ee-lg bg-sky-50 text-sky-900' : 'rounded-es-lg border border-petal bg-white text-slate-700 shadow-sm'}">
                 <p class="text-[11px] font-bold ${inner ? 'text-sky-500' : 'text-pink-400'}">${l.who}</p>
                 <p class="mt-0.5 text-sm leading-relaxed ${inner ? 'italic' : ''}">${l.text}</p>
               </div>
@@ -2700,7 +2701,7 @@
       $('#cdlqiStatus').innerHTML = `
         <div class="rounded-3xl border border-white bg-white/85 p-4 shadow-sm">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Latest score</p>
-          <p class="mt-1 flex items-baseline gap-1.5"><span class="text-3xl font-extrabold tabular-nums text-slate-800">${tr.latest.total}</span><span class="text-sm font-semibold text-slate-400">/ 30</span><span class="ml-auto text-2xl" aria-hidden="true">${b.emoji}</span></p>
+          <p class="mt-1 flex items-baseline gap-1.5"><span class="text-3xl font-extrabold tabular-nums text-slate-800">${tr.latest.total}</span><span class="text-sm font-semibold text-slate-400">/ 30</span><span class="ms-auto text-2xl" aria-hidden="true">${b.emoji}</span></p>
           <p class="text-xs font-semibold text-slate-500">${b.label} · ${fmtShort(tr.latest.date)}</p>
           <p class="mt-2 text-xs font-bold ${due.due ? 'text-pink-600' : 'text-slate-400'}">${due.due ? '📝 This week’s check is ready' : `⏳ Next check in ${days(due.inDays)}`}</p>
         </div>`;
@@ -2900,8 +2901,8 @@
       <section class="card p-5 sm:p-6" data-accent="pink">
         ${head}
         <div class="relative mt-5 h-40">
-          ${[7, 13, 19].map(v => `<div class="absolute inset-x-0 border-t border-dashed border-slate-200" style="bottom:${(v / 30) * H}%"><span class="absolute -top-2.5 left-0 text-[9px] text-slate-300">${v}</span></div>`).join('')}
-          <div class="relative flex h-full items-end gap-2 pl-4">
+          ${[7, 13, 19].map(v => `<div class="absolute inset-x-0 border-t border-dashed border-slate-200" style="bottom:${(v / 30) * H}%"><span class="absolute -top-2.5 start-0 text-[9px] text-slate-300">${v}</span></div>`).join('')}
+          <div class="relative flex h-full items-end gap-2 ps-4">
             ${list.map(r => `
               <button type="button" data-action="cq-view" data-id="${r.id}" class="group flex h-full flex-1 flex-col items-center justify-end gap-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300" aria-label="${fmtShort(r.date)}: ${r.total} out of 30, ${Q.band(r.total).label}">
                 <span class="text-[10px] font-bold tabular-nums text-slate-500">${r.total}</span>
@@ -2909,7 +2910,7 @@
               </button>`).join('')}
           </div>
         </div>
-        <div class="mt-2 flex gap-2 pl-4">${list.map(r => `<span class="flex-1 text-center text-[10px] text-slate-400">${fmt(r.date, { month: 'short', day: 'numeric' })}</span>`).join('')}</div>
+        <div class="mt-2 flex gap-2 ps-4">${list.map(r => `<span class="flex-1 text-center text-[10px] text-slate-400">${fmt(r.date, { month: 'short', day: 'numeric' })}</span>`).join('')}</div>
         <div class="mt-4 grid grid-cols-3 gap-2 text-center">
           ${[[state.cdlqi.length, 'checks'], [round1(avg(state.cdlqi.map(r => r.total))), 'average'], [Math.min(...state.cdlqi.map(r => r.total)), 'best (lowest)']].map(([v, l]) => `
             <div class="rounded-2xl bg-white/80 px-2 py-2"><p class="text-lg font-extrabold tabular-nums text-slate-800">${v}</p><p class="text-[10px] font-semibold text-slate-400">${l}</p></div>`).join('')}
@@ -2987,7 +2988,7 @@
               <li class="flex items-center gap-3 text-xs">
                 <span class="w-20 shrink-0 font-semibold text-slate-500">${fmt(r.date, { month: 'short', day: 'numeric' })}</span>
                 <span class="h-2.5 flex-1 overflow-hidden rounded-full bg-violet-50"><span class="block h-full rounded-full ${bandStyle(r.total).bar}" style="width:${Math.max(3, (r.total / 30) * 100)}%"></span></span>
-                <span class="w-32 shrink-0 text-right tabular-nums text-slate-600"><b>${r.total}</b>/30 · ${Q.band(r.total).label}</span>
+                <span class="w-32 shrink-0 text-end tabular-nums text-slate-600"><b>${r.total}</b>/30 · ${Q.band(r.total).label}</span>
               </li>`).join('')}
           </ul>
         </div>
@@ -3010,7 +3011,7 @@
     el.id = 'startupSheet';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Start today’s check-in');
-    el.className = 'no-print toast-in fixed inset-x-4 bottom-20 z-[45] mx-auto max-w-sm rounded-3xl border border-pink-100 bg-white/95 p-4 shadow-2xl backdrop-blur sm:inset-x-auto sm:bottom-6 sm:left-6';
+    el.className = 'no-print toast-in fixed inset-x-4 bottom-20 z-[45] mx-auto max-w-sm rounded-3xl border border-pink-100 bg-white/95 p-4 shadow-2xl backdrop-blur sm:inset-x-auto sm:bottom-6 sm:start-6';
     el.innerHTML = `
       <div class="flex items-center gap-3">
         <span class="icon-badge !h-12 !w-12 bg-gradient-to-br from-pink-100 to-violet-100 !text-2xl" aria-hidden="true">👋</span>
@@ -3367,7 +3368,7 @@
                       <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-slate-200 bg-white text-xs font-extrabold text-white peer-checked:border-sky-500 peer-checked:bg-sky-500" aria-hidden="true">✓</span>
                     </label>`).join('')}
                 </div>
-                <div id="pfMeds" class="border-l-4 border-violet-300 pl-4 ${prescribed ? '' : 'hidden'}">
+                <div id="pfMeds" class="border-s-4 border-violet-300 ps-4 ${prescribed ? '' : 'hidden'}">
                   <label class="block text-sm font-bold text-slate-700">Medication name <span class="font-normal text-slate-400">(optional)</span>
                     <input id="pf-med-name" type="text" maxlength="40" value="${esc(med.name)}" placeholder="e.g. the gel from my doctor" class="${fieldCls}"></label>
                   <p class="mt-4 text-sm font-bold text-slate-700">Reminder times <span class="font-normal text-slate-400">(up to 3)</span></p>
@@ -3441,8 +3442,8 @@
     const aside = $('#pfAside');
     aside.className = `relative overflow-hidden bg-gradient-to-br ${st.aside} px-5 pb-5 pt-5 sm:px-8 lg:min-h-[100dvh] lg:px-10 lg:py-10`;
     aside.innerHTML = `
-      <div aria-hidden="true" class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl"></div>
-      <div aria-hidden="true" class="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-white/40 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-20 -start-10 h-64 w-64 rounded-full bg-white/40 blur-3xl"></div>
       <div class="relative flex items-center justify-between gap-3">
         <p class="text-sm font-extrabold text-slate-800">💗 KindSkin · ${done ? 'My profile' : 'Set up your profile'}</p>
         <button type="button" data-action="modal-close" class="grid h-9 w-9 place-items-center rounded-full bg-white/70 text-slate-500 hover:bg-white hover:text-slate-800" aria-label="Close">✕</button>
@@ -3458,7 +3459,7 @@
       <div class="relative mt-5 flex gap-1.5 lg:hidden" aria-hidden="true">${PF_STEPS.map((x, k) => `<span class="h-1.5 flex-1 rounded-full ${k <= pfStep ? x.dot : 'bg-white/70'}"></span>`).join('')}</div>
       <ol class="relative mt-10 hidden space-y-1 lg:block" aria-label="Profile steps">
         ${PF_STEPS.map((x, k) => `
-          <li><button type="button" data-action="pf-goto" data-index="${k}" class="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${k === pfStep ? 'bg-white shadow-sm' : 'hover:bg-white/50'}">
+          <li><button type="button" data-action="pf-goto" data-index="${k}" class="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start transition ${k === pfStep ? 'bg-white shadow-sm' : 'hover:bg-white/50'}">
             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-extrabold ${k < pfStep ? 'bg-emerald-500 text-white' : k === pfStep ? `${x.dot} text-white` : 'bg-white/80 text-slate-500'}">${k < pfStep ? '✓' : k + 1}</span>
             <span class="text-sm font-bold ${k === pfStep ? 'text-slate-900' : 'text-slate-600'}">${x.emoji} ${x.title}</span>
           </button></li>`).join('')}
@@ -3471,7 +3472,7 @@
     $('#pfFooter').innerHTML = `
       <div class="mx-auto flex max-w-xl items-center gap-2">
         ${back}
-        <span class="ml-auto"></span>
+        <span class="ms-auto"></span>
         ${!last && done ? `<button type="button" data-action="profile-save" class="btn-ghost">Save</button>` : ''}
         ${last ? `<button type="button" data-action="profile-save" class="btn-solid !px-6 !py-3">${saveLabel}</button>`
                : '<button type="button" data-action="pf-step" data-dir="1" class="btn-solid !px-6 !py-3">Next →</button>'}
@@ -3600,7 +3601,7 @@
                 ${levelSlider('ev-str', '😰 How stressed are you?', d.stress || 5, '😌', '😰', '#DDD6FE', '#7C3AED')}
                 <div><p class="text-base font-extrabold text-slate-900">Key feelings <span class="text-sm font-semibold text-slate-500">· tap any</span></p>
                   <div class="mt-3">${feelingChips('ev-feel', d.feelings)}</div></div>
-                <p class="border-l-4 border-pink-300 pl-3 text-sm leading-relaxed text-slate-600">Stress hormones like cortisol and CRH can change how oil glands work — that’s why big days can show up on skin a day or two later (NIH research). Excitement counts too: tracking both helps you see which one your skin reacts to.</p>
+                <p class="border-s-4 border-pink-300 ps-3 text-sm leading-relaxed text-slate-600">Stress hormones like cortisol and CRH can change how oil glands work — that’s why big days can show up on skin a day or two later (NIH research). Excitement counts too: tracking both helps you see which one your skin reacts to.</p>
               </section>
 
               <section data-ev-step="2" class="ev-step space-y-5" hidden>
@@ -3613,7 +3614,7 @@
               </section>
 
               <section data-ev-step="3" class="ev-step" hidden>
-                <ol class="relative space-y-3 border-l-2 border-dashed border-violet-200 pl-6" id="evTimeline"></ol>
+                <ol class="relative space-y-3 border-s-2 border-dashed border-violet-200 ps-6" id="evTimeline"></ol>
                 <p class="mt-6 text-sm leading-relaxed text-slate-600">Each check-in is three quick taps — how excited, how stressed, and how you feel — so you can see how the build-up changes, and your report can line it up with your skin.</p>
               </section>
             </div>
@@ -3653,7 +3654,7 @@
       $('#evTimeline').innerHTML = MILESTONES.map(([k, label]) => {
         const date = addDays(evDraft.date, -Number(k)), past = date < todayKey(), done = evDraft.checkins[k] && !evDraft.checkins[k].skipped;
         return `<li class="relative rounded-2xl bg-white/80 px-4 py-3 shadow-sm">
-          <span class="absolute -left-[33px] top-3.5 grid h-5 w-5 place-items-center rounded-full ${done ? 'bg-emerald-500' : past ? 'bg-slate-300' : 'bg-violet-500'} text-[10px] font-extrabold text-white">${done ? '✓' : ''}</span>
+          <span class="absolute -start-[33px] top-3.5 grid h-5 w-5 place-items-center rounded-full ${done ? 'bg-emerald-500' : past ? 'bg-slate-300' : 'bg-violet-500'} text-[10px] font-extrabold text-white">${done ? '✓' : ''}</span>
           <p class="text-sm font-extrabold text-slate-900">${label}</p>
           <p class="text-xs text-slate-500">${fmt(date, { weekday: 'long', month: 'short', day: 'numeric' })}${done ? ' · done' : past ? ' · already passed' : ''}</p></li>`;
       }).join('') + (days < 0 ? '<li class="text-sm text-slate-500">This day has already happened — that’s fine, it still helps your report.</li>' : '');
@@ -3661,7 +3662,7 @@
     const aside = $('#evAside');
     aside.className = `relative overflow-hidden bg-gradient-to-br ${st.aside} px-5 pb-5 pt-5 sm:px-8 lg:min-h-[100dvh] lg:px-10 lg:py-10`;
     aside.innerHTML = `
-      <div aria-hidden="true" class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl"></div>
       <div class="relative flex items-center justify-between gap-3">
         <p class="text-sm font-extrabold text-slate-800">💗 KindSkin · Plan a big day</p>
         <button type="button" data-action="modal-close" class="grid h-9 w-9 place-items-center rounded-full bg-white/70 text-slate-500 hover:bg-white hover:text-slate-800" aria-label="Close">✕</button>
@@ -3676,13 +3677,13 @@
       </div>
       <div class="relative mt-5 flex gap-1.5 lg:hidden" aria-hidden="true">${EV_STEPS.map((x, k) => `<span class="h-1.5 flex-1 rounded-full ${k <= evStep ? x.dot : 'bg-white/70'}"></span>`).join('')}</div>
       <ol class="relative mt-10 hidden space-y-1 lg:block">${EV_STEPS.map((x, k) => `
-        <li><button type="button" data-action="ev-goto" data-index="${k}" class="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${k === evStep ? 'bg-white shadow-sm' : 'hover:bg-white/50'}">
+        <li><button type="button" data-action="ev-goto" data-index="${k}" class="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start transition ${k === evStep ? 'bg-white shadow-sm' : 'hover:bg-white/50'}">
           <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-extrabold ${k < evStep ? 'bg-emerald-500 text-white' : k === evStep ? `${x.dot} text-white` : 'bg-white/80 text-slate-500'}">${k < evStep ? '✓' : k + 1}</span>
           <span class="text-sm font-bold ${k === evStep ? 'text-slate-900' : 'text-slate-600'}">${x.emoji} ${x.title}</span></button></li>`).join('')}</ol>`;
     $('#evFooter').innerHTML = `
       <div class="mx-auto flex max-w-xl items-center gap-2">
         ${evStep > 0 ? '<button type="button" data-action="ev-step" data-dir="-1" class="btn-ghost">← Back</button>' : '<button type="button" data-action="modal-close" class="btn-ghost">Cancel</button>'}
-        <span class="ml-auto"></span>
+        <span class="ms-auto"></span>
         ${last ? '<button type="button" data-action="ev-save" class="btn-solid !px-6 !py-3">Save big day ✓</button>' : '<button type="button" data-action="ev-step" data-dir="1" class="btn-solid !px-6 !py-3">Next →</button>'}
       </div>`;
     $('#modalWrap').scrollTop = 0;
@@ -3720,7 +3721,7 @@
         <div><p class="eyebrow text-violet-600">⏳ Countdown check-in · ${MILESTONES.find(m => m[0] === key)[1]}</p>
           <h2 id="modalTitle" class="mt-1 text-xl font-extrabold text-slate-900">${eventEmoji(ev.kind)} ${esc(ev.title)} ${countdownWhen(d)}</h2>
           <p class="mt-1 text-sm text-slate-600">How are you feeling about it right now?</p></div>
-        <div class="-mr-2 -mt-2 shrink-0">${Art.scene('thinking', 'h-20 w-24')}</div>
+        <div class="-me-2 -mt-2 shrink-0">${Art.scene('thinking', 'h-20 w-24')}</div>
       </div>
       <div class="mt-5 space-y-6" data-cd-event="${id}" data-key="${key}">
         ${levelSlider('cd-exc', '🤩 Excitement', prev.excitement || ev.excitement || 5, '😐', '🤩', '#FDE68A', '#F59E0B')}
@@ -3909,7 +3910,7 @@
     el.innerHTML = `${head}
       <div class="callout callout-violet mt-5" aria-live="polite">
         <p class="text-[11px] font-extrabold uppercase tracking-widest text-violet-600">What your logs say</p>
-        <p class="mt-1 text-lg font-extrabold text-slate-900">${say.title}${cur.r != null ? ` <span class="ml-1 align-middle text-sm font-bold text-slate-400">r = ${cur.r.toFixed(2)}</span>` : ''}</p>
+        <p class="mt-1 text-lg font-extrabold text-slate-900">${say.title}${cur.r != null ? ` <span class="ms-1 align-middle text-sm font-bold text-slate-400">r = ${cur.r.toFixed(2)}</span>` : ''}</p>
         <p class="mt-0.5 text-sm leading-relaxed text-slate-600">${say.body}</p>
       </div>
 
@@ -3918,7 +3919,7 @@
         <p class="mt-0.5 text-xs text-slate-500">Tap a delay. The bar shows how strongly ${f.label.toLowerCase()} and skin line up.${best ? ` Your strongest match: <b>${best.lag ? '+' + days(best.lag) : 'same day'}</b>.` : ''}</p>
         <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Delay between ${f.label.toLowerCase()} and skin">
           ${lags.map(x => `
-            <button type="button" role="radio" aria-checked="${x.lag === pat.lag}" data-action="pat-lag" data-value="${x.lag}" class="choice !flex-col !items-stretch !gap-1.5 !p-3 text-left">
+            <button type="button" role="radio" aria-checked="${x.lag === pat.lag}" data-action="pat-lag" data-value="${x.lag}" class="choice !flex-col !items-stretch !gap-1.5 !p-3 text-start">
               <span class="flex items-center justify-between gap-1 text-xs font-bold text-slate-600">${x.lag === 0 ? 'Same day' : `+${days(x.lag)}`}${best && best.lag === x.lag ? '<span class="pill !px-1.5 !py-0 !text-[10px] bg-violet-100 text-violet-700">best</span>' : ''}</span>
               <span class="block h-1.5 overflow-hidden rounded-full bg-slate-100"><span class="block h-full rounded-full transition-all duration-500" style="width:${x.r == null ? 0 : Math.round(Math.abs(x.r) * 100)}%;background:${x.r != null && x.r < 0 ? C.COLORS.oil : C.COLORS.factor}"></span></span>
               <span class="text-sm font-extrabold tabular-nums text-slate-900">${x.r == null ? '—' : x.r.toFixed(2)}</span>
@@ -3941,9 +3942,9 @@
       <details class="mt-4 rounded-2xl border border-slate-200 px-4 py-3">
         <summary class="cursor-pointer text-sm font-semibold text-slate-600">See the numbers as a table</summary>
         <div class="mt-3 max-h-64 overflow-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="sticky top-0 bg-white text-slate-400"><tr><th class="py-1.5 pr-3 font-bold">Day</th><th class="py-1.5 pr-3 font-bold">${f.label}${pat.lag ? ` (${days(pat.lag)} before)` : ''}</th><th class="py-1.5 font-bold">Skin</th></tr></thead>
-            <tbody class="tabular-nums text-slate-700">${pairs.slice().reverse().map(([x, y, d]) => `<tr class="border-t border-slate-100"><td class="py-1.5 pr-3">${fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })}</td><td class="py-1.5 pr-3">${f.fmt(x)}</td><td class="py-1.5">${y}/10</td></tr>`).join('')}</tbody>
+          <table class="w-full text-start text-xs">
+            <thead class="sticky top-0 bg-white text-slate-400"><tr><th class="py-1.5 pe-3 font-bold">Day</th><th class="py-1.5 pe-3 font-bold">${f.label}${pat.lag ? ` (${days(pat.lag)} before)` : ''}</th><th class="py-1.5 font-bold">Skin</th></tr></thead>
+            <tbody class="tabular-nums text-slate-700">${pairs.slice().reverse().map(([x, y, d]) => `<tr class="border-t border-slate-100"><td class="py-1.5 pe-3">${fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })}</td><td class="py-1.5 pe-3">${f.fmt(x)}</td><td class="py-1.5">${y}/10</td></tr>`).join('')}</tbody>
           </table>
         </div>
       </details>
@@ -4241,8 +4242,8 @@
   tickReminders();
 })();
 </script>
-<script src="js/ks-sky-brain.js?v=4.12"></script>   <!-- what Sky says (tap-only chat) -->
-<script src="js/vent-chat.js?v=4.12"></script>
-<script src="js/ks-tour.js?v=4.12"></script>   <!-- first-time tour + tab intros -->
+<script src="js/ks-sky-brain.js?v=4.17"></script>   <!-- what Sky says (tap-only chat) -->
+<script src="js/vent-chat.js?v=4.17"></script>
+<script src="js/ks-tour.js?v=4.17"></script>   <!-- first-time tour + tab intros -->
 </body>
 </html>

@@ -180,7 +180,7 @@
     return `
       <ol class="grid gap-4 sm:grid-cols-2">${panels.map((p, i) => `
         <li class="lesson-in overflow-hidden rounded-3xl border border-slate-200 bg-white" style="animation-delay:${i * 120}ms">
-          <div class="relative">${p.art}<span class="absolute left-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-slate-900 text-xs font-extrabold text-white">${i + 1}</span></div>
+          <div class="relative">${p.art}<span class="absolute start-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-slate-900 text-xs font-extrabold text-white">${i + 1}</span></div>
           <div class="px-4 pb-4 pt-3"><p class="text-sm font-extrabold text-slate-900">${p.title}</p><p class="mt-1 text-sm leading-relaxed text-slate-600">${p.text}</p></div>
         </li>`).join('')}
       </ol>
@@ -321,7 +321,7 @@
           <div class="lesson-in rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
             <p class="text-sm font-extrabold text-slate-900">What happened today? <span class="font-semibold text-slate-400">Tick any</span></p>
             <div class="mt-4 grid gap-2.5">${TRIGGERS.map(t => `
-              <button type="button" data-t="${t.id}" aria-pressed="${on.has(t.id)}" class="flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition duration-200 ${on.has(t.id) ? 'scale-[1.02] border-sky-400 bg-sky-50 shadow-md' : 'border-slate-200 bg-white hover:border-slate-300'}">
+              <button type="button" data-t="${t.id}" aria-pressed="${on.has(t.id)}" class="flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-start transition duration-200 ${on.has(t.id) ? 'scale-[1.02] border-sky-400 bg-sky-50 shadow-md' : 'border-slate-200 bg-white hover:border-slate-300'}">
                 <span class="text-xl" aria-hidden="true">${t.emoji}</span><span class="flex-1 text-sm font-semibold text-slate-700">${t.label}</span>
                 <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 text-xs font-extrabold ${on.has(t.id) ? 'border-sky-500 bg-sky-500 text-white' : 'border-slate-200'}">${on.has(t.id) ? '✓' : ''}</span>
               </button>`).join('')}</div>
@@ -643,7 +643,7 @@
           <p class="text-sm font-extrabold text-slate-900">1 · Pick up to 3 tools for your kit</p>
           <div class="mt-4 grid gap-2.5 sm:grid-cols-2">${TOOLS.map(tl => {
             const on = picked.has(tl.id);
-            return `<button type="button" data-k="${tl.id}" aria-pressed="${on}" class="flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition duration-200 ${on ? 'scale-[1.03] border-orange-400 bg-white shadow-md' : 'border-orange-100 bg-white/70 hover:border-orange-200'}">
+            return `<button type="button" data-k="${tl.id}" aria-pressed="${on}" class="flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-start transition duration-200 ${on ? 'scale-[1.03] border-orange-400 bg-white shadow-md' : 'border-orange-100 bg-white/70 hover:border-orange-200'}">
               <span class="text-2xl" aria-hidden="true">${tl.emoji}</span>
               <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-900">${tl.title}</span><span class="block text-xs leading-relaxed text-slate-500">${tl.text}</span></span>
               <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 text-xs font-extrabold ${on ? 'border-orange-500 bg-orange-500 text-white' : 'border-orange-200'}">${on ? '✓' : ''}</span>
@@ -698,12 +698,12 @@
             <div class="mt-4 grid w-fit grid-cols-10 gap-1.5" role="img" aria-label="77 out of 100 dots coloured">${dots}</div>
             <p class="mt-4 text-3xl font-extrabold tracking-tight text-fuchsia-700">77 <span class="text-base font-bold text-slate-600">use social media at least several times a day</span></p>
             <p class="mt-3 text-sm leading-relaxed text-slate-600">Students who used it most often were more likely to say they often felt sad or hopeless.</p>
-            <p class="mt-3 border-l-4 border-fuchsia-300 pl-3 text-sm leading-relaxed text-slate-600"><b>Link, not proof.</b> This shows two things happen together — not that one causes the other. Maybe scrolling affects mood, maybe low mood leads to more scrolling, or both.</p>
+            <p class="mt-3 border-s-4 border-fuchsia-300 ps-3 text-sm leading-relaxed text-slate-600"><b>Link, not proof.</b> This shows two things happen together — not that one causes the other. Maybe scrolling affects mood, maybe low mood leads to more scrolling, or both.</p>
           </div>
           <div class="lesson-in rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
             <p class="text-sm font-extrabold text-slate-900">Your 5-step feed check</p>
             <div class="mt-4 space-y-2.5">${FEED.map((f, k) => `
-              <button type="button" data-f="${k}" aria-pressed="${on.has(k)}" class="flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition duration-200 ${on.has(k) ? 'scale-[1.02] border-fuchsia-400 bg-fuchsia-50 shadow-md' : 'border-slate-200 bg-white hover:border-slate-300'}">
+              <button type="button" data-f="${k}" aria-pressed="${on.has(k)}" class="flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start transition duration-200 ${on.has(k) ? 'scale-[1.02] border-fuchsia-400 bg-fuchsia-50 shadow-md' : 'border-slate-200 bg-white hover:border-slate-300'}">
                 <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 text-xs font-extrabold ${on.has(k) ? 'border-fuchsia-500 bg-fuchsia-500 text-white' : 'border-slate-200'}">${on.has(k) ? '✓' : ''}</span>
                 <span class="text-sm font-semibold text-slate-700">${f}</span>
               </button>`).join('')}</div>
@@ -910,14 +910,14 @@
       }).join('');
       box.innerHTML = `
         <section class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-pink-100 via-rose-50 to-violet-100 p-5 sm:p-8">
-          <div aria-hidden="true" class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/50 blur-2xl"></div>
+          <div aria-hidden="true" class="pointer-events-none absolute -end-20 -top-20 h-64 w-64 rounded-full bg-white/50 blur-2xl"></div>
           <div class="relative flex flex-wrap items-center justify-between gap-2">
             <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-pink-600">🌸 Today’s lesson with Kumi · Day ${L.dayNumber}</p>
             <div class="flex items-center gap-2">${streak ? `<span class="pill bg-white/80 text-amber-700">🔥 ${streak}-day streak</span>` : ''}${badge}</div>
           </div>
           <div class="relative mt-4 flex flex-col items-center gap-6 sm:flex-row sm:items-center">
             <div class="lesson-in shrink-0">${dailyArt(L, 'h-44 w-56 sm:h-52 sm:w-64')}</div>
-            <div class="min-w-0 flex-1 text-center sm:text-left">
+            <div class="min-w-0 flex-1 text-center sm:text-start">
               <span class="pill bg-white/80 text-slate-700">${L.kind} · ⏱️ ${L.mins} min</span>
               <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">${L.emoji} ${esc(L.title)}</h2>
               <p class="mt-1.5 text-sm leading-relaxed text-slate-600">${L.type === 'story' ? `“${esc(L.blurb)}”` : esc(L.blurb)}</p>
@@ -933,7 +933,7 @@
           <div class="relative mt-8">
             <p class="text-sm font-extrabold text-slate-800">Your lesson path</p>
             <div class="relative mt-3 overflow-x-auto pb-2 [scrollbar-width:none]">
-              <div aria-hidden="true" class="absolute left-12 right-12 top-7 border-t-2 border-dashed border-pink-300/70"></div>
+              <div aria-hidden="true" class="absolute start-12 end-12 top-7 border-t-2 border-dashed border-pink-300/70"></div>
               <ol class="relative flex min-w-max justify-between gap-1">${path}</ol>
             </div>
             <p class="mt-3 text-xs text-slate-600">Tomorrow: <b>${next.emoji} ${esc(next.title)}</b> · come back to keep your streak 🔥</p>
@@ -1002,7 +1002,7 @@
       if (isStory) {
         if (step === 0) return `<div class="space-y-3">${S.story.map(([who, t], i) => `
           <div class="lesson-in flex ${who === 'You' ? 'justify-end' : 'justify-start'}" style="animation-delay:${200 + i * 450}ms">
-            <div class="max-w-[85%] rounded-3xl px-5 py-3 text-[15px] leading-relaxed shadow-sm ${who === 'You' ? 'rounded-br-lg bg-sky-500 text-white' : 'rounded-bl-lg bg-white text-slate-700'}">
+            <div class="max-w-[85%] rounded-3xl px-5 py-3 text-[15px] leading-relaxed shadow-sm ${who === 'You' ? 'rounded-ee-lg bg-sky-500 text-white' : 'rounded-es-lg bg-white text-slate-700'}">
               <p class="text-[11px] font-bold ${who === 'You' ? 'text-sky-100' : 'text-pink-500'}">${who === 'Kumi' ? '🌸 Kumi' : 'You'}</p><p>${t}</p></div></div>`).join('')}</div>`;
         if (step === 1) { const src = SRC[S.src]; return `
           <div class="lesson-in rounded-3xl bg-white/85 p-6 shadow-sm">
@@ -1013,7 +1013,7 @@
         if (step === 2) return `
           <div class="grid gap-2.5">${S.quiz.options.map((o, i) => {
             const picked = answer === i, right = answer != null && i === S.quiz.answer;
-            return `<button type="button" data-lp="answer" data-i="${i}" ${answer != null ? 'disabled' : ''} class="lesson-in rounded-2xl border-2 px-5 py-4 text-left text-base font-bold transition duration-200 ${right ? 'scale-[1.03] border-emerald-400 bg-emerald-50 text-emerald-800 shadow-lg' : picked ? 'scale-[1.03] border-rose-300 bg-rose-50 text-rose-800' : 'border-white bg-white/85 text-slate-700 hover:-translate-y-0.5 hover:border-pink-200 hover:shadow-md'}" style="animation-delay:${i * 90}ms">${right ? '✓ ' : ''}${o}</button>`;
+            return `<button type="button" data-lp="answer" data-i="${i}" ${answer != null ? 'disabled' : ''} class="lesson-in rounded-2xl border-2 px-5 py-4 text-start text-base font-bold transition duration-200 ${right ? 'scale-[1.03] border-emerald-400 bg-emerald-50 text-emerald-800 shadow-lg' : picked ? 'scale-[1.03] border-rose-300 bg-rose-50 text-rose-800' : 'border-white bg-white/85 text-slate-700 hover:-translate-y-0.5 hover:border-pink-200 hover:shadow-md'}" style="animation-delay:${i * 90}ms">${right ? '✓ ' : ''}${o}</button>`;
           }).join('')}</div>
           ${answer != null ? `<p class="lesson-in mt-4 rounded-2xl bg-white/80 px-4 py-3 text-sm leading-relaxed text-slate-700"><b>${answer === S.quiz.answer ? '🎉 Yes! Kumi says thank you.' : '💭 Not quite —'}</b> ${S.quiz.explain}</p>` : ''}`;
         return finished ? celebrate() : `
@@ -1050,7 +1050,7 @@
       overlay.innerHTML = `
         <div class="flex min-h-[100dvh] flex-col lg:grid lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
           <aside class="relative overflow-hidden px-5 pb-5 pt-5 sm:px-8 lg:min-h-[100dvh] lg:px-10 lg:py-10" style="background:linear-gradient(145deg, ${L.tint}, #FFF7FB 70%)">
-            <div aria-hidden="true" class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl"></div>
+            <div aria-hidden="true" class="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl"></div>
             <div class="relative flex items-center justify-between gap-3">
               <p class="text-sm font-extrabold text-slate-800">🌸 Day ${L.dayNumber} · ${esc(L.kind)}</p>
               <button type="button" data-lp="close" class="grid h-9 w-9 place-items-center rounded-full bg-white/70 text-slate-500 hover:bg-white hover:text-slate-800" aria-label="Close lesson">✕</button>
@@ -1078,7 +1078,7 @@
             <div class="sticky bottom-0 border-t border-white/80 bg-white/80 px-5 py-4 backdrop-blur sm:px-10 lg:px-14">
               <div class="mx-auto flex max-w-xl items-center gap-2">
                 ${step > 0 && !finished ? '<button type="button" data-lp="back" class="rounded-full px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100">← Back</button>' : ''}
-                <span class="ml-auto"></span>
+                <span class="ms-auto"></span>
                 ${finished || (!isStory && last)
                   ? '<button type="button" data-lp="close" class="rounded-full bg-slate-900 px-7 py-3 text-sm font-bold text-white hover:bg-slate-800 active:scale-95">See you tomorrow 💗</button>'
                   : isStory && last

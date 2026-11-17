@@ -47,13 +47,32 @@
     const key = core.replace(TOKEN, m => `{${vals.push(m) - 1}}`).replace(/\s+/g, ' ').trim();
     return key ? { pre, suf, key, vals } : null;
   }
-  const flip = s => s.replace(/[→←]/g, c => (c === '→' ? '←' : '→'));
+  const FLIP = { '→': '←', '←': '→', '‹': '›', '›': '‹' };
+  const flip = s => s.replace(/[→←‹›]/g, c => FLIP[c]);
+  function lookup(text) {
+    const p = parse(text);
+    const ar = p && AR[p.key];
+    return ar == null ? null : flip(p.pre) + ar.replace(/\{(\d+)\}/g, (_, i) => p.vals[i] ?? '') + flip(p.suf);
+  }
+  // If a whole text isn't in the dictionary, try its pieces:
+  //   "Mon 16: Sleep & Your Skin (locked)"  →  "Mon 16" + ": " + "Sleep & Your Skin" + " (locked)"
+  // Used only when EVERY English piece has a translation, so nothing comes out half-translated.
+  const SEP = /(\s·\s|:\s|\s—\s|\s–\s)/;
   function translate(text) {
+    const whole = lookup(text);
+    if (whole != null) return whole;
     const p = parse(text);
     if (!p) return null;
-    const ar = AR[p.key];
-    if (ar == null) { if (collecting) note(p.key, text); return null; }
-    return flip(p.pre) + ar.replace(/\{(\d+)\}/g, (_, i) => p.vals[i] ?? '') + flip(p.suf);
+    const core = text.slice(p.pre.length, text.length - p.suf.length);
+    const locked = core.match(/^(.*\S)\s+\(locked\)$/);
+    const inner = locked ? locked[1] : core;
+    const parts = inner.split(SEP);
+    if (locked || parts.length > 1) {
+      const out = parts.map((x, i) => (i % 2 || !/[A-Za-z]/.test(x) ? x : lookup(x)));
+      if (out.every(x => x != null)) return flip(p.pre) + out.join('') + (locked ? ' (مقفل)' : '') + flip(p.suf);
+    }
+    if (collecting) note(p.key, text);
+    return null;
   }
 
   /* ── Collecting text that has no translation yet (used to build the dictionary) ── */
@@ -69,12 +88,43 @@
 
   function doText(node) {
     const v = node.nodeValue;
-    if (!v || done.get(node) === v || !/[A-Za-z]/.test(v)) return;
+    if (!v || done.get(node) === v) return;
     const parent = node.parentElement;
     if (!parent || SKIP.has(parent.tagName) || skipped(parent)) return;
     if (parent.isContentEditable) return;
+    // An arrow on its own ("→" next to a word in another element) points the other way in Arabic.
+    if (!/[A-Za-z]/.test(v)) {
+      if (isAr && /[→←‹›]/.test(v) && !/[\p{L}\d]/u.test(v)) { const f = flip(v); done.set(node, f); node.nodeValue = f; }
+      return;
+    }
     const out = isAr ? translate(v) : (collecting ? (translate(v), null) : null);
     if (out != null && out !== v) { done.set(node, out); node.nodeValue = out; } else done.set(node, v);
+  }
+
+  /* A sentence with a bold or coloured word inside it ("It finds <b>your</b> patterns")
+     is translated as ONE sentence, because Arabic word order is different.
+     Only bold / italic / underline / highlight tags count — never links, buttons,
+     inputs, spans or line breaks. The bold styling is dropped in Arabic so the
+     sentence reads correctly. */
+  const INLINE = new Set(['B', 'STRONG', 'EM', 'I', 'U', 'MARK']);   // spans and line breaks are left as they are (they're usually a separate line or colour)
+  const blockDone = new WeakMap();
+  function doBlock(el) {
+    if (!(isAr || collecting) || skipped(el) || el.isContentEditable || blockDone.get(el) === el.textContent) return;
+    let words = 0, parts = 0;
+    for (const c of el.childNodes) {
+      if (c.nodeType === 3) { if (/[A-Za-z]/.test(c.nodeValue)) { words++; parts++; } continue; }
+      if (c.nodeType !== 1) continue;
+      if (!INLINE.has(c.tagName) || c.id || Object.keys(c.dataset).some(k => !k.startsWith('i18n')) || c.querySelector('*:not(br)') ||
+          /\b(ks-ico|hidden|sr-only)\b/.test(c.getAttribute('class') || '')) return;
+      if (/[A-Za-z]/.test(c.textContent)) { words++; parts++; }
+    }
+    if (words < 2 || parts < 2) return;
+    const text = el.textContent;
+    const out = lookup(text);
+    if (out == null) { if (collecting) note(parse(text)?.key || text, text); return; }
+    if (!isAr) return;
+    el.textContent = out;
+    blockDone.set(el, out);
   }
   function doAttrs(el) {
     if (skipped(el)) return;
@@ -90,9 +140,10 @@
     if (rootNode.nodeType === 3) { doText(rootNode); return; }
     if (rootNode.nodeType !== 1 || SKIP.has(rootNode.tagName)) return;
     doAttrs(rootNode);
+    doBlock(rootNode);
     const tw = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
     let n;
-    while ((n = tw.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
+    while ((n = tw.nextNode())) { if (n.nodeType === 3) doText(n); else { doAttrs(n); doBlock(n); } }
   }
 
   let observer = null;
@@ -119,13 +170,12 @@
     document.head.appendChild(font);
     const st = document.createElement('style');
     st.textContent = [
-      'html[dir=rtl] body, html[dir=rtl] .font-sans, html[dir=rtl] button, html[dir=rtl] input, html[dir=rtl] select, html[dir=rtl] textarea{font-family:"Plus Jakarta Sans","IBM Plex Sans Arabic",system-ui,sans-serif}',
+      // One font for everything in Arabic (it has matching English letters and numbers too), so lines look even
+      'html[dir=rtl] body, html[dir=rtl] .font-sans, html[dir=rtl] button, html[dir=rtl] input, html[dir=rtl] select, html[dir=rtl] textarea{font-family:"IBM Plex Sans Arabic","Plus Jakarta Sans",system-ui,sans-serif}',
       'html[dir=rtl] *{letter-spacing:0!important}',                       // spacing breaks joined Arabic letters
-      'html[dir=rtl] .text-left{text-align:right}html[dir=rtl] .text-right{text-align:left}',
-      'html[dir=rtl] .ml-auto{margin-left:0;margin-right:auto}html[dir=rtl] .mr-auto{margin-right:0;margin-left:auto}',
-      'html[dir=rtl] .border-l-4,html[dir=rtl] .callout{border-left-width:0!important;border-right-width:4px!important;border-right-style:solid}',
-      'html[dir=rtl] .callout,html[dir=rtl] .border-l-4.pl-3,html[dir=rtl] .border-l-4.pl-4{padding-left:0!important;padding-right:1rem!important}',
-      'html[dir=rtl] .border-l-2{border-left-width:0;border-right-width:2px}html[dir=rtl] .pl-6{padding-left:0;padding-right:1.5rem}',
+      'html[dir=rtl] .uppercase{text-transform:none}',                    // e.g. "KINDSKIN" inside an Arabic label
+      'html[dir=rtl] .leading-none{line-height:1.25}html[dir=rtl] .leading-tight{line-height:1.4}html[dir=rtl] .leading-snug{line-height:1.5}',   // room for Arabic letters
+      // Left/right layout is handled by start/end classes (ms-, pe-, text-start…) in the HTML, which flip by themselves.
       'html[dir=rtl] input[type=range],html[dir=rtl] canvas,html[dir=rtl] svg{direction:ltr}',   // charts & sliders keep left-to-right
       'html[dir=rtl] .bar-grow{transform-origin:right}',
       'html[dir=rtl] .ks-tip{direction:rtl;text-align:right}',
@@ -150,6 +200,8 @@
     // For building the dictionary: KindSkinI18n.startCollect(), use the site, then KindSkinI18n.missing()
     startCollect() { collecting = true; done = new WeakMap(); start(); walk(document.documentElement); },
     missing: () => Object.fromEntries(missing),
+    // js/ks-icons.js splits translated text around icons; the new pieces are already done.
+    markDone: node => { if (node && node.nodeType === 3) done.set(node, node.nodeValue); },
     rescan: () => walk(document.documentElement)
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
