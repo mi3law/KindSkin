@@ -10,7 +10,7 @@ This guide explains how the new features plug into the KindSkin website: what ea
 
 | File | What it does | You'd edit it to… |
 |---|---|---|
-| `index.html` | **Home page**: hero, research stats, "pick your path" links, 6-step guided tour, cortisol infographic, doctor quotes | fill in `SITE_STATS` and `DOCTOR_QUOTES` near the bottom |
+| `index.html` | **Home page**: hero, research stats, "pick your path" links, 6-step guided tour, cortisol infographic | fill in `SITE_STATS` near the bottom |
 | `app.html` | The tracker: Today, Patterns, Monthly Report, Scenarios, CDLQI, profile window. Links like `app.html#patterns` open a tab directly (`#checkin`, `#profile`, `#vent` also work) | change layout, wording, colours |
 | `js/ks-charts.js` | **Charts**: interactive cortisol infographic, line charts and dot charts for the Patterns tab | change chart colours or the infographic text |
 | `js/ks-i18n.js` + `js/ks-i18n-ar.js` | **Languages**: English / العربية switch (🌐 button in the header). In Arabic the page turns right-to-left and every English text is swapped for its Arabic version from the dictionary | fix a translation in `js/ks-i18n-ar.js` |
