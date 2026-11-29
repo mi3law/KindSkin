@@ -1,0 +1,3 @@
+# Local tool settings and installed libraries (not part of the project)
+.claude/
+node_modules/

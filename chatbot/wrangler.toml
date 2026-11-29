@@ -12,6 +12,13 @@ compatibility_flags = ["nodejs_compat"]
 binding = "STATS"
 id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"
 
+# Accounts (usernames, hashed passwords, each person's saved check-ins). Create once with:
+#   npx wrangler kv namespace create USERS
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "USERS"
+id = "PASTE_YOUR_USERS_KV_ID_HERE"
+
 [vars]
 # Websites allowed to talk to this server (comma-separated, no trailing slash).
-ALLOWED_ORIGINS = "https://mi3law.github.io,http://localhost:5173"
+ALLOWED_ORIGINS = "https://mi3law.github.io,http://localhost:5173,http://127.0.0.1:5173"

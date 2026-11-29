@@ -1,0 +1,123 @@
+// KindSkin server for Google Cloud Run.
+//
+// One server does two jobs, like a shop with a front counter and a back office:
+//   • front counter: hands out the website files (index.html, app.html, js/, icons/)
+//   • back office:   the API — accounts, saved data, site counters, optional AI chat
+//                    (the same code as the Cloudflare version: worker.js + accounts.js)
+//
+//   browser ──GET /app.html──────────▶ website file
+//   browser ──POST /auth/login───────▶ worker.js ──▶ accounts.js ──▶ Firestore (store.js)
+//
+// Because the website and the API live at the same address, the pages find
+// the server by themselves (see fillInServerAddress below).
+//
+// Run it on your computer:   node chatbot/server.js   → http://localhost:8080
+// Put it online:             deploy-google-cloud.ps1  (steps in docs/INTEGRATION.md)
+
+import http from 'node:http';
+import path from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import worker from './worker.js';
+import { makeStores } from './store.js';
+
+const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // the KindSkin folder
+const PORT = Number(process.env.PORT) || 8080;
+const MAX_BODY = 2_200_000;   // a little above the 2 MB limit for saved data in accounts.js
+
+// Only these files are public. Server code (chatbot/), docs and settings are never sent.
+const PUBLIC_FILES = new Set(['index.html', 'app.html', 'manifest.json', 'sw.js']);
+const PUBLIC_FOLDERS = new Set(['js', 'icons']);
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webp': 'image/webp'
+};
+// Addresses that belong to the API (everything in worker.js).
+const API = /^\/(auth\/|data$|account$|stats$|hit$|chat$)/;
+
+const SECURITY_HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
+
+const stores = await makeStores();
+
+// index.html and app.html ship with  statsEndpoint: ''  (no server).
+// When this server sends them, it fills in its own address so accounts and counters switch on.
+const fillInServerAddress = html => html.replace(/statsEndpoint:\s*''/, 'statsEndpoint: location.origin');
+
+function publicFile(pathname) {
+  let rel;
+  try { rel = decodeURIComponent(pathname).replace(/^\/+/, '') || 'index.html'; } catch { return null; }
+  const parts = rel.split('/');
+  if (parts.some(p => !p || p.startsWith('.'))) return null;                    // no "..", no hidden files
+  if (parts.length === 1 ? !PUBLIC_FILES.has(rel) : !PUBLIC_FOLDERS.has(parts[0])) return null;
+  if (!TYPES[path.extname(rel)]) return null;
+  return rel;
+}
+
+async function serveFile(req, res, pathname) {
+  const rel = publicFile(pathname);
+  let body = null;
+  if (rel) { try { body = await readFile(path.join(SITE, rel)); } catch { /* not found */ } }
+  if (!body) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
+    return res.end('Not found');
+  }
+  const ext = path.extname(rel);
+  if (ext === '.html') body = Buffer.from(fillInServerAddress(body.toString('utf8')));
+  // Pages and the service worker: always check for a newer copy. Scripts/icons: keep for 5 minutes.
+  const cache = ext === '.html' || rel === 'sw.js' || rel === 'manifest.json' ? 'no-cache' : 'public, max-age=300';
+  res.writeHead(200, { 'Content-Type': TYPES[ext], 'Content-Length': body.length, 'Cache-Control': cache, ...SECURITY_HEADERS });
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = []; let size = 0;
+    req.on('data', c => { size += c.length; if (size > MAX_BODY) { reject(Object.assign(new Error('too big'), { status: 413 })); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+// Turn Node's request into the standard Request that worker.js expects, then send its answer back.
+async function serveApi(req, res, url) {
+  const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
+  const ownOrigin = `${proto}://${req.headers.host}`;
+
+  const headers = new Headers();
+  for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+  // Browsers leave out "Origin" on same-site GETs; the page came from us, so fill it in.
+  if (!headers.has('origin') && req.headers['sec-fetch-site'] === 'same-origin') headers.set('origin', ownOrigin);
+  // worker.js rate-limits by visitor IP. Cloud Run's front door adds the real IP last in X-Forwarded-For.
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);
+  headers.set('CF-Connecting-IP', forwarded.at(-1) || req.socket.remoteAddress || 'unknown');
+
+  const hasBody = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+  const request = new Request(url, { method: req.method, headers, body: hasBody ? await readBody(req) : undefined });
+
+  const env = {
+    ...stores,
+    // This server's own address is always allowed; add others (e.g. a GitHub Pages copy) in ALLOWED_ORIGINS.
+    ALLOWED_ORIGINS: [ownOrigin, process.env.ALLOWED_ORIGINS || ''].join(','),
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY
+  };
+  const response = await worker.fetch(request, env);
+  const body = Buffer.from(await response.arrayBuffer());
+  res.writeHead(response.status, { ...Object.fromEntries(response.headers), ...SECURITY_HEADERS });
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  try {
+    if (API.test(url.pathname) || !['GET', 'HEAD'].includes(req.method)) await serveApi(req, res, url);
+    else await serveFile(req, res, url.pathname);
+  } catch (error) {
+    console.error(`${req.method} ${url.pathname} failed:`, error);
+    if (!res.headersSent) res.writeHead(error.status || 500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: error.status === 413 ? 'too_big' : 'server_error' }));
+  }
+});
+
+server.listen(PORT, () => console.log(`KindSkin is running at http://localhost:${PORT}`));
+// Cloud Run asks the server to stop politely before replacing it.
+process.on('SIGTERM', () => server.close(() => process.exit(0)));

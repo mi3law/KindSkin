@@ -35,7 +35,7 @@
     { el: '#tabbtn-cdlqi', art: () => art('scene', 'thinking', 'h-16 w-20'), title: 'CDLQI check', text: 'A 2-minute, 10-question check doctors use to see how much acne affects your life.' },
     { el: '#tabbtn-lessons', art: () => art('scene', 'lessons', 'h-16 w-20'), title: 'Lessons with me', text: 'A short, fun lesson every day: stories, quizzes and tools built on real research.' },
     { el: '#ventFab', art: () => art('sky', 'h-16 w-16', 'wave'), title: 'Meet Sky', text: 'My cloud friend Sky helps you tap through big feelings (Premium). Crisis help is always free for everyone.' },
-    { el: '[data-action="open-profile"]', art: () => art('scene', 'about', 'h-16 w-20'), title: 'Your profile', text: 'Tell KindSkin about your skin, so the tips fit you.' },
+    { el: '[data-action="open-profile"]', art: () => art('scene', 'about', 'h-16 w-20'), title: 'Your profile', text: 'Tell KindSkin about your skin so the tips fit you, then sign up to save it to your account.' },
     { el: '[data-lang-toggle]', art: () => art('scene', 'extras', 'h-16 w-20'), title: 'English or Arabic', text: 'Switch the language any time.' },
     { art: () => art('scene', 'done', 'h-36 w-44'), title: "You're all set!", text: 'Replay this tour any time with the ? button at the top.', big: true, last: true }
   ];
@@ -66,6 +66,7 @@
   function start() {
     stop(false);
     i = 0;
+    document.dispatchEvent(new CustomEvent('kindskin:tour-start'));   // app.html closes the full-screen check-in so the tour can point at the page
     box = document.createElement('div');
     box.className = 'ks-tour no-print';
     box.setAttribute('role', 'dialog');

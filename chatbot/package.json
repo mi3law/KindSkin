@@ -1,10 +1,16 @@
 {
-  "name": "kindskin-vent-chat",
+  "name": "kindskin-server",
   "private": true,
   "type": "module",
-  "description": "Cloudflare Worker that relays KindSkin Vent chat messages to Claude with safety screening.",
+  "description": "KindSkin server: website files, accounts, counters and optional Vent chat. Runs on Google Cloud Run (server.js) or Cloudflare (worker.js).",
+  "engines": { "node": ">=22" },
   "scripts": {
+    "start": "node server.js",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": ">=0.60.0",
+    "@google-cloud/firestore": "^7.11.0"
   }
 }

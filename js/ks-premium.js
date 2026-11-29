@@ -6,15 +6,15 @@
      • Scenarios: pick any 3 of the 9
      • Daily lesson with Kumi: 3 free days, then Premium
      • Lesson library: locked
-   Premium: everything unlimited, plus a welcome gift (a printable
-   Kumi sticker sheet) the first time Premium starts.
+   Premium: everything unlimited. The first time Premium starts, Sky's
+   introduction plays (js/ks-meet-sky.js), then comes the welcome gift
+   (a printable Kumi sticker sheet).
 
-   Pricing: the FIRST MONTH is 0.500 KWD, then 1.900 KWD a month
+   Pricing: the FIRST MONTH is 0.350 KWD, then 1.600 KWD a month
    (shown in USD too). Change the numbers in PRICING below.
 
-   Safety first: crisis help is ALWAYS free. The "Need help now?"
-   button and the crisis contacts in the Sky window work for everyone,
-   Premium or not (see js/vent-chat.js).
+   Safety first: crisis help is ALWAYS free. The crisis contacts in
+   Sky's preview show for everyone, Premium or not (see js/vent-chat.js).
 
    The first month really works (it's saved on this device and ends
    after 30 days). PAYMENTS ARE NOT CONNECTED YET: after the free
@@ -29,14 +29,15 @@
      kindSkinFreeScenarios  ['photo-day', …]   (the 3 free picks)
      kindSkinDailyFree ['2026-11-12', …]  (the 3 free daily-lesson days)
      kindSkinGift      true once the welcome gift has been shown
+     kindSkinMetSky    true once Sky's introduction has been seen
      kindSkinCurrency  'KWD' | 'USD'
    ════════════════════════════════════════════════════════════ */
 (function (root) {
   'use strict';
 
   const PRICING = {
-    introKwd: 0.5,       // price of the FIRST month in Kuwaiti dinar
-    kwd: 1.9,            // price per month after the first month
+    introKwd: 0.35,      // price of the FIRST month in Kuwaiti dinar
+    kwd: 1.6,            // price per month after the first month
     usdPerKwd: 3.26,     // exchange rate used to show the USD price — check the current rate
     trialDays: 30        // length of the first (intro) month
   };
@@ -157,6 +158,7 @@
           <div class="grid place-items-center rounded-2xl bg-slate-50 p-3"><canvas data-gift class="h-auto max-h-[300px] w-auto max-w-full rounded-xl shadow-md" aria-label="Kumi sticker sheet preview"></canvas></div>
           <button type="button" data-premium="gift-download" class="mt-4 w-full rounded-full bg-pink-500 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-pink-600 active:scale-95">⬇ Download my sticker sheet</button>
           <p class="mt-2 text-center text-[11px] text-slate-400">You can download it again any time in Lessons → Printables.</p>
+          ${isPremium() ? '<button type="button" data-premium="talk-sky" class="mt-3 w-full rounded-full bg-sky-100 px-5 py-3 text-sm font-bold text-sky-800 transition hover:bg-sky-200 active:scale-95">Talk to Sky</button>' : ''}
         </div>
       </div>`;
     document.body.appendChild(modal);
@@ -167,8 +169,10 @@
       const b = e.target.closest('[data-premium]');
       if (e.target === modal || (b && b.dataset.premium === 'close')) return closeUpgrade();
       if (b && b.dataset.premium === 'gift-download') downloadGift();
+      if (b && b.dataset.premium === 'talk-sky') { closeUpgrade(); talkToSky(); }
     });
     modal.addEventListener('keydown', e => { if (e.key === 'Escape') closeUpgrade(); });
+    modal.querySelector('[data-premium="gift-download"]').focus({ preventScroll: true });
   }
   async function downloadGift() {
     const Art = root.KindSkinArt;
@@ -176,7 +180,21 @@
     const c = await Art.drawStickerSheet(document.createElement('canvas'));
     c.toBlob(blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kumi-sticker-sheet.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
   }
-  const afterUnlock = () => (giftClaimed() ? closeUpgrade() : showGift());
+  // Sky's chat lives in app.html, so from the home page go there.
+  const talkToSky = () => (root.KindSkinVent ? root.KindSkinVent.open() : (root.location.href = 'app.html#vent'));
+
+  /* Premium just started: meet Sky (first time only) → welcome gift (first time only). */
+  function afterUnlock() {
+    closeUpgrade();
+    const giftWaiting = !giftClaimed();
+    const Meet = root.KindSkinMeetSky;
+    if (Meet && !Meet.met()) {
+      Meet.show({
+        finalLabel: giftWaiting ? 'Open my welcome gift' : 'Talk to Sky',
+        onDone: skipped => { if (giftWaiting) showGift(); else if (!skipped) talkToSky(); }
+      });
+    } else if (giftWaiting) showGift();
+  }
 
   /* ── Upgrade window ── */
   const REASONS = {

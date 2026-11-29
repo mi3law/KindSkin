@@ -7,16 +7,20 @@
 //   website (js/vent-chat.js) ──POST {messages, lang, context?}──▶ this worker ──▶ Claude API
 //                                              ◀── {reply, risk} ◀──
 //
-// It also keeps two site counters (js/ks-stats.js), stored in Cloudflare KV:
+// It also runs KindSkin accounts (sign up / log in / saved data, see accounts.js)
+// and keeps two site counters (js/ks-stats.js), stored in Cloudflare KV:
 //   POST /hit   {"event":"view"|"checkin"}   → adds 1
 //   GET  /stats                              → {"views": n, "checkins": n}
 // No personal data is stored — just the two totals.
 //
-// Setup steps are in docs/INTEGRATION.md → "Deploy the Vent chat server".
+// It runs in two places with the same code:
+//   • Google Cloud Run — chatbot/server.js wraps it and stores data in Firestore (chatbot/store.js)
+//   • Cloudflare       — wrangler.toml, data in Cloudflare KV
+// Setup steps are in docs/INTEGRATION.md → "Put KindSkin online with Google Cloud".
 
-import Anthropic from "@anthropic-ai/sdk";
 import Safety from "../js/ks-safety.js";
 import { SYSTEM_PROMPT } from "./system-prompt.js";
+import { handleAccount } from "./accounts.js";
 
 const MODEL = "claude-opus-5-5";
 const MAX_TURNS = 20;          // only the most recent messages are sent
@@ -39,14 +43,15 @@ const SAFETY_NOTES = {
 };
 
 const hits = new Map();   // visitor → { count, resetAt }  (resets whenever the worker restarts)
+const authHits = new Map();   // stricter limit for log-in attempts, so passwords can't be guessed quickly
 
-function rateLimited(request) {
+function rateLimited(request, map = hits, limit = RATE_LIMIT) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const now = Date.now();
-  const entry = hits.get(ip);
-  if (!entry || now > entry.resetAt) { hits.set(ip, { count: 1, resetAt: now + 60_000 }); return false; }
+  const entry = map.get(ip);
+  if (!entry || now > entry.resetAt) { map.set(ip, { count: 1, resetAt: now + 60_000 }); return false; }
   entry.count += 1;
-  return entry.count > RATE_LIMIT;
+  return entry.count > limit;
 }
 
 // Accept only well-formed text messages, newest last, starting with the user.
@@ -93,13 +98,19 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const cors = {
       "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0] || "",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Vary": "Origin"
     };
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
+    // Accounts: sign up, log in, saved data
+    if (url.pathname.startsWith("/auth/") || url.pathname === "/data" || url.pathname === "/account") {
+      if (!allowed.includes(origin)) return json({ error: "origin_not_allowed" }, 403, cors);
+      if (rateLimited(request, hits, 60) || (url.pathname.startsWith("/auth/") && rateLimited(request, authHits, 8))) return json({ error: "rate_limited" }, 429, cors);
+      return handleAccount(request, env, url, (body, status = 200) => json(body, status, cors));
+    }
     if (url.pathname === "/stats" || url.pathname === "/hit") {
       if (request.method === "POST" && (!allowed.includes(origin) || rateLimited(request))) return json({ error: "not_allowed" }, 403, cors);
       return handleStats(request, env, url, cors);
@@ -107,6 +118,8 @@ export default {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, cors);
     if (!allowed.includes(origin)) return json({ error: "origin_not_allowed" }, 403, cors);
     if (rateLimited(request)) return json({ error: "rate_limited" }, 429, cors);
+
+    if (!env.ANTHROPIC_API_KEY) return json({ error: "chat_not_configured" }, 501, cors);   // optional: the tap-only Sky works without it
 
     let body;
     try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400, cors); }
@@ -125,6 +138,8 @@ export default {
     if (context) notes.push("Their recent KindSkin check-ins (shared with their permission — use gently, see your instructions): " + context);
     const requestMessages = notes.length ? [...messages, { role: "system", content: notes.join(" ") }] : messages;
 
+    // Loaded only when the AI chat is used, so the rest of the server starts without it.
+    const { default: Anthropic } = await import("@anthropic-ai/sdk");
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
       const response = await client.beta.messages.create({

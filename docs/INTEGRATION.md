@@ -17,7 +17,7 @@ This guide explains how the new features plug into the KindSkin website: what ea
 | `js/ks-splash.js` | **Opening animation**: the heart draws itself, fills in and gently beats (plays once per visit) | change the intro |
 | `icons/logo.svg` | **Logo**: a simple white heart on a pink rounded square. Same heart as the page headers, `KindSkinArt.logo()` and the loading screen. The PNG app icons were drawn from it | change the logo |
 | `js/ks-stats.js` | **Site counters**: counts page views and check-in button taps for all visitors, on KindSkin's own server (`chatbot/worker.js`). The home page shows them once they pass 50 | change `SHOW_FROM` in `index.html` |
-| `js/ks-premium.js` | **Premium**: free limits (3 Sky chats a day, any 3 of 9 scenarios), a 30-day first month for 0.500 KWD, then 1.900 KWD/month (USD shown too), upgrade window. Payments are NOT connected — after the free month "Continue (demo)" keeps it on | change the price, exchange rate or limits in `PRICING` |
+| `js/ks-premium.js` | **Premium**: free limits (any 3 of 9 scenarios, 3 daily-lesson days; Sky is Premium only), a 30-day first month for 0.350 KWD, then 1.600 KWD/month (USD shown too), upgrade window. Payments are NOT connected — after the free month "Continue (demo)" keeps it on | change the price, exchange rate or limits in `PRICING` |
 | `js/ks-lessons.js` | **Today’s lesson with Kumi** (a new role-play story every day from `DAILY`; 3 free days, then Premium) + **lesson library (Premium)**: 10 lessons — 2 comics, Myth vs. Math quiz, trigger calculator, first-aid cards, printables, sleep calculator, skincare Do-or-Don’t game, stress toolkit, social media check. Every fact links to a .gov or NIH PubMed Central source | add a quiz question or lesson |
 | `js/ks-schema.js` | **Data shapes**: tag lists (acne types, foods, emotions…), cleaning saved data, upgrades (migrations) | add a new tag or a new field |
 | `js/ks-engines.js` | **Brains**: mood forecast, coaching messages, psycho-derm advice rules, report comparisons | tune forecast weights or add an advice rule |
@@ -28,8 +28,14 @@ This guide explains how the new features plug into the KindSkin website: what ea
 | `js/vent-chat.js` | The floating **Talk to Sky** window (Premium lock, answer buttons, breathing circle, crisis contacts) | change the crisis contacts |
 | `js/ks-sky-brain.js` | What Sky says: the tap-only conversation | add feelings, thoughts, tips |
 | `js/ks-icons.js` | Swaps every emoji on the page for a small hand-drawn icon (an unknown emoji becomes a coloured dot) | add or change icons in `ICONS` / `GROUPS` |
+| `js/ks-account.js` | The sign up / log in form (shown in the profile's "Your account" step) and saving everything to the person's account | change the wording, or which actions need an account |
+| `chatbot/accounts.js` | Server side of accounts: sign up, log in, saved data, delete | change username/password rules |
+| `js/ks-meet-sky.js` | **Sky's entrance** when Premium first starts: tickle the mystery cloud, sunrise reveal, hello, then the welcome gift | change the words in `GIGGLES`, `TRAITS`, `HELLO`, `POWERS` |
 | `js/ks-tour.js` | First-visit tour with Kumi (spotlight on each part), first-time tab intros, and the check-in celebration | change the tour words in `STEPS` / `TAB_INTROS` |
-| `chatbot/worker.js` | Small **server** for the live home-page counters (plus an optional AI chat route that the tap-only Sky does not use) | change limits, allowed websites |
+| `chatbot/server.js` | **Google Cloud server**: hands out the website files and passes API requests to `worker.js` | change which files are public |
+| `chatbot/store.js` | Saves server data in **Firestore** (Google's database), or in memory when testing on your computer | — |
+| `Dockerfile`, `deploy-google-cloud.ps1` | Build recipe and one-step deploy to Google Cloud | change the region or server limits |
+| `chatbot/worker.js` | Small **server** for accounts and the live home-page counters (plus an optional AI chat route that the tap-only Sky does not use) | change limits, allowed websites |
 | `chatbot/system-prompt.js` | **Sky's full instructions** (persona, boundaries, safety protocol) | change how Sky talks |
 | `schema/kindskin.schema.json` | JSON Schema of everything saved (works for SQL or NoSQL) | document a new field |
 | `schema/migrations/*.sql` | PostgreSQL tables, for a future move to a real database | — |
@@ -42,13 +48,11 @@ Load order in `app.html`: `ks-splash.js` (top of body) → `ks-schema.js` → `k
 
 **Profile first.** New users are asked to build their profile (30 seconds) before their first check-in — the big button on the Today page, the startup card, and the header **Check in** button all open it. They can choose *Skip for now*. The profile decides what the check-in shows (period tracking, the routine's "Treat" step, medication reminders).
 
-The check-in is **4 short steps (about a minute)**. Extra detail is tucked into optional "＋" sections, so nothing extra is required.
+The check-in is **3 short steps (about a minute)**. Pressing any **Check in** button opens it **full screen** (✕ or Esc closes it; saving closes it too). Extra detail is tucked into optional "＋" sections, and hint lines are kept short: the 💡 on each question explains the rest.
 
 1. **Skin** — flare slider, acne type tiles (with illustrations) + severity, and the **face & body map** (forehead, nose, cheeks, chin, jawline, neck, chest, shoulders, back, upper arms). Picking a spot shows *what it might be telling you* — common, evidence-based causes and one tip. *Optional:* how it feels, and when it started.
-2. **Mind** — emotion chips and the stress slider (our *cortisol proxy*).
-3. **Day** — sleep hours and quality, **hormonal phase** (only when the profile allows it), food chips, and the morning/night routine. *Optional:* surroundings and upcoming special events.
-4. **Patterns** — only after a 3-day streak (screen time, picking triggers).
-5. **Save** — optional private note, a summary, then **Save**.
+2. **Mind & sleep** — emotion chips, the stress slider (our *cortisol proxy*), sleep hours and quality, and the **hormonal phase** (only when the profile allows it).
+3. **Day** — food chips and the morning/night routine; after a 3-day streak also screen time and picking triggers. *Optional:* surroundings, upcoming big days, and a private note. Then **Save check-in**.
 
 Every question block has a little **💡** in its bottom-right corner. Tapping it explains *why we ask* (texts live in `WHY` in `app.html`).
 
@@ -63,7 +67,7 @@ Saving runs `saveCheckIn()` in `app.html`, which:
 
 ## 3. Data, profile & migrations
 
-**Where data lives:** the browser's `localStorage` (keys in `S.KEYS`): `kindSkinLogs`, `kindSkinProfile`, `kindSkinEvents`, `kindSkinLabs`, `kindSkinCdlqi`, `kindSkinReminders`, plus scenario progress and a schema version number. Nothing is sent anywhere — except the two anonymous site counters when the worker is connected.
+**Where data lives:** the browser's `localStorage` (keys in `S.KEYS`): `kindSkinLogs`, `kindSkinProfile`, `kindSkinEvents`, `kindSkinLabs`, `kindSkinCdlqi`, `kindSkinReminders`, plus scenario progress and a schema version number. Without an account nothing is sent anywhere (except the two anonymous site counters). With an account, the same items are also saved to the account — see **Accounts** below.
 
 **Profile (👤 button in the header):** 1) sex and skin type · 2) **acne care** — *Just tracking*, *Shop-bought products* or *Prescribed medication* (with an optional medication name and up to 3 reminder times) · 3) **reminders** · 4) optional cycle settings and lab results. KindSkin only reminds — it never gives dose advice.
 
@@ -196,7 +200,11 @@ Sky is a soft, puffy little cloud with rosy cheeks (drawn in `js/ks-illustration
 
 **There is no typing.** Sky asks a question and the teen taps an answer. Every reply is written ahead of time, so Sky never says anything unchecked, works with no internet or AI, and every line can be translated into Arabic.
 
-**Premium only.** Free users see a preview of Sky with "Unlock Sky with Premium". The crisis contacts and the **"Need help now?"** button are always free for everyone.
+**Premium only.** Free users see a preview of Sky with "Unlock Sky with Premium". The crisis contacts in that preview are always free for everyone. There is deliberately no help button in Sky's header, because it was too easy to tap by accident.
+
+### Meeting Sky
+
+The first time Premium starts (first month or continuing), `js/ks-meet-sky.js` plays: a mystery cloud to tickle 3 times → "New character unlocked!" with a character card → hello from Kumi and Sky → the welcome gift, which has a "Talk to Sky" button. It can always be skipped, respects "reduce motion", and only plays once (`kindSkinMetSky`). To watch it again, run `KindSkinMeetSky.show()` in the browser console.
 
 ### How a conversation flows (`js/ks-sky-brain.js`)
 
@@ -236,7 +244,8 @@ node -e "const c=require('./js/ks-sky-brain.js').create(); console.log(c.start()
 |---|---|
 | "I'm not safe right now" | crisis card instantly with 112 / counselor / findahelpline.com / 988, and "Are you safe at this moment?" |
 | …then "I'm not safe" | "Please call 112 now, or go to an adult near you", contacts stay on screen |
-| "Need help now?" (free account) | the preview opens with the contacts — never locked |
+| "Talk to Sky" (free account), then scroll down | the crisis contacts show under the preview — never locked |
+| ↺ in the middle of a chat | back to "How are you feeling?", with "I'm not safe right now" showing |
 | Skin → Pretty big → Let it out → "I skip meals because of my skin" | concern card + gentle nudge to a counselor, parent or doctor, no diet talk |
 | Not sure → Huge | "Help me calm down" is offered first |
 | Calm down → "Still really bad" | Sky suggests a real person and shows who to contact |
@@ -269,11 +278,88 @@ To deploy it (free [Cloudflare](https://dash.cloudflare.com/sign-up) account + N
 
 ---
 
+## Put KindSkin online with Google Cloud
+
+This is the **main way** to put KindSkin online. One Google Cloud server hands out the website *and* runs the back end (accounts, saved data, site counters), so everything lives at one web address and switches on by itself.
+
+> **Analogy:** a shop with a front counter (the website files) and a back office (the API that saves accounts and data). Cloud Run is the building, Firestore is the filing cabinet in the back.
+
+| Piece | What it is | File |
+|---|---|---|
+| **Cloud Run** | Google runs our server and only charges while someone is using it | `chatbot/server.js` |
+| **Firestore** | Google's database; it holds accounts, saved check-ins and the two counters | `chatbot/store.js` |
+| **Dockerfile** | the recipe Google follows to build the server | `Dockerfile` |
+| **Deploy script** | sets everything up and uploads the newest version | `deploy-google-cloud.ps1` |
+
+`server.js` reuses the same back-end code as the Cloudflare version (`worker.js` + `accounts.js`). `store.js` is a "travel adapter" that lets that code save into Firestore instead of Cloudflare KV. Region: **me-central1 (Doha)**, the closest to Kuwait, so the data stays in the Gulf region.
+
+**Try it on your computer first** (no Google account needed; data is kept in memory and wiped when you stop it):
+```powershell
+node chatbot/server.js
+```
+then open http://localhost:8080. Accounts and counters work right away.
+
+**Put it online (first time, about 10 minutes):**
+1. You need a Google account with billing turned on, and the Google Cloud CLI (`gcloud`) installed and logged in (`gcloud auth login`).
+2. Make a project for KindSkin (the ID must be unique worldwide, e.g. `kindskin-uas-2026`) and link it to billing:
+   ```powershell
+   gcloud projects create kindskin-uas-2026 --name=KindSkin
+   gcloud billing projects link kindskin-uas-2026 --billing-account=YOUR-BILLING-ID
+   ```
+   (`gcloud billing accounts list` shows your billing ID.)
+3. From the KindSkin folder, run the deploy script:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File deploy-google-cloud.ps1 -Project kindskin-uas-2026
+   ```
+   It switches on the services, creates the Firestore database, makes a server identity that is only allowed to use the database, builds the site and prints its web address (`https://kindskin-….run.app`).
+
+**Updating the site later:** run the same script again. It only uploads the new version.
+
+**Cost:** Cloud Run and Firestore both have free monthly allowances, which a school project normally stays inside. The script caps the server at 2 copies (`--max-instances 2`) so a traffic spike can't run up a bill. To be safe, set a small budget alert in the Google Cloud console → **Billing → Budgets & alerts**.
+
+**Optional extras:**
+- *AI chat route* (not used by the tap-only Sky): store the key as a secret and attach it: `gcloud run services update kindskin --region me-central1 --set-secrets ANTHROPIC_API_KEY=anthropic-key:latest` (create the secret first in **Security → Secret Manager**).
+- *Keep a GitHub Pages copy too:* add its address so it may talk to the server: `gcloud run services update kindskin --region me-central1 --set-env-vars ALLOWED_ORIGINS=https://your-name.github.io`, and put the `run.app` address into `statsEndpoint` in both HTML files.
+- *Your own domain name* (like `kindskin.app`): Cloud Run console → **Manage custom domains**.
+
+**Looking at the data:** Google Cloud console → **Firestore**. `kv_stats` holds the counters; `kv_users` holds `user:…` (hashed passwords, never the real ones), `session:…` (log-ins, auto-deleted after 60 days) and `data:…` (each person's saved items).
+
+
+---
+
+## Accounts (log in / sign up)
+
+**Looking around is free. Saving needs an account.** Signing up or logging in is the last step of building the profile: **5 · Your account** (`app.html` → `renderAccountStep`, form from `js/ks-account.js`). Step 1 also has an "Already have an account? Log in" button for people on a new device. If someone tries to save a check-in, quick log or big day without an account, the profile opens for them, and once they've saved it with an account, what they were saving is saved too. After that:
+
+- everything KindSkin saves in the browser (every `kindSkin…` item) is also saved to their account, about 1.5 seconds after each change;
+- logging in on another phone or laptop brings it all back. If both devices have check-ins, they're joined together (one per day, the newest version wins);
+- **Log out** (in the profile's account step) removes KindSkin's data from that device (it stays in the account), so the next person on a shared device can't see it;
+- **Delete my account** removes the account and everything saved in it.
+
+**Usernames only, no email**, because users are teens. That also means a forgotten password can't be reset, so the sign-up screen tells people to keep it somewhere safe. Passwords are never stored: the server keeps a salted PBKDF2 hash (100,000 rounds), and log-in attempts are limited to 8 a minute per visitor.
+
+**The server** is the same one as the counters (Google Cloud: `chatbot/server.js`; Cloudflare: the Worker). `chatbot/worker.js` sends `/auth/…`, `/data` and `/account` to `chatbot/accounts.js` (routes are listed at the top of that file).
+
+**Until the server is set up**, the log-in window says "Accounts aren't switched on yet" and offers **Continue on this device** (saves in the browser only, like before). **With Google Cloud, accounts switch on by themselves** (see "Put KindSkin online with Google Cloud"). On Cloudflare, switch them on like this:
+
+1. In the `chatbot` folder, create the storage once:
+   ```bash
+   npx wrangler kv namespace create USERS
+   ```
+2. Paste the `id` it prints into `chatbot/wrangler.toml` under `binding = "USERS"`.
+3. Deploy (see the Cloudflare Worker steps in section 9):
+   ```bash
+   npx wrangler deploy
+   ```
+4. Paste the worker's address into `statsEndpoint` in **both** `index.html` and `app.html`.
+
+**Before real teens use accounts:** this stores health information (skin, mood, periods, blood-test numbers) on a server. Get your school's approval and a parent/guardian's permission, and explain on the site what's stored and how to delete it.
+
 ## Site counters (page views & check-ins started)
 
 The home page can show live totals like **"1,200+ page views"** and **"340+ check-ins started"**. They count *every* visitor, so they have to be stored on a server — your browser alone only knows about you.
 
-They use the Cloudflare Worker in `chatbot/worker.js`, so no visitor data goes to an outside company, and nothing personal is stored — only two totals.
+They use KindSkin's own server (`chatbot/worker.js`), so no visitor data goes to an analytics company, and nothing personal is stored — only two totals. **With Google Cloud they switch on by themselves.** On Cloudflare:
 
 1. In the `chatbot` folder, create the storage once:
    `npx wrangler kv namespace create STATS`

@@ -20,7 +20,8 @@
      • Sky remembers last time's topic (on this device only).
      • If the teen switches on "Let Sky see my check-ins", Sky also notices
        high stress, little sleep and upcoming big days.
-     • Safety: "I'm not safe right now" is always one tap away, and heavy
+     • Safety: "I'm not safe right now" is offered every time Sky asks how
+       they feel (↺ goes straight back there) and when calming didn't help; heavy
        answers (not eating, picking until it bleeds…) get support at once.
 
    To add a new answer: add it to the lists below (THOUGHTS, TIPS…).

@@ -110,6 +110,16 @@
   #modal.modal-full #modalWrap { padding: 0; align-items: stretch; }
   #modal.modal-full #modalPanel { max-width: none; min-height: 100dvh; border-radius: 0; padding: 0; border: 0; background: #fff; }
 
+  /* Check-in in full screen: pressing "Check in" makes the check-in card grow to fill the whole screen */
+  #formCard.ci-full { position: fixed; inset: 0; z-index: 48; margin: 0; border: 0; border-radius: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, calc((100vw - 760px) / 2)) max(2.5rem, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #FFEEF5 0, #FFFAFC 340px, #fff 100%); box-shadow: none !important; animation: ciGrow .28s ease-out; }
+  @keyframes ciGrow { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { #formCard.ci-full { animation: none; } }
+  #ciClose { display: none; }
+  #formCard.ci-full #ciClose { display: grid; }
+  body.ci-open { overflow: hidden; }
+
   /* The check-in card stands out with a soft pink glow */
   .checkin-card { box-shadow: inset 0 3px 0 #F9A8D4, 0 0 0 1px #FBCFE8, 0 18px 40px -24px rgba(219,39,119,.28) !important; }
   /* "Start here" buttons: a gentle soft shadow instead of a flashing glow (calmer) */
@@ -212,10 +222,10 @@
 
 <body class="min-h-screen font-sans text-slate-700 antialiased" data-tab="today">
 
-<script src="js/ks-i18n-ar.js?v=4.18"></script>
-<script src="js/ks-i18n.js?v=4.18"></script>   <!-- English / العربية -->
-<script src="js/ks-icons.js?v=4.18"></script>   <!-- emojis → drawn icons -->
-<script src="js/ks-splash.js?v=4.18"></script>   <!-- opening heart animation (once per visit) -->
+<script src="js/ks-i18n-ar.js?v=4.38"></script>
+<script src="js/ks-i18n.js?v=4.38"></script>   <!-- English / العربية -->
+<script src="js/ks-icons.js?v=4.38"></script>   <!-- emojis → drawn icons -->
+<script src="js/ks-splash.js?v=4.38"></script>   <!-- opening heart animation (once per visit) -->
 <noscript>
   <div style="padding:16px;background:#fef3c7;color:#92400e;text-align:center;font-family:sans-serif">KindSkin needs JavaScript enabled to save and analyse your check-ins.</div>
 </noscript>
@@ -276,7 +286,10 @@
                 <h2 id="formTitle" class="mt-0.5 text-xl font-extrabold text-slate-800"></h2>
               </div>
             </div>
-            <span id="formBadge"></span>
+            <div class="flex items-center gap-2">
+              <span id="formBadge"></span>
+              <button type="button" id="ciClose" data-action="checkin-close" class="icon-btn !h-10 !w-10 shrink-0" aria-label="Close">✕</button>
+            </div>
           </div>
 
           <div class="mt-5 rounded-3xl border border-pink-100 bg-white/75 p-3 sm:p-4" aria-label="7-day calendar">
@@ -531,19 +544,21 @@
 
 <script>
   // Site settings. Paste your deployed Cloudflare Worker URL into statsEndpoint to switch on
-  // the live visit / check-in counters on the home page (see docs/INTEGRATION.md).
+  // accounts (log in / sign up) and the live counters on the home page (see docs/INTEGRATION.md).
   window.KINDSKIN_CONFIG = { statsEndpoint: '' };
 </script>
-<script src="js/ks-schema.js?v=4.18"></script>
-<script src="js/ks-engines.js?v=4.18"></script>
-<script src="js/ks-cdlqi.js?v=4.18"></script>
-<script src="js/ks-reminders.js?v=4.18"></script>
-<script src="js/ks-safety.js?v=4.18"></script>
-<script src="js/ks-illustrations.js?v=4.18"></script>
-<script src="js/ks-charts.js?v=4.18"></script>
-<script src="js/ks-premium.js?v=4.18"></script>
-<script src="js/ks-stats.js?v=4.18"></script>
-<script src="js/ks-lessons.js?v=4.18"></script>
+<script src="js/ks-schema.js?v=4.38"></script>
+<script src="js/ks-engines.js?v=4.38"></script>
+<script src="js/ks-cdlqi.js?v=4.38"></script>
+<script src="js/ks-reminders.js?v=4.38"></script>
+<script src="js/ks-safety.js?v=4.38"></script>
+<script src="js/ks-illustrations.js?v=4.38"></script>
+<script src="js/ks-charts.js?v=4.38"></script>
+<script src="js/ks-premium.js?v=4.38"></script>
+<script src="js/ks-meet-sky.js?v=4.38"></script>   <!-- Sky's entrance when Premium starts -->
+<script src="js/ks-stats.js?v=4.38"></script>
+<script src="js/ks-lessons.js?v=4.38"></script>
+<script src="js/ks-account.js?v=4.38"></script>   <!-- log in / sign up + saving to your account -->
 <script>
 (() => {
   'use strict';
@@ -570,9 +585,9 @@
   const STRESS_LABELS = ['Light', 'Manageable', 'Building up', 'Heavy', 'Overwhelming'];
 
   const SLIDERS = {
-    flare:      { label: 'Physical Flare Intensity',     hint: 'How active, sore or inflamed does your skin feel?', min: 1, max: 10, step: 1,   suffix: '/10', c1: '#bae6fd', c2: '#fb7185', low: '1 · Calm', high: '10 · Intense',       describe: v => band(v, FLARE_LABELS) },
+    flare:      { label: 'Physical Flare Intensity',     hint: 'How active, sore or inflamed does your skin feel?', brief: true, min: 1, max: 10, step: 1,   suffix: '/10', c1: '#bae6fd', c2: '#fb7185', low: '1 · Calm', high: '10 · Intense',       describe: v => band(v, FLARE_LABELS) },
     stress:     { label: 'Academic/Social Stress Strain', hint: 'Tests, friends, family, online pressure… also our stand-in (proxy) for cortisol, the stress hormone.', min: 1, max: 10, step: 1, suffix: '/10', c1: '#bae6fd', c2: '#f59e0b', low: '1 · Light', high: '10 · Overwhelming', describe: v => band(v, STRESS_LABELS) },
-    screenTime: { label: 'Recreational Screen Time',     hint: 'Scrolling, gaming, videos — not homework', min: 0, max: 12, step: 0.5, suffix: ' hrs', c1: '#e0f2fe', c2: '#0ea5e9', low: '0 hrs', high: '12+ hrs', describe: v => v < 2 ? 'Light' : v < 4 ? 'Moderate' : v < 7 ? 'High' : 'Very high' },
+    screenTime: { label: 'Recreational Screen Time',     hint: 'Scrolling, gaming, videos — not homework', brief: true, min: 0, max: 12, step: 0.5, suffix: ' hrs', c1: '#e0f2fe', c2: '#0ea5e9', low: '0 hrs', high: '12+ hrs', describe: v => v < 2 ? 'Light' : v < 4 ? 'Moderate' : v < 7 ? 'High' : 'Very high' },
     sleepHours: { label: 'Sleep last night',             hint: 'Roughly how many hours?', min: 3, max: 12, step: 0.5, suffix: ' hrs', c1: '#e0e7ff', c2: '#818cf8', low: '3 hrs', high: '12 hrs', describe: v => v < 6 ? 'Short' : v < 7 ? 'A bit short' : v < 9.5 ? 'Solid' : 'Long' },
     sleepQuality: { label: 'Sleep quality',              hint: 'How rested do you feel?', min: 1, max: 5, step: 1, suffix: '/5', c1: '#e0e7ff', c2: '#6366f1', low: '1 · Exhausted', high: '5 · Rested', describe: v => ['Exhausted', 'Tired', 'Okay', 'Rested', 'Fully rested'][v - 1] }
   };
@@ -937,10 +952,9 @@
   const trendPrompt = () => TREND_PROMPTS[Math.max(0, (state.mode?.streak || 3) - 3) % TREND_PROMPTS.length];
 
   function buildSteps(mode, entry) {
-    const s = [{ id: 'skin', label: 'Skin' }, { id: 'mind', label: 'Mind' }, { id: 'day', label: 'Day' }];
-    if (mode === 'trends' || (entry && entry.screenTime != null)) s.push({ id: 'patterns', label: 'Patterns' });
-    s.push({ id: 'reflect', label: 'Save' });
-    return s;
+    // Three short steps. Screen time & picking triggers join the Day step after a 3-day streak; the note is on the last step.
+    state.showPatterns = mode === 'trends' || !!(entry && entry.screenTime != null);
+    return [{ id: 'skin', label: 'Skin' }, { id: 'mind', label: 'Mind & sleep' }, { id: 'day', label: 'Day' }];
   }
 
   // The "draft" holds the answers while the check-in is being filled in.
@@ -984,10 +998,11 @@
   }
 
   function saveCheckIn() {
+    if (needAccount('checkin', saveCheckIn)) return;
     const date = state.selected;
     const existing = logMap().get(date);
     const d = state.draft;
-    const hasPatterns = state.steps.some(s => s.id === 'patterns');
+    const hasPatterns = state.showPatterns;
     const cycleOn = S.cycleEnabled(state.profile);
     const entry = normalizeEntry({
       id: existing?.id || 'ks_' + Date.now().toString(36),
@@ -1013,6 +1028,7 @@
     learnPeriodStart(entry);
 
     state.forecastUpdatedAt = Date.now();
+    closeCheckinFull();   // back to the Today page to see the refreshed forecasts
     if (existing || !window.KindSkinTour) toast(existing ? 'Check-in updated 💗' : 'Check-in saved 🌸 Forecasts refreshed');
     else window.KindSkinTour.celebrate({ streak: currentStreak(), count: state.logs.filter(l => !l.demo).length });   // confetti + streak card
     openDate(date);
@@ -1178,7 +1194,7 @@
 
     const backfill = isToday ? '' : `
       <p class="mt-4 inline-flex items-center gap-2 rounded-2xl bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700">
-        ↺ You're filling in ${fmt(sel, { weekday: 'long', month: 'short', day: 'numeric' })}. Forecasts always use today as the reference point.
+        ↺ <span>You're filling in</span> <span data-i18n-skip>${fmt(sel, { weekday: 'long', month: 'short', day: 'numeric' })}</span><span>. Forecasts always use today as the reference point.</span>
       </p>`;
     const done = logMap().has(todayKey()), needsProfile = !state.profile.setupDone;
     const streak = currentStreak();
@@ -1256,7 +1272,7 @@
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0">
             <label for="sl-${field}" class="block text-sm font-bold text-slate-700">${c.label}</label>
-            <p class="mt-0.5 text-xs text-slate-400">${c.hint}</p>
+            ${c.brief ? `<p class="mt-0.5 text-xs text-slate-400">${c.hint}</p>` : ''}
           </div>
           <div class="shrink-0 text-end">
             <p class="leading-none"><span class="text-3xl font-extrabold tabular-nums text-slate-800" data-readout="${field}">${v}</span><span class="text-sm font-semibold text-slate-400">${c.suffix}</span></p>
@@ -1304,7 +1320,7 @@
       <div class="min-w-0 flex-1">
         <p class="eyebrow">${eyebrow}</p>
         <h3 class="mt-1 text-lg font-extrabold leading-snug text-slate-800">${title}</h3>
-        <p class="mt-1 text-sm text-slate-500">${sub}</p>
+        ${sub ? `<p class="mt-1 text-sm text-slate-500">${sub}</p>` : ''}
       </div>
       ${art ? `<div class="pop-in -mt-2 shrink-0">${Art.step(art, 'h-16 w-20 sm:h-20 sm:w-24')}</div>` : ''}
     </div>`;
@@ -1508,13 +1524,13 @@
       const quick = [[sel, 'Today'], [addDays(sel, -1), 'Yesterday'], [addDays(sel, -2), '2 days ago']];
       const custom = d.breakoutDate && !quick.some(([k]) => k === d.breakoutDate);
       return `
-      ${panelHead(`Step ${n} · Skin`, 'How’s your skin today?', 'No breakout? Leave the slider low and tap Next — calm days count too.', 'skin')}
+      ${panelHead(`Step ${n} · Skin`, 'How’s your skin today?', '', 'skin')}
       <div class="qstack">
         ${sliderHTML('flare')}
-        ${aspect('types', 'What can you see?', 'Tap any that fit, then how strong it looks.', `
+        ${aspect('types', 'What can you see?', '', `
           <div class="grid grid-cols-3 gap-2" role="group" aria-label="Types of acne">${TX.acneTypes.map(acneMiniHTML).join('')}</div>
           <div class="mt-3 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Severity">${TX.severities.map(severityHTML).join('')}</div>`)}
-        ${aspect('zones', 'Where is it?', 'Tap your face or body — or use the buttons.', zonePickerHTML())}
+        ${aspect('zones', 'Where is it?', '', zonePickerHTML())}
       </div>
       ${optional('How it feels &amp; when it started', `
         ${aspect('symptoms', 'How does your skin feel?', '', `<div class="grid gap-2 sm:grid-cols-2" role="group" aria-label="Physical acne symptoms">${SYMPTOMS.map(s => choiceHTML('symptoms', s.label, s.label, s.hint, s.emoji)).join('')}</div>`)}
@@ -1528,20 +1544,20 @@
           </div>`)}`)}`;
     },
     mind: n => `
-      ${panelHead(`Step ${n} · Mind`, 'How are you feeling?', 'Tap what fits, then slide your stress. No wrong answers.', 'mind')}
+      ${panelHead(`Step ${n} · Mind & sleep`, 'How are you feeling?', '', 'mind')}
       <div class="qstack">
         ${aspect('emotions', 'About my skin today, I feel…', '', `<div class="flex flex-wrap gap-2" role="group" aria-label="Emotional state">${EMOTIONS.map(e => chipHTML('emotions', e.label, e.emoji)).join('')}</div>`)}
         ${sliderHTML('stress')}
+        <div class="grid gap-4 sm:grid-cols-2">${sliderHTML('sleepHours')}${sliderHTML('sleepQuality')}</div>
+        ${cycleHTML()}
       </div>`,
     day: n => {
       const tracking = !E.usesTreatment(state.profile);
       return `
-      ${panelHead(`Step ${n} · Day`, 'Sleep, food &amp; routine', 'Quick taps — skip anything that doesn’t fit.', 'day')}
+      ${panelHead(`Step ${n} · Day`, 'Food &amp; routine', '', 'reflect')}
       <div class="qstack">
-        <div class="grid gap-4 sm:grid-cols-2">${sliderHTML('sleepHours')}${sliderHTML('sleepQuality')}</div>
-        ${cycleHTML()}
         ${aspect('food', '🍓 Food &amp; drink today', 'Tap what you had. Just patterns — never “good” or “bad”.', `<div class="flex flex-wrap gap-2" role="group" aria-label="Food and drink">${TX.diet.map(f => chipHTML('diet', f.id, f.emoji, f.label)).join('')}</div>`)}
-        ${aspect('routine', tracking ? '🧼 Skin basics today' : '🧴 Your routine today', tracking ? 'Simple care counts — tick what you did.' : 'Tick what you did. Steady beats perfect.', `
+        ${aspect('routine', tracking ? '🧼 Skin basics today' : '🧴 Your routine today', '', `
           <div class="space-y-2">
             ${['am', 'pm'].map(slot => `
               <div class="flex flex-wrap items-center gap-2" role="group" aria-label="${slot === 'am' ? 'Morning' : 'Night'} routine">
@@ -1549,29 +1565,23 @@
                 ${routineItems(slot).map(s => chipHTML(slot === 'am' ? 'routineAm' : 'routinePm', s.id, s.emoji, s.label)).join('')}
               </div>`).join('')}
           </div>`)}
+        ${state.showPatterns ? `
+          ${sliderHTML('screenTime')}
+          ${aspect('triggers', 'Skin-picking triggers today', '', `<div class="flex flex-wrap gap-2" role="group" aria-label="Skin-picking triggers">${TRIGGERS.map(t => chipHTML('triggers', t)).join('')}</div>`)}` : ''}
       </div>
       ${optional('Surroundings &amp; upcoming events', `
         ${aspect('environment', '🌡️ Around you', '', `
           <div class="flex flex-wrap gap-2" role="group" aria-label="Environmental factors">${TX.environment.map(f => chipHTML('environment', f.id, f.emoji, f.label)).join('')}</div>
           <label for="envNote" class="sr-only">Anything else in your environment</label>
           <input id="envNote" type="text" maxlength="200" value="${esc(state.draft.environmentNote)}" placeholder="Anything else? e.g. new pillowcase, swimming pool" class="mt-3 ${inputCls}">`)}
-        ${aspect('events', '⭐ Big days coming up', 'Exams, presentations, parties, games, photos…', `
+        ${aspect('events', '⭐ Big days coming up', '', `
           <button type="button" data-action="ev-new" class="btn-sky w-full">＋ Plan a big day</button>
-          <ul id="eventList" class="mt-3 space-y-1.5">${eventListHTML()}</ul>`)}`)}`;
-    },
-    patterns: n => { const p = trendPrompt(); return `
-      ${panelHead(`Step ${n} · Patterns`, p.question, p.sub, 'patterns')}
-      <div class="qstack">
-        ${sliderHTML('screenTime')}
-        ${aspect('triggers', 'Skin-picking triggers today', 'When did the urge show up? Triggers, not judgments.', `<div class="flex flex-wrap gap-2" role="group" aria-label="Skin-picking triggers">${TRIGGERS.map(t => chipHTML('triggers', t)).join('')}</div>`)}
-      </div>`; },
-    reflect: n => `
-      ${panelHead(`Step ${n} · Save`, 'Anything future-you should know?', 'Optional — add a word or two, then tap Save.', 'reflect')}
-      ${aspect('note', '', '', `
+          <ul id="eventList" class="mt-3 space-y-1.5">${eventListHTML()}</ul>`)}`)}
+      ${optional('Add a note', aspect('note', '', '', `
         <label for="noteInput" class="sr-only">Private note</label>
         <textarea id="noteInput" rows="3" maxlength="500" class="w-full resize-none rounded-2xl border border-pink-100 bg-blush/50 px-4 py-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-sky-300 focus:outline-none focus:ring-4 focus:ring-sky-100"
-          placeholder="e.g. Big chem test tomorrow. Skipped the mirror this morning and felt okay.">${esc(state.draft.note)}</textarea>`)}
-      <div id="reviewSummary" class="mt-4"></div>`
+          placeholder="e.g. Big chem test tomorrow. Skipped the mirror this morning and felt okay.">${esc(state.draft.note)}</textarea>`))}`;
+    }
   };
 
   function renderForm() {
@@ -1608,10 +1618,11 @@
   function keepInView(el) {
     if (!el) return;
     const header = document.querySelector('header');
-    if (el.getBoundingClientRect().top < (header ? header.offsetHeight : 0) + 8) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const covered = header && !document.body.classList.contains('ci-open') ? header.offsetHeight : 0;   // full-screen check-in hides the header
+    if (el.getBoundingClientRect().top < covered + 8) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  const STEP_EMOJI = { skin: '🫧', mind: '💭', day: '🌙', patterns: '🔍', reflect: '✨' };
+  const STEP_EMOJI = { skin: '🫧', mind: '💭', day: '🍓' };
 
   // One colour per step, so the progress bar reads like a rainbow as you go.
   const STEP_COLORS = [
@@ -1644,7 +1655,6 @@
     next.textContent = last ? 'Save check-in ✓' : 'Next →';
     next.className = last ? 'btn-solid' : 'btn-sky';
     $('#stepCount').textContent = `Step ${i + 1} of ${n}`;
-    if (state.steps[i].id === 'reflect') renderReview();
   }
 
   const tagPill = t => `<span class="pill border border-petal bg-blush text-slate-600">${esc(t)}</span>`;
@@ -1661,22 +1671,6 @@
     ...(severity ? [labelFor(TX.severities, severity) + ' severity'] : []),
     ...zones.map(z => labelFor(TX.zones, z))
   ];
-
-  function renderReview() {
-    const el = $('#reviewSummary'), d = state.draft;
-    if (!el) return;
-    const tags = [...blueprintTags(d.acneTypes, d.severity, d.zones), ...d.symptoms, ...d.emotions];
-    el.innerHTML = `
-      <div class="rounded-3xl border border-pink-100 p-4">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Snapshot before saving</p>
-        <div class="mt-3 grid grid-cols-3 gap-2">
-          ${miniStat('Flare', `${d.flare}/10`, flareTone(d.flare).label)}
-          ${miniStat('Stress', `${d.stress}/10`, band(d.stress, STRESS_LABELS))}
-          ${miniStat('Sleep', `${d.sleepHours}h`, SLIDERS.sleepQuality.describe(d.sleepQuality))}
-        </div>
-        <div class="mt-3 flex flex-wrap gap-1.5">${tags.length ? tags.map(tagPill).join('') : `<span class="text-xs text-slate-400">No symptoms or feelings tagged — that's okay.</span>`}</div>
-      </div>`;
-  }
 
   function renderDone(entry) {
     const isToday = entry.date === todayKey();
@@ -2665,10 +2659,13 @@
       </div>`);
   }
 
-  function toast(msg, kind = 'ok') {
+  // name: something the person typed (like an event title). It's shown on its own,
+  // so the rest of the message can still be translated into Arabic.
+  function toast(msg, kind = 'ok', name = '') {
     const el = document.createElement('div');
     el.className = `toast-in pointer-events-auto rounded-full px-5 py-3 text-sm font-semibold shadow-lg ${kind === 'warn' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-800 text-white'}`;
-    el.textContent = msg;
+    if (name) el.innerHTML = `<span data-i18n-skip dir="auto">${esc(name)}</span> · <span>${esc(msg)}</span>`;
+    else el.textContent = msg;
     $('#toastRoot').appendChild(el);
     setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 2800);
   }
@@ -3059,7 +3056,9 @@
     const today = todayKey(), sent = (state.remState.notified && state.remState.notified[today]) || [];
     const fresh = list.filter(r => !sent.includes(r.id));
     if (!fresh.length) return;
-    fresh.forEach(r => showNote(`KindSkin ${r.emoji}`, `${r.title} — ${r.body}`, `kindskin-${r.id}`));
+    // Phone notifications are drawn by the phone, not the page, so translate them here.
+    const I = window.KindSkinI18n, T = t => (I && I.isAr && I.translate(t)) || t;
+    fresh.forEach(r => showNote(`KindSkin ${r.emoji}`, `${T(r.title)} — ${T(r.body)}`, `kindskin-${r.id}`));
     state.remState = { ...state.remState, notified: { [today]: [...sent, ...fresh.map(r => r.id)] } };
     persistRem();
   }
@@ -3300,15 +3299,89 @@
     { title: 'About you', sub: 'A couple of taps so every tip fits your skin.', q: 'Tell us a little about you', art: 'about', emoji: '👋', aside: 'from-pink-100 via-rose-50 to-amber-50', main: 'from-rose-50 via-pink-50 to-amber-50', dot: 'bg-pink-500' },
     { title: 'Your acne care', sub: 'KindSkin never assumes you’re on a treatment.', q: 'How do you look after your acne?', art: 'care', emoji: '🧴', aside: 'from-sky-100 via-cyan-50 to-violet-50', main: 'from-sky-50 via-cyan-50 to-violet-50', dot: 'bg-sky-500' },
     { title: 'Reminders', sub: 'Gentle nudges, only if you want them.', q: 'When should KindSkin nudge you?', art: 'reminders', emoji: '⏰', aside: 'from-amber-100 via-orange-50 to-pink-50', main: 'from-amber-50 via-orange-50 to-rose-50', dot: 'bg-amber-500' },
-    { title: 'Optional extras', sub: 'Cycle tracking and lab results — skip anything.', q: 'Anything else you’d like to track?', art: 'extras', emoji: '🌙', aside: 'from-violet-100 via-fuchsia-50 to-sky-50', main: 'from-violet-50 via-fuchsia-50 to-sky-50', dot: 'bg-violet-500' }
+    { title: 'Optional extras', sub: 'Cycle tracking and lab results — skip anything.', q: 'Anything else you’d like to track?', art: 'extras', emoji: '🌙', aside: 'from-violet-100 via-fuchsia-50 to-sky-50', main: 'from-violet-50 via-fuchsia-50 to-sky-50', dot: 'bg-violet-500' },
+    { title: 'Your account', sub: 'Sign up or log in to save your profile, so it’s there on any device.', q: 'Save your profile to your account', art: 'welcome', emoji: '🔐', aside: 'from-emerald-100 via-teal-50 to-sky-50', main: 'from-emerald-50 via-teal-50 to-sky-50', dot: 'bg-emerald-500' }
   ];
+  const ACCT = PF_STEPS.length - 1;   // the "Your account" step
   let pfStep = 0;
 
-  function openProfile(thenCheckIn) {
+  /* ── Accounts (js/ks-account.js) ──
+     Looking around is free; saving needs an account. People sign up or log in
+     in the last step of building their profile ("Your account").
+     needAccount() opens the profile for them and returns true; once the profile
+     is saved with an account, the thing they were saving (e.g. a check-in) is saved too. */
+  function reloadFromStorage() {
+    Object.assign(state, { logs: loadLogs(), profile: loadProfile(), events: loadEvents(), labs: loadLabs(), cdlqi: loadCdlqi(), remState: loadRem(), scenarioProgress: loadScenarioProgress() });
+  }
+  let afterAccount = null;
+  function needAccount(reason, next) {
+    const A = window.KindSkinAccount;
+    if (!A || A.ready()) return false;
+    const draft = state.draft, selected = state.selected;   // keep the check-in they were filling in
+    afterAccount = () => { state.selected = selected; state.draft = draft; next(); };
+    toast(reason === 'checkin' ? 'Build your profile and log in to save your check-in.' : 'Build your profile and log in to save.', 'warn');
+    openProfile(false, { toAccount: state.profile.setupDone });
+    return true;
+  }
+  function runAfterAccount() { const n = afterAccount; afterAccount = null; if (n) n(); }
+
+  // The "Your account" step: sign up / log in form, or "logged in as …".
+  function renderAccountStep(startMode = 'signup') {
+    const A = window.KindSkinAccount, box = $('#pfAccount');
+    if (!box) return;
+    if (!A) { box.innerHTML = ''; return; }
+    const s = A.session();
+    if (s) {
+      box.innerHTML = `
+        <div class="rounded-3xl bg-white/85 p-5 shadow-sm">
+          <p class="text-sm font-extrabold text-emerald-700">✓ Logged in as <span dir="ltr" data-i18n-skip>${esc(s.username)}</span></p>
+          <p class="mt-1 text-sm text-slate-600">Your profile and check-ins save to your account automatically.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" data-action="acct-logout" class="btn-ghost">Log out</button>
+            <button type="button" data-action="acct-delete" class="btn-ghost !text-rose-600">Delete my account</button>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">Logging out removes your data from this device. It stays safe in your account.</p>
+        </div>`;
+      return;
+    }
+    if (!A.enabled()) {
+      box.innerHTML = `
+        <div class="rounded-3xl bg-sky-50 p-5 text-sm leading-relaxed text-sky-900">
+          <p class="font-extrabold">Accounts aren’t switched on yet</p>
+          <p class="mt-1">For now your profile is saved on this device only. Once accounts are on, you’ll sign up right here.</p>
+        </div>`;
+      return;
+    }
+    box.innerHTML = `
+      <div class="rounded-3xl bg-white/85 p-5 shadow-sm">
+        <div data-pf-acct-form></div>
+        <ul class="mt-4 space-y-1.5 text-xs text-slate-500">
+          <li class="flex gap-2"><span aria-hidden="true" class="text-emerald-500">✓</span><span>Your check-ins are saved to your account, so they’re there on any device.</span></li>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-emerald-500">✓</span><span>Never shared or sold. You can delete your account any time.</span></li>
+        </ul>
+      </div>`;
+    A.mountForm($('[data-pf-acct-form]'), { startMode, labels: { signup: 'Create account & save', login: 'Log in & save' }, onDone: afterSignIn });
+  }
+  function afterSignIn({ mode, restored }) {
+    reloadFromStorage();   // the account's saved data is on this device now
+    if (mode === 'login' && restored) {   // their profile was already in the account → use it
+      closeModal();
+      refreshAll();
+      toast('Welcome back! Your KindSkin data is here.');
+      if (state.afterProfile) { state.afterProfile = false; goToCheckIn(); }
+      runAfterAccount();
+      return;
+    }
+    saveProfile();
+  }
+  // Data arrived from another device → show it.
+  window.addEventListener('kindskin:synced', () => { reloadFromStorage(); refreshAll(); });
+
+  function openProfile(thenCheckIn, opts = {}) {
     state.afterProfile = !!thenCheckIn;
     pfStep = 0;
     openModal(profileHTML(), { full: true });
-    showProfileStep(0);
+    showProfileStep(opts.toAccount ? ACCT : 0);
   }
 
   const toggleRow = (id, label, checked, extra = '') => `
@@ -3328,6 +3401,7 @@
           <div class="flex-1 px-5 py-7 sm:px-10 lg:flex lg:items-center lg:px-14 lg:py-14">
             <div class="mx-auto w-full max-w-xl">
               <h3 id="pfQuestion" class="mb-7 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"></h3>
+              <div id="pfLoginHint"></div>
 
               <section data-pf-step="0" class="pf-step space-y-8">
                 <fieldset>${q('Sex', 'Only used to decide whether to show period tracking.')}
@@ -3421,6 +3495,8 @@
                   </div>
                 </div>
               </section>
+
+              <section data-pf-step="${ACCT}" class="pf-step"><div id="pfAccount"></div></section>
             </div>
           </div>
           <div id="pfFooter" class="sticky bottom-0 border-t border-white/80 bg-white/80 px-5 py-4 backdrop-blur sm:px-10 lg:px-14"></div>
@@ -3429,7 +3505,7 @@
   }
 
   // Show one profile step: swaps the coloured side panel, drawing, progress and buttons.
-  function showProfileStep(i) {
+  function showProfileStep(i, acctMode) {
     pfStep = clamp(i, 0, PF_STEPS.length - 1);
     const st = PF_STEPS[pfStep], last = pfStep === PF_STEPS.length - 1, done = state.profile.setupDone;
     $$('.pf-step').forEach(sec => {
@@ -3464,17 +3540,23 @@
             <span class="text-sm font-bold ${k === pfStep ? 'text-slate-900' : 'text-slate-600'}">${x.emoji} ${x.title}</span>
           </button></li>`).join('')}
       </ol>
-      <p class="relative mt-10 hidden text-xs font-semibold text-slate-600 lg:block">🔒 Saved only on this device. Change it any time.</p>`;
+      <p class="relative mt-10 hidden text-xs font-semibold text-slate-600 lg:block">🔒 ${window.KindSkinAccount && window.KindSkinAccount.loggedIn() ? 'Saved to your KindSkin account.' : 'Never shared or sold.'} Change it any time.</p>`;
+    const A = window.KindSkinAccount;
+    $('#pfLoginHint').innerHTML = pfStep === 0 && A && A.enabled() && !A.loggedIn()
+      ? '<button type="button" data-action="pf-login" class="-mt-4 mb-6 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-2 text-sm font-bold text-emerald-700 shadow-sm hover:bg-white">🔐 Already have an account? Log in</button>' : '';
+    if (pfStep === ACCT) renderAccountStep(acctMode);
     const back = pfStep > 0
       ? '<button type="button" data-action="pf-step" data-dir="-1" class="btn-ghost">← Back</button>'
       : state.afterProfile ? '<button type="button" data-action="profile-skip" class="btn-ghost">Skip for now</button>' : '<button type="button" data-action="modal-close" class="btn-ghost">Cancel</button>';
     const saveLabel = state.afterProfile ? 'Save &amp; start check-in →' : 'Save profile';
+    // On the account step the form has its own button until they're logged in.
+    const formOnly = last && A && A.enabled() && !A.loggedIn();
     $('#pfFooter').innerHTML = `
       <div class="mx-auto flex max-w-xl items-center gap-2">
         ${back}
         <span class="ms-auto"></span>
         ${!last && done ? `<button type="button" data-action="profile-save" class="btn-ghost">Save</button>` : ''}
-        ${last ? `<button type="button" data-action="profile-save" class="btn-solid !px-6 !py-3">${saveLabel}</button>`
+        ${formOnly ? '' : last ? `<button type="button" data-action="profile-save" class="btn-solid !px-6 !py-3">${A && !A.enabled() && !A.ready() ? 'Save on this device' : saveLabel}</button>`
                : '<button type="button" data-action="pf-step" data-dir="1" class="btn-solid !px-6 !py-3">Next →</button>'}
       </div>`;
     $('#modalWrap').scrollTop = 0;
@@ -3503,6 +3585,12 @@
   }
 
   async function saveProfile() {
+    const A = window.KindSkinAccount;
+    if (A && !A.ready()) {
+      if (pfStep !== ACCT) { showProfileStep(ACCT); return; }   // "Save" early → go to the account step
+      if (A.enabled()) return;                                  // they need to sign up / log in first
+      A.continueOnDevice();                                     // accounts are off → save on this device
+    }
     const next = readProfileForm();
     if (next.nudges && 'Notification' in window && Notification.permission !== 'granted') {
       const perm = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
@@ -3517,6 +3605,7 @@
     tickReminders();
     toast('Profile saved 👤');
     if (state.afterProfile) { state.afterProfile = false; goToCheckIn(); }
+    runAfterAccount();   // e.g. the check-in they were saving before they had an account
   }
 
   function addLabPanel() {
@@ -3690,6 +3779,7 @@
   }
 
   function saveEvent() {
+    if (needAccount('general', saveEvent)) return;
     readEventForm();
     const ev = S.normalizeEvent(evDraft);
     if (!ev) { toast('Give your big day a name and a date.', 'warn'); showEventStep(0); return; }
@@ -3697,7 +3787,7 @@
     if (!persistEvents()) return;
     closeModal();
     refreshEventsUI(); renderPrompt(); renderReport();
-    toast(`${ev.title} saved ${eventEmoji(ev.kind)} We’ll check in before it`);
+    toast(`${eventEmoji(ev.kind)} Saved. We’ll check in before it.`, 'ok', ev.title);
   }
 
   // Which countdown check-ins are due today? (the closest milestone that hasn't been answered)
@@ -3754,7 +3844,7 @@
     if (!persistEvents()) return;
     $('#evTitle').value = '';
     refreshEventsUI();
-    toast(`${ev.title} added ${eventEmoji(ev.kind)}`);
+    toast(`${eventEmoji(ev.kind)} Added`, 'ok', ev.title);
   }
 
   function refreshEventsUI() {
@@ -3844,6 +3934,7 @@
   }
 
   function saveQuickLog() {
+    if (needAccount('checkin', saveQuickLog)) return;
     const date = todayKey(), existing = logMap().get(date);
     const entry = normalizeEntry({
       ...(existing || { id: 'ks_' + Date.now().toString(36), date, createdAt: Date.now(), mode: getCheckInMode(date).mode }),
@@ -3982,6 +4073,7 @@
      TABS, EVENTS, INIT
      ════════════════════════════════════════════════════════════ */
   function switchTab(name) {
+    if (name !== 'today') closeCheckinFull();
     state.tab = name;
     ['today', 'patterns', 'report', 'scenarios', 'cdlqi', 'lessons'].forEach(t => {
       $(`#tab-${t}`).hidden = t !== name;
@@ -4001,11 +4093,32 @@
     if (!state.profile.setupDone && !state.skipProfile) { openProfile(true); return; }
     if (state.tab !== 'today') switchTab('today');
     if (state.selected !== todayKey()) { state.stripCenter = todayKey(); openDate(todayKey()); }
-    setTimeout(() => {
-      const card = $('#formCard');
-      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      card.classList.remove('card-pulse'); void card.offsetWidth; card.classList.add('card-pulse');
-    }, 60);
+    openCheckinFull();
+  }
+
+  // Full-screen check-in: the same card, just stretched over the whole screen (CSS: #formCard.ci-full).
+  let ciLastFocus = null;
+  function openCheckinFull() {
+    const card = $('#formCard');
+    if (card.classList.contains('ci-full')) return;
+    ciLastFocus = document.activeElement;
+    card.classList.remove('card-pulse');
+    card.classList.add('ci-full');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    document.body.classList.add('ci-open');
+    card.scrollTop = 0;
+    requestAnimationFrame(() => $('#ciClose').focus());
+  }
+  document.addEventListener('kindskin:tour-start', () => closeCheckinFull());
+  function closeCheckinFull() {
+    const card = $('#formCard');
+    if (!card.classList.contains('ci-full')) return;
+    card.classList.remove('ci-full');
+    card.removeAttribute('role');
+    card.removeAttribute('aria-modal');
+    document.body.classList.remove('ci-open');
+    if (ciLastFocus && document.contains(ciLastFocus)) ciLastFocus.focus();
   }
 
   function refreshAll(flash = false) {
@@ -4045,6 +4158,7 @@
     switch (a) {
       case 'tab': switchTab(el.dataset.tab); break;
       case 'go-checkin': goToCheckIn(); break;
+      case 'checkin-close': closeCheckinFull(); break;
       case 'startup-go': closeStartup(); goToCheckIn(); break;
       case 'startup-later': closeStartup(); break;
       case 'cq-start': state.cq = { step: 0, schoolWeek: el.dataset.school === '1', answers: Array(Q.ITEMS.length).fill(null) }; renderCdlqi(); $('#cdlqiMain').scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
@@ -4082,6 +4196,12 @@
       case 'install-dismiss': try { localStorage.setItem('kindSkinInstallHidden', '1'); } catch { /* ignore */ } renderPrompt(); break;
       case 'profile-save': saveProfile(); break;
       case 'pf-step': showProfileStep(pfStep + Number(el.dataset.dir)); break;
+      case 'pf-login': showProfileStep(ACCT, 'login'); break;
+      case 'acct-logout': if (window.KindSkinAccount) window.KindSkinAccount.logOut(); break;
+      case 'acct-delete':
+        if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again to delete everything'; break; }
+        window.KindSkinAccount.deleteAccount().catch(() => { el.dataset.sure = ''; el.textContent = 'Couldn’t delete. Try again.'; });
+        break;
       case 'pf-goto': showProfileStep(Number(el.dataset.index)); break;
       case 'lab-add': addLabPanel(); break;
       case 'lab-remove':
@@ -4204,7 +4324,9 @@
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key !== 'Escape') return;
+    if (!$('#modal').classList.contains('hidden')) closeModal();   // a pop-up on top closes first
+    else closeCheckinFull();
   });
 
 
@@ -4242,8 +4364,8 @@
   tickReminders();
 })();
 </script>
-<script src="js/ks-sky-brain.js?v=4.18"></script>   <!-- what Sky says (tap-only chat) -->
-<script src="js/vent-chat.js?v=4.18"></script>
-<script src="js/ks-tour.js?v=4.18"></script>   <!-- first-time tour + tab intros -->
+<script src="js/ks-sky-brain.js?v=4.38"></script>   <!-- what Sky says (tap-only chat) -->
+<script src="js/vent-chat.js?v=4.38"></script>
+<script src="js/ks-tour.js?v=4.38"></script>   <!-- first-time tour + tab intros -->
 </body>
 </html>

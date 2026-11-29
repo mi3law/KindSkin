@@ -1,11 +1,11 @@
 /* KindSkin service worker — lets the home-screen app open without internet.
    "Network first": always try for the newest files, and fall back to the
    last saved copy only when offline (so updates are never stuck). */
-const CACHE = 'kindskin-v21';
+const CACHE = 'kindskin-v41';
 const SHELL = [
   './', 'index.html', 'app.html', 'manifest.json',
   'js/ks-schema.js', 'js/ks-engines.js', 'js/ks-cdlqi.js', 'js/ks-reminders.js',
-  'js/ks-safety.js', 'js/ks-illustrations.js', 'js/ks-charts.js', 'js/ks-splash.js', 'js/ks-premium.js', 'js/ks-lessons.js', 'js/ks-stats.js', 'js/ks-i18n.js', 'js/ks-icons.js', 'js/ks-i18n-ar.js', 'js/ks-sky-brain.js', 'js/vent-chat.js', 'js/ks-tour.js',
+  'js/ks-safety.js', 'js/ks-illustrations.js', 'js/ks-charts.js', 'js/ks-splash.js', 'js/ks-premium.js', 'js/ks-meet-sky.js', 'js/ks-lessons.js', 'js/ks-stats.js', 'js/ks-i18n.js', 'js/ks-icons.js', 'js/ks-i18n-ar.js', 'js/ks-sky-brain.js', 'js/vent-chat.js', 'js/ks-tour.js', 'js/ks-account.js',
   'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logo.svg'
 ];
 
@@ -22,7 +22,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith('http')) return;
-  if (/\/(chat|hit|stats)\b/.test(new URL(req.url).pathname)) return;   // never cache the chat server or site counters
+  if (/\/(chat|hit|stats|data|auth|account|_debug)\b/.test(new URL(req.url).pathname)) return;   // never cache the server: counters, accounts, saved data
+  if (req.headers.has('Authorization')) return;                                                  // anything logged-in stays private, never cached
   // Same-site files: always ask the server if there's a newer copy (so updates show up right away).
   const fresh = new URL(req.url).origin === self.location.origin ? new Request(req, { cache: 'no-cache' }) : req;
   e.respondWith(

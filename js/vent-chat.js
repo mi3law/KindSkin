@@ -11,8 +11,10 @@
 
    Premium: Sky is a Premium feature (js/ks-premium.js). Free users see
    a preview of Sky with a "See Premium" button.
-   SAFETY: crisis contacts are NEVER locked. "Need help now?" works for
-   everyone, Premium or not.
+   SAFETY: crisis contacts are NEVER locked. Free users find them in the
+   preview; Premium users get them from "I'm not safe right now" and
+   heavy answers. (There is no help button in the header on purpose:
+   it was too easy to tap by accident.)
 
    The chat is kept only in this browser tab (sessionStorage) and
    vanishes when the tab closes.
@@ -27,7 +29,7 @@
   const Brain = window.KindSkinSkyBrain;     // what Sky says (js/ks-sky-brain.js)
   if (!Brain) return;
 
-  // Always free. Shown for "I'm not safe", "Need help now?" and heavy answers.
+  // Always free. Shown in the free preview, for "I'm not safe" and for heavy answers.
   const CRISIS_RESOURCES = [
     { label: 'Emergency in Kuwait', detail: 'Call 112', href: 'tel:112' },
     // TODO(student): replace the detail text with your school counselor's real name and where to find them.
@@ -67,6 +69,7 @@
         </span>
       </span>
       Talk to ${BOT}
+      <span id="ventPremiumTag" class="hidden items-center gap-1 rounded-full bg-gradient-to-r from-amber-300 to-yellow-200 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 shadow-sm"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 11H5z"/></svg>Premium</span>
     </button>
     <section id="ventPanel" role="dialog" aria-labelledby="ventTitle"
       class="no-print fixed inset-x-2 bottom-2 z-50 hidden max-h-[90dvh] flex-col overflow-hidden rounded-[2rem] border border-sky-100 bg-white shadow-2xl sm:inset-x-auto sm:bottom-6 sm:end-6 sm:h-[640px] sm:w-[410px]">
@@ -78,7 +81,6 @@
           <h2 id="ventTitle" class="text-base font-extrabold leading-tight">${BOT}</h2>
           <p class="truncate text-[11px] font-semibold text-white/90">Tap-to-talk buddy · not a doctor or therapist</p>
         </div>
-        <button type="button" id="ventHelp" class="relative shrink-0 rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-rose-600 shadow-sm hover:bg-rose-50">Need help now?</button>
         <button type="button" id="ventRestart" class="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/25 text-sm font-bold hover:bg-white/40" aria-label="Start over" title="Start over">↺</button>
         <button type="button" id="ventClose" class="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/25 text-sm font-bold hover:bg-white/40" aria-label="Close chat">✕</button>
       </header>
@@ -102,15 +104,17 @@
   function lockedHTML() {
     return `
       <div class="flex-1 overflow-y-auto bg-gradient-to-b from-sky-50 to-white px-5 py-5 text-center">
-        <div class="mx-auto w-fit">${sky('h-32 w-32 ks-bob', 'wave')}</div>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 to-yellow-200 px-3 py-1 text-xs font-extrabold text-amber-900 shadow-sm"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 11H5z"/></svg>Premium only</span>
+        <div class="mx-auto mt-2 w-fit">${sky('h-32 w-32 ks-bob', 'wave')}</div>
         <h3 class="mt-2 text-xl font-extrabold text-slate-800">Meet ${BOT}</h3>
-        <p class="mx-auto mt-1 max-w-xs text-sm leading-relaxed text-slate-500">A Premium buddy who helps you untangle big feelings, one tap at a time. No typing, no judgment.</p>
+        <p class="mx-auto mt-1 max-w-xs text-sm leading-relaxed text-slate-500">${BOT} is part of KindSkin Premium: a buddy who helps you untangle big feelings, one tap at a time. No typing, no judgment.</p>
         <ul class="mx-auto mt-4 max-w-xs space-y-2 text-start text-sm text-slate-600">
           <li class="flex gap-2 rounded-2xl bg-white px-3 py-2 shadow-sm"><span class="font-extrabold text-sky-500">1</span><span>Tap how you feel and what it's about</span></li>
           <li class="flex gap-2 rounded-2xl bg-white px-3 py-2 shadow-sm"><span class="font-extrabold text-sky-500">2</span><span>Let it out, get ideas, or calm down together</span></li>
           <li class="flex gap-2 rounded-2xl bg-white px-3 py-2 shadow-sm"><span class="font-extrabold text-sky-500">3</span><span>${BOT} remembers what you talked about last time</span></li>
         </ul>
-        <button type="button" data-vent-upgrade class="mt-5 w-full max-w-xs rounded-full bg-pink-500 px-4 py-3 text-sm font-extrabold text-white shadow hover:bg-pink-600">Unlock ${BOT} with Premium</button>
+        <button type="button" data-vent-upgrade class="mt-5 inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 px-4 py-3 text-sm font-extrabold text-white shadow hover:from-amber-500 hover:to-pink-600"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 11H5z"/></svg>Unlock ${BOT} with Premium</button>
+        ${Premium ? `<p class="mt-2 text-xs font-semibold text-slate-500">First month ${Premium.introText()}, then ${Premium.priceText()} a month</p>` : ''}
         <div class="mx-auto mt-5 max-w-xs rounded-3xl border border-rose-200 bg-rose-50 p-4 text-start">
           <p class="text-xs font-extrabold text-rose-700">Need someone right now? These are always free:</p>
           ${resourcesHTML()}
@@ -286,19 +290,10 @@
     fab.setAttribute('aria-expanded', 'false');
   }
 
-  // "Need help now?" — always free, for everyone.
-  function needHelp() {
-    if (panel.classList.contains('hidden')) open();
-    if (!premium()) return;           // the free preview already lists the contacts
-    if (busy) return;
-    show(brain.choose('feel:unsafe', context()));
-  }
-
   /* ── Wiring ──────────────────────────────────────────────── */
   fab.addEventListener('click', open);
   $('#ventClose').addEventListener('click', () => { close(); fab.focus(); });
   $('#ventRestart').addEventListener('click', () => { if (premium()) restart(); });
-  $('#ventHelp').addEventListener('click', needHelp);
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-opt]');
     if (b) choose(b.dataset.opt);
@@ -307,15 +302,17 @@
   root.addEventListener('change', e => { if (e.target.id === 'ventShare') Brain.setSharing(e.target.checked); });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); fab.focus(); } });
 
-  // Show a little lock on the button for free users; refresh when Premium changes.
+  // Free users see a lock and a gold "Premium" badge on the button; refresh when Premium changes.
   function updateLock() {
-    const lock = $('#ventLock');
+    const lock = $('#ventLock'), tag = $('#ventPremiumTag');
     lock.classList.toggle('hidden', premium());
     lock.classList.toggle('grid', !premium());
+    tag.classList.toggle('hidden', premium());
+    tag.classList.toggle('inline-flex', !premium());
     if (!panel.classList.contains('hidden')) open();
   }
   if (Premium) Premium.onChange(updateLock);
   updateLock();
 
-  window.KindSkinVent = { open, close, needHelp };
+  window.KindSkinVent = { open, close };
 })();

@@ -1,0 +1,8 @@
+# Files left out of the server container (not needed to run the site)
+.git
+.claude
+**/node_modules
+**/.wrangler
+**/.dev.vars
+docs
+schema
