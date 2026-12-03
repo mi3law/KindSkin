@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script>
+  // The home page is for someone's first visit. After that, opening KindSkin goes straight to the app.
+  // Links that say index.html?home (the logo and the menu in the app) still show this page.
+  try { if (!/[?&]home(?:&|$)/.test(location.search) && localStorage.getItem('kindSkinVisited')) location.replace('app.html' + location.hash); } catch (e) { /* storage blocked: just show the home page */ }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>KindSkin · Understand your skin, be kind to your mind</title>
 <meta name="description" content="KindSkin helps teens track acne, stress and mood together, spot their own patterns, and get kind, research-based support. A student passion project." />
@@ -88,10 +93,10 @@
 </head>
 
 <body class="min-h-screen font-sans text-slate-700 antialiased">
-<script src="js/ks-i18n-ar.js?v=4.38"></script>
-<script src="js/ks-i18n.js?v=4.38"></script>   <!-- English / العربية -->
-<script src="js/ks-icons.js?v=4.38"></script>   <!-- emojis → drawn icons -->
-<script src="js/ks-splash.js?v=4.38"></script>   <!-- opening heart animation (once per visit) -->
+<script src="js/ks-i18n-ar.js?v=4.39"></script>
+<script src="js/ks-i18n.js?v=4.39"></script>   <!-- English / العربية -->
+<script src="js/ks-icons.js?v=4.39"></script>   <!-- emojis → drawn icons -->
+<script src="js/ks-splash.js?v=4.39"></script>   <!-- opening heart animation (once per visit) -->
 
 <!-- ═══════════════════════ HEADER ═══════════════════════ -->
 <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
@@ -134,9 +139,9 @@
           <a href="#tour" class="btn-quiet !px-7 !py-3.5 !text-base">See how it works</a>
         </div>
         <ul class="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-slate-500">
-          <li class="flex items-center gap-1.5"><span aria-hidden="true">🔒</span>Stays on your device</li>
+          <li class="flex items-center gap-1.5"><span aria-hidden="true">🔒</span>Private to you</li>
           <li class="flex items-center gap-1.5"><span aria-hidden="true">⏱️</span>1 minute a day</li>
-          <li class="flex items-center gap-1.5"><span aria-hidden="true">💸</span>Free, no sign-up</li>
+          <li class="flex items-center gap-1.5"><span aria-hidden="true">💸</span>Free to start</li>
         </ul>
       </div>
 
@@ -160,7 +165,6 @@
         <div class="float-y absolute -end-3 top-28 hidden rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-soft sm:block">
           <p class="text-[11px] font-bold text-slate-500">Heads-up</p><p class="text-sm font-extrabold text-slate-900">🔮 Big test Thursday</p>
         </div>
-        <p class="mt-3 text-center text-[11px] font-medium text-slate-400">Example preview with demo data</p>
       </div>
     </div>
   </section>
@@ -286,15 +290,15 @@
   </div>
 </footer>
 
-<script src="js/ks-illustrations.js?v=4.38"></script>
-<script src="js/ks-charts.js?v=4.38"></script>
+<script src="js/ks-illustrations.js?v=4.39"></script>
+<script src="js/ks-charts.js?v=4.39"></script>
 <script>
   // Same settings as app.html. Paste your deployed server address here too (see docs/INTEGRATION.md).
   window.KINDSKIN_CONFIG = { statsEndpoint: '' };   // server address; the Google Cloud server fills it in by itself (chatbot/server.js)
 </script>
-<script src="js/ks-premium.js?v=4.38"></script>
-<script src="js/ks-meet-sky.js?v=4.38"></script>   <!-- Sky's entrance when Premium starts -->
-<script src="js/ks-stats.js?v=4.38"></script>
+<script src="js/ks-premium.js?v=4.39"></script>
+<script src="js/ks-meet-sky.js?v=4.39"></script>   <!-- Sky's entrance when Premium starts -->
+<script src="js/ks-stats.js?v=4.39"></script>
 <script>
 (function () {
   'use strict';
@@ -358,10 +362,8 @@
       bg: 'from-violet-200 via-violet-100 to-fuchsia-50', ink: 'text-violet-700', title: 'I want to see my patterns', sub: 'Compare stress, sleep and screen time with your skin.', cta: 'Open my patterns' },
     { size: 'small', href: 'app.html#report', art: () => Art.scene('report', 'h-20 w-24'), tag: 'Every month',
       bg: 'from-emerald-200 via-emerald-100 to-teal-50', ink: 'text-emerald-700', title: 'Show me my month', sub: 'Your automatic monthly report, ready to share with a doctor.', cta: 'See my report' },
-    { size: 'small', href: 'app.html#scenarios', art: () => Art.scene('scenarios', 'h-20 w-24'), tag: 'Practice',
-      bg: 'from-amber-200 via-amber-100 to-yellow-50', ink: 'text-amber-700', title: 'A tough moment is coming up', sub: 'Practise comments, photos and presentation days.', cta: 'Try a scenario' },
     { size: 'small', href: 'app.html#cdlqi', art: () => Art.scene('thinking', 'h-20 w-24'), tag: '2 minutes',
-      bg: 'from-fuchsia-200 via-pink-100 to-violet-50', ink: 'text-fuchsia-700', title: 'How much is acne affecting me?', sub: 'A 2-minute, 10-question check doctors use.', cta: 'Take the check' },
+      bg: 'from-fuchsia-200 via-pink-100 to-violet-50', ink: 'text-fuchsia-700', title: 'How is my skin making me feel?', sub: 'A 2-minute weekly Mood Check.', cta: 'Do a Mood Check' },
     { size: 'wide', href: 'app.html#lessons', art: () => Art.scene('lessons', 'h-20 w-24 sm:h-32 sm:w-40'), tag: 'New every day',
       bg: 'from-lime-200 via-emerald-100 to-sky-50', ink: 'text-emerald-700', title: 'I want to understand my skin', sub: 'A new daily lesson with Kumi, built on NIH & CDC research.', cta: 'Meet Kumi' }
   ];
@@ -393,9 +395,9 @@
      GUIDED TOUR — one step at a time
      ════════════════════════════════════════════════════════════ */
   const TOUR = [
-    { emoji: '👤', title: 'Make your profile', time: '30 seconds', where: 'Profile button, top right', href: 'app.html#profile', go: 'Make my profile',
+    { emoji: '👤', title: 'Make your profile', time: '30 seconds', where: 'Menu, top right', href: 'app.html#profile', go: 'Make my profile',
       art: () => Art.welcome('h-32 w-36 sm:h-40 sm:w-44'),
-      body: 'Tell KindSkin a little about your skin so its tips fit you. Everything stays on your device.',
+      body: 'Tell KindSkin a little about your skin so its tips fit you, and make an account so your check-ins are saved.',
       points: ['Your skin type', 'Any treatment you use (optional)', 'Reminders, if you want them'] },
     { emoji: '✍️', title: 'Do a daily check-in', time: '1 minute', where: 'Today tab → Check in', href: 'app.html#checkin', go: 'Start a check-in',
       art: () => Art.step('skin', 'h-32 w-40 sm:h-40 sm:w-48'),
@@ -405,19 +407,19 @@
       art: () => Art.step('patterns', 'h-32 w-40 sm:h-40 sm:w-48'),
       body: 'KindSkin lines up your stress, sleep and screen time with your skin, and finds how many days later your skin reacts.',
       points: ['Interactive charts over time', 'A “delay finder” for your stress echo', 'Plain-language summary of each link'] },
-    { emoji: '📝', title: 'Weekly skin & life check', time: '2 minutes, once a week', where: 'CDLQI tab', href: 'app.html#cdlqi', go: 'Take the check',
+    { emoji: '📝', title: 'Weekly Mood Check', time: '2 minutes, once a week', where: 'Mood Check tab', href: 'app.html#cdlqi', go: 'Do a Mood Check',
       art: () => Art.thinking('h-32 w-40 sm:h-40 sm:w-48'),
-      body: '10 questions based on the CDLQI, a questionnaire dermatologists use to see how much skin affects daily life.',
+      body: '10 quick taps about how your skin has made you feel this week, based on a questionnaire dermatologists use.',
       points: ['Scores you can track week to week', 'Tips for the areas that feel hardest', 'Gentle support if things feel heavy'] },
-    { emoji: '🎭', title: 'Practise & get support', time: 'Any time', where: 'Scenarios tab · Sky button', href: 'app.html#scenarios', go: 'Try a scenario',
-      art: () => Art.scenarios('h-32 w-44 sm:h-40 sm:w-52'),
-      body: 'Rehearse real moments — a comment at school, photo day, a presentation — and tap through your feelings with Sky.',
-      points: ['9 real-life scenarios (any 3 free)', 'Research-informed reflections', 'Sky the chat buddy with Premium, crisis help always free'] },
-    { emoji: '📊', title: 'Read your monthly report', time: 'Every month', where: 'Report tab', href: 'app.html#report', go: 'See the report',
+    { emoji: '☁️', title: 'Get support from Sky', time: 'Any time', where: 'Talk to Sky button', href: 'app.html#vent', go: 'Meet Sky',
+      art: () => Art.sky('h-32 w-32 sm:h-40 sm:w-40', 'wave'),
+      body: 'Tap through big feelings with Sky, a friendly cloud buddy. No typing needed.',
+      points: ['Sky comes with Premium', 'Crisis help is always free for everyone'] },
+    { emoji: '📊', title: 'Read your monthly report', time: 'Every month', where: 'My Month tab', href: 'app.html#report', go: 'See the report',
       art: () => Art.report('h-32 w-40 sm:h-40 sm:w-48'),
       body: 'A clean summary of your month with charts: stress and skin side by side, how you feel when you’re most stressed, and how exams, events and your cycle affect you.',
       points: ['Stress & skin chart for the whole month', 'Your mood on your most stressed days', 'Exams, events and your cycle'] },
-    { emoji: '📚', title: 'A daily lesson with Kumi', time: '2 minutes a day', where: 'Lessons tab', href: 'app.html#lessons', go: 'Meet Kumi',
+    { emoji: '📚', title: 'A daily lesson with Kumi', time: '2 minutes a day', where: 'Learn tab', href: 'app.html#lessons', go: 'Meet Kumi',
       art: () => Art.step('reflect', 'h-32 w-40 sm:h-40 sm:w-48'),
       body: 'Every day Kumi, our mascot, has a new little story — a test-week breakout, a late-night scroll, a party spot — and you help her with real NIH and CDC research.',
       points: ['A new lesson with Kumi every day (3 days free)', 'Stories, comics, quizzes and tools take turns', 'Build a streak 🔥 — see tomorrow’s lesson on your path'] }
@@ -473,16 +475,16 @@
   /* Free vs Premium lists */
   const Prem = window.KindSkinPremium;
   const tick = (t, dark) => `<li class="flex items-start gap-2.5"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${dark ? 'bg-pink-500/20 text-pink-300' : 'bg-emerald-100 text-emerald-700'} text-[11px] font-extrabold" aria-hidden="true">✓</span>${t}</li>`;
-  $('#freeList').innerHTML = ['Daily check-ins & reminders', 'Patterns tab & correlation charts', 'Monthly report with charts', 'Weekly CDLQI check', `Any ${Prem.FREE.scenarios} of the 9 scenarios`, `${Prem.FREE.dailyLessonDays} days of daily lessons with Kumi`].map(t => tick(t)).join('');
-  $('#premiumList').innerHTML = ['Everything in Free', 'A new lesson with Kumi every day', 'Sky, your tap-to-talk buddy', 'All 9 scenarios', 'Replay past lessons: stories, comics, quizzes & tools', 'Printables: wallpapers, mirror notes, trackers', '🎁 Welcome gift: a Kumi sticker sheet'].map(t => tick(t, true)).join('');
+  $('#freeList').innerHTML = ['Daily check-ins & reminders', 'Patterns tab & correlation charts', 'Monthly report with charts', 'Weekly Mood Check', `${Prem.FREE.dailyLessonDays} days of daily lessons with Kumi`].map(t => tick(t)).join('');
+  $('#premiumList').innerHTML = ['Everything in Free', 'A new lesson with Kumi every day', 'Sky, your tap-to-talk buddy', 'Replay past lessons: stories, comics, quizzes & tools', 'Printables: wallpapers, mirror notes, trackers', '🎁 Welcome gift: a Kumi sticker sheet'].map(t => tick(t, true)).join('');
   // Price in Kuwaiti dinar or US dollars (set in js/ks-premium.js)
   const paintPrice = () => {
     const cur = Prem.currency();
     $('#premiumPrice').textContent = Prem.priceText();
     $('#introPrice').textContent = Prem.introText();
-    $('#premiumAlt').textContent = `${Prem.otherPriceText()} · cancel anytime`;
+    $('#premiumAlt').textContent = `${Prem.otherPriceText()} · paid in KWD · never renews by itself`;
     $('#curToggle').innerHTML = ['KWD', 'USD'].map(c => `<button type="button" role="radio" aria-checked="${c === cur}" data-cur="${c}" class="rounded-full px-3 py-1 transition ${c === cur ? 'bg-white text-slate-900' : 'text-slate-300 hover:text-white'}">${c}</button>`).join('');
-    $('#premiumCta').textContent = Prem.isPremium() ? (Prem.inTrial() ? `First month · ${Prem.trialDaysLeft()} days left` : 'You have Premium ✓') : Prem.trialUsed() ? `Continue for ${Prem.priceText()} / month` : 'Start my first month';
+    $('#premiumCta').textContent = Prem.isPremium() ? 'You have Premium ✓' : Prem.introUsed() ? `Get 30 days for ${Prem.priceText()}` : 'Get my first month';
   };
   $('#curToggle').addEventListener('click', e => { const b = e.target.closest('[data-cur]'); if (b) Prem.setCurrency(b.dataset.cur); });
   Prem.onChange(paintPrice); paintPrice();

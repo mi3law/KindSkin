@@ -2,9 +2,15 @@
    KindSkin · Emoji → drawn icons                       js/ks-icons.js
    ────────────────────────────────────────────────────────────
    Emojis look different on every phone and can make a site feel
-   generic. This file swaps every emoji on the page for a small,
-   hand-drawn icon in KindSkin's colours — automatically, including
-   text that appears later (check-ins, toasts, lessons…).
+   generic — and too many little pictures make a page feel busy.
+   So this file:
+     • draws a small icon in KindSkin's colours only where it helps:
+       the tabs at the top, places marked data-icons, and buttons that
+       have nothing but an icon in them (like 💡 or the 👤 menu);
+     • everywhere else simply leaves the emoji out (and hides a little
+       box that only held an emoji).
+   It works automatically, including text that appears later.
+   Kumi's and Sky's drawings are pictures, not emojis, so they stay.
 
    • ICONS: the drawings (24×24, soft fill + coloured outline).
    • MAP:   which emoji becomes which icon.
@@ -153,6 +159,19 @@
   /* ── Swapping ─────────────────────────────────────────────── */
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT', 'TITLE', 'CODE', 'PRE']);
   const strip = s => s.replace(EMOJI, e => (KEEP.has(e.replace(/️/g, '')) ? e : '')).replace(/\s{2,}/g, ' ').trim();
+  // Like strip, but keeps the spaces between words and other parts of a sentence.
+  const drop = s => {
+    const out = s.replace(EMOJI, e => (KEEP.has(e.replace(/️/g, '')) ? e : '')).replace(/ {2,}/g, ' ');
+    return /^\s*\p{Extended_Pictographic}/u.test(s) ? out.replace(/^\s+/, '') : out;
+  };
+  const CONTROL = 'button, a, [role="button"], [role="tab"], [role="menuitem"], label, summary';
+  const onlyIcon = el => !el.textContent.replace(EMOJI, '').replace(/[\s️]/g, '');
+  // Keep a drawing on the tabs, in [data-icons], and on buttons that would be empty without it.
+  function wantsDrawing(parent) {
+    if (parent.closest('.tab-btn, [data-icons]')) return true;
+    const ctl = parent.closest(CONTROL);
+    return !!ctl && onlyIcon(ctl);
+  }
 
   function doText(node) {
     const v = node.nodeValue;
@@ -161,6 +180,13 @@
     if (!parent || SKIP.has(parent.tagName) || parent.isContentEditable || parent.closest('[data-keep-emoji]')) return;
     // Places where a drawing can't go: menus and charts → just leave the emoji out.
     if (parent.closest('option, optgroup, select') || parent.namespaceURI === 'http://www.w3.org/2000/svg') { node.nodeValue = strip(v); return; }
+    // Not a place for a drawing → just leave the emoji out.
+    if (!wantsDrawing(parent)) {
+      node.nodeValue = drop(v);
+      // A little box that only held the emoji (like a coloured icon square) would now be empty: hide it.
+      if (!parent.textContent.trim() && !parent.children.length && !parent.closest(CONTROL)) parent.style.display = 'none';
+      return;
+    }
     const frag = document.createDocumentFragment();
     let last = 0;
     EMOJI.lastIndex = 0;

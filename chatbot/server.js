@@ -33,7 +33,7 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webp': 'image/webp'
 };
 // Addresses that belong to the API (everything in worker.js).
-const API = /^\/(auth\/|data$|account$|stats$|hit$|chat$)/;
+const API = /^\/(auth\/|billing\/|data$|account$|stats$|hit$|chat$)/;
 
 const SECURITY_HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
 
@@ -92,13 +92,15 @@ async function serveApi(req, res, url) {
   headers.set('CF-Connecting-IP', forwarded.at(-1) || req.socket.remoteAddress || 'unknown');
 
   const hasBody = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
-  const request = new Request(url, { method: req.method, headers, body: hasBody ? await readBody(req) : undefined });
+  const request = new Request(new URL(url.pathname + url.search, ownOrigin), { method: req.method, headers, body: hasBody ? await readBody(req) : undefined });
 
   const env = {
     ...stores,
     // This server's own address is always allowed; add others (e.g. a GitHub Pages copy) in ALLOWED_ORIGINS.
     ALLOWED_ORIGINS: [ownOrigin, process.env.ALLOWED_ORIGINS || ''].join(','),
-    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    MYFATOORAH_TOKEN: process.env.MYFATOORAH_TOKEN,   // Premium payments (billing.js)
+    MYFATOORAH_BASE: process.env.MYFATOORAH_BASE
   };
   const response = await worker.fetch(request, env);
   const body = Buffer.from(await response.arrayBuffer());

@@ -31,7 +31,9 @@
   const store = root.localStorage;
   const get = k => { try { return store.getItem(k); } catch { return null; } };
   const set = (k, v) => { try { store.setItem(k, v); } catch { /* storage full or blocked */ } };
-  const del = k => { try { store.removeItem(k); } catch { /* ignore */ } };
+  const del = k => { try { store.removeItem(k); } catch { /* ignore */ } if (k === SESSION) premiumCheck(); };
+  // Premium belongs to the account: re-check it whenever someone logs in or out (js/ks-premium.js).
+  const premiumCheck = () => setTimeout(() => { if (root.KindSkinPremium) root.KindSkinPremium.refresh(); }, 0);
 
   const base = () => { const c = root.KINDSKIN_CONFIG || {}; return String(c.accountEndpoint || c.statsEndpoint || '').trim().replace(/\/+$/, ''); };
   const enabled = () => !!base();
@@ -128,6 +130,7 @@
   async function signIn(mode, username, password) {
     const r = await api(mode === 'signup' ? '/auth/signup' : '/auth/login', { method: 'POST', body: { username, password } });
     set(SESSION, JSON.stringify({ username: r.username, token: r.token }));
+    premiumCheck();
     del(LOCAL_ONLY);
     const restored = await syncAfterLogin(r.token);
     updateButtons();

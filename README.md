@@ -15,7 +15,9 @@ Works on phones and laptops. On a phone, use **Add to Home Screen** to install i
 - **Daily check-in**: 3 quick steps (skin, mind & sleep, day) in full screen
 - **Forecasts & coaching**: a mood forecast and gentle, pre-written coaching messages
 - **Patterns & monthly report**: charts that show what affects your skin
-- **Scenarios, lessons and the CDLQI questionnaire**
+- **Learn with Kumi**: a short lesson every day
+- **Mood Check**: a weekly 2-minute check on how your skin makes you feel (based on the CDLQI)
+- **Premium**: a 30-day pass paid with KNET or card through MyFatoorah (`set-payment-key.ps1` switches payments on)
 - **Sky**: a tap-to-talk chat buddy with built-in safety checks
 - **Accounts**: username-only sign up, so check-ins follow you to any device
 

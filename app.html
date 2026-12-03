@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script>try { localStorage.setItem('kindSkinVisited', '1'); } catch (e) { /* storage blocked */ }   // after the first visit, KindSkin opens straight here (see index.html)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>KindSkin · Skin &amp; Mind Tracker</title>
 <meta name="description" content="KindSkin — an AP Capstone peer-research tracker exploring adolescent acne and its psycho-dermatological impact." />
@@ -47,7 +48,8 @@
     .why-btn[aria-expanded="true"] { @apply bg-amber-200 ring-amber-300; }
     .icon-badge { @apply grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-xl leading-none; }
     .pill { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold; }
-    .placeholder-box { @apply rounded-2xl border border-dashed border-amber-300 bg-amber-50/80 px-4 py-3 font-mono text-[11.5px] leading-relaxed text-amber-800; }
+    .placeholder-box { display: none !important; }   /* the student's [INSERT …] notes: kept in the code, hidden from visitors */
+    .placeholder-box-dev { @apply rounded-2xl border border-dashed border-amber-300 bg-amber-50/80 px-4 py-3 font-mono text-[11.5px] leading-relaxed text-amber-800; }
 
     /* Answers: a chosen answer grows, lifts and gets a tick, so you can see what you picked */
     .chip { @apply relative inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition duration-200 hover:border-sky-200 hover:bg-sky-50/50 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300; }
@@ -72,7 +74,6 @@
     -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%); mask-image: linear-gradient(180deg, #000, transparent 70%); }
   body[data-tab="patterns"]  { --bg1: #EADFFF; --bg2: #DDF0FF; --bg3: #FFE4EF; }
   body[data-tab="report"]    { --bg1: #D9EEFF; --bg2: #DDF7EA; --bg3: #FFE6F0; }
-  body[data-tab="scenarios"] { --bg1: #FFEFC9; --bg2: #FFE1EC; --bg3: #DFF0FF; }
   body[data-tab="cdlqi"]     { --bg1: #EDE2FF; --bg2: #FFE2EE; --bg3: #E2F3FF; }
   body[data-tab="lessons"]   { --bg1: #D8F6E6; --bg2: #E1EEFF; --bg3: #FFF0D2; }
 
@@ -106,6 +107,8 @@
   [data-accent="amber"],  #reportBody > .card:nth-child(5n+4) { --tint: #FFF5DD; --tint2: #FFFCF4; --edge: #FCD34D; --edge2: #FBE5A9; }
   [data-accent="mint"],   #reportBody > .card:nth-child(5n+5) { --tint: #E6F9EF; --tint2: #F8FDFA; --edge: #86EFAC; --edge2: #C8EED8; }
   #formCard, #cdlqiMain, #patLog { scroll-margin-top: 130px; }
+  .menu-item { display: block; width: 100%; border-radius: .9rem; padding: .65rem .85rem; text-align: start; font-size: .875rem; font-weight: 600; color: #334155; }
+  .menu-item:hover, .menu-item:focus-visible { background: #FDF2F8; color: #0f172a; outline: none; }
   /* Full-screen windows (profile setup) */
   #modal.modal-full #modalWrap { padding: 0; align-items: stretch; }
   #modal.modal-full #modalPanel { max-width: none; min-height: 100dvh; border-radius: 0; padding: 0; border: 0; background: #fff; }
@@ -222,10 +225,10 @@
 
 <body class="min-h-screen font-sans text-slate-700 antialiased" data-tab="today">
 
-<script src="js/ks-i18n-ar.js?v=4.38"></script>
-<script src="js/ks-i18n.js?v=4.38"></script>   <!-- English / العربية -->
-<script src="js/ks-icons.js?v=4.38"></script>   <!-- emojis → drawn icons -->
-<script src="js/ks-splash.js?v=4.38"></script>   <!-- opening heart animation (once per visit) -->
+<script src="js/ks-i18n-ar.js?v=4.39"></script>
+<script src="js/ks-i18n.js?v=4.39"></script>   <!-- English / العربية -->
+<script src="js/ks-icons.js?v=4.39"></script>   <!-- emojis → drawn icons -->
+<script src="js/ks-splash.js?v=4.39"></script>   <!-- opening heart animation (once per visit) -->
 <noscript>
   <div style="padding:16px;background:#fef3c7;color:#92400e;text-align:center;font-family:sans-serif">KindSkin needs JavaScript enabled to save and analyse your check-ins.</div>
 </noscript>
@@ -234,34 +237,36 @@
 <header class="no-print sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
   <div aria-hidden="true" class="h-[3px] bg-gradient-to-r from-pink-300 via-violet-300 to-sky-300"></div>
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-2.5 px-4 py-3 sm:gap-3 sm:px-6">
-    <a href="index.html" class="flex items-center gap-2.5 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" aria-label="KindSkin home page">
+    <a href="index.html?home" class="flex items-center gap-2.5 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" aria-label="KindSkin home page">
       <span class="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-pink-300 to-rose-400 shadow-sm">
         <svg viewBox="0 0 48 48" class="h-6 w-6" aria-hidden="true"><path d="M24 38.4 C24 38.4 9 29.4 9 18.9 C9 13.4 13 9.9 17.6 9.9 C20.6 9.9 22.8 11.6 24 13.8 C25.2 11.6 27.4 9.9 30.4 9.9 C35 9.9 39 13.4 39 18.9 C39 29.4 24 38.4 24 38.4 Z" fill="#fff"/></svg>
       </span>
-      <span class="text-start">
-        <span class="block text-lg font-extrabold leading-tight tracking-tight text-slate-800">KindSkin</span>
-        <span class="hidden text-[11px] font-medium leading-tight text-slate-400 sm:block">← Home · Skin &amp; mind, tracked kindly</span>
-      </span>
+      <span class="text-lg font-extrabold leading-tight tracking-tight text-slate-800">KindSkin</span>
     </a>
 
-    <nav class="order-last w-full xl:order-none xl:w-auto" aria-label="Sections">
-      <div role="tablist" class="flex gap-1 overflow-x-auto rounded-3xl border border-slate-200/80 bg-white/90 p-1 [scrollbar-width:none] xl:rounded-full">
+    <nav class="order-last w-full lg:order-none lg:w-auto" aria-label="Sections">
+      <div role="tablist" class="flex gap-1 overflow-x-auto rounded-3xl border border-slate-200/80 bg-white/90 p-1 [scrollbar-width:none] lg:rounded-full">
         <button type="button" role="tab" id="tabbtn-today" aria-controls="tab-today" aria-selected="true" data-action="tab" data-tab="today" class="tab-btn"><span aria-hidden="true">🌤️</span>Today</button>
         <button type="button" role="tab" id="tabbtn-patterns" aria-controls="tab-patterns" aria-selected="false" data-action="tab" data-tab="patterns" class="tab-btn"><span aria-hidden="true">📈</span>Patterns</button>
-        <button type="button" role="tab" id="tabbtn-report" aria-controls="tab-report" aria-selected="false" data-action="tab" data-tab="report" class="tab-btn"><span aria-hidden="true">📊</span>Report</button>
-        <button type="button" role="tab" id="tabbtn-scenarios" aria-controls="tab-scenarios" aria-selected="false" data-action="tab" data-tab="scenarios" class="tab-btn"><span aria-hidden="true">🎭</span>Scenarios</button>
-        <button type="button" role="tab" id="tabbtn-cdlqi" aria-controls="tab-cdlqi" aria-selected="false" data-action="tab" data-tab="cdlqi" class="tab-btn"><span aria-hidden="true">📝</span>CDLQI</button>
-        <button type="button" role="tab" id="tabbtn-lessons" aria-controls="tab-lessons" aria-selected="false" data-action="tab" data-tab="lessons" class="tab-btn"><span aria-hidden="true">📚</span>Lessons</button>
+        <button type="button" role="tab" id="tabbtn-report" aria-controls="tab-report" aria-selected="false" data-action="tab" data-tab="report" class="tab-btn"><span aria-hidden="true">📊</span>My Month</button>
+        <button type="button" role="tab" id="tabbtn-cdlqi" aria-controls="tab-cdlqi" aria-selected="false" data-action="tab" data-tab="cdlqi" class="tab-btn"><span aria-hidden="true">💭</span>Mood Check</button>
+        <button type="button" role="tab" id="tabbtn-lessons" aria-controls="tab-lessons" aria-selected="false" data-action="tab" data-tab="lessons" class="tab-btn"><span aria-hidden="true">📚</span>Learn</button>
       </div>
     </nav>
 
     <div class="flex items-center gap-1.5 sm:gap-2">
-      <button type="button" id="checkinBtn" data-action="go-checkin" class="btn-checkin !px-3 sm:!px-4">✍️ Check in</button>
-      <button type="button" data-lang-toggle data-i18n-skip class="btn-mini !py-1.5" aria-label="English / العربية">🌐 <span data-lang-label>العربية</span></button>
-      <button type="button" id="premiumBtn" data-action="premium" class="btn-mini !border-slate-900 !bg-slate-900 !py-1.5 !text-white hover:!bg-slate-700">✨ <span class="hidden sm:inline">Premium</span></button>
-      <button type="button" data-action="open-profile" class="btn-mini !py-1.5" aria-label="Open my skin profile">👤 <span class="hidden sm:inline">Profile</span></button>
-      <button type="button" data-tour-start class="btn-mini !py-1.5 !font-extrabold" aria-label="Take the tour" title="Take the tour">?</button>
-      <div id="streakPill" class="hidden md:block"></div>
+      <button type="button" id="checkinBtn" data-action="go-checkin" class="btn-checkin !px-3 sm:!px-4">Check in</button>
+      <button type="button" id="premiumBtn" data-action="premium" class="btn-mini !border-slate-900 !bg-slate-900 !py-1.5 !text-white hover:!bg-slate-700">Premium</button>
+      <!-- One menu instead of many small buttons: profile, language, tour, home page -->
+      <div class="relative">
+        <button type="button" id="menuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPanel" class="icon-btn !h-10 !w-10" aria-label="Menu">👤</button>
+        <div id="menuPanel" role="menu" class="absolute end-0 top-12 z-50 hidden w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+          <button type="button" role="menuitem" data-action="open-profile" class="menu-item">Profile &amp; account</button>
+          <button type="button" role="menuitem" data-lang-toggle data-i18n-skip class="menu-item" aria-label="English / العربية"><span data-lang-label>العربية</span></button>
+          <button type="button" role="menuitem" data-tour-start class="menu-item">Take the tour</button>
+          <a role="menuitem" href="index.html?home" class="menu-item">KindSkin home page</a>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -360,7 +365,6 @@
           <div class="no-print mt-5 border-t border-amber-100 pt-4">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">🗂️ Your data</p>
             <div class="mt-2 flex flex-wrap gap-2">
-              <button type="button" data-action="demo" class="btn-mini">✨ Load demo month</button>
               <button type="button" data-action="export" class="btn-mini">⬇ Export JSON</button>
               <button type="button" data-action="install-app" class="btn-mini">📲 Add to Home Screen</button>
               <button type="button" data-action="reset" class="btn-mini !text-rose-500">Reset all</button>
@@ -380,16 +384,10 @@
         <div class="flex items-center gap-5">
         <div id="patternsArt" class="hero-art hidden shrink-0 sm:block"></div>
         <div class="max-w-2xl">
-          <p class="eyebrow text-violet-600">Correlation tracker</p>
-          <h1 class="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Spot your stress ↔ skin patterns</h1>
-          <p class="mt-2 text-sm leading-relaxed text-slate-600">Log how stressed you feel and how your skin is doing. After a few days, KindSkin lines them up so you can see if they move together — and how many days later your skin reacts.</p>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">What affects your skin?</h1>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">Log stress and skin, and see if they move together.</p>
         </div>
         </div>
-        <ol class="grid grid-cols-3 gap-2 text-center lg:w-[26rem] lg:shrink-0" aria-label="How to use this page">
-          <li class="rounded-2xl bg-pink-100/80 px-2 py-3"><span class="mx-auto grid h-7 w-7 place-items-center rounded-full bg-pink-500 text-xs font-extrabold text-white">1</span><span class="mt-1.5 block text-[11px] font-bold leading-tight text-slate-700 sm:text-xs">Log stress &amp; skin</span></li>
-          <li class="rounded-2xl bg-violet-100/80 px-2 py-3"><span class="mx-auto grid h-7 w-7 place-items-center rounded-full bg-violet-500 text-xs font-extrabold text-white">2</span><span class="mt-1.5 block text-[11px] font-bold leading-tight text-slate-700 sm:text-xs">Pick what to compare</span></li>
-          <li class="rounded-2xl bg-sky-100/80 px-2 py-3"><span class="mx-auto grid h-7 w-7 place-items-center rounded-full bg-sky-500 text-xs font-extrabold text-white">3</span><span class="mt-1.5 block text-[11px] font-bold leading-tight text-slate-700 sm:text-xs">Find your “echo” delay</span></li>
-        </ol>
       </div>
     </section>
 
@@ -412,9 +410,8 @@
     <section class="tab-hero flex items-center gap-5">
       <div id="lessonsArt" class="hero-art hidden shrink-0 sm:block"></div>
       <div>
-      <p class="eyebrow text-violet-600">🌸 Daily lessons with Kumi</p>
-      <h1 class="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Learn how skin and mind connect</h1>
-      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">A new lesson with Kumi every day — little stories, comics, quizzes, tools and printables — all based on research from the NIH, CDC and other government health agencies. Keep your streak going! 🔥</p>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Learn with Kumi</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">A new little lesson every day, based on real research.</p>
       </div>
     </section>
     <div id="dailyRoot" class="mt-6 scroll-mt-40"></div>
@@ -426,11 +423,7 @@
     <section class="tab-hero">
       <div class="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <p class="eyebrow">Automated monthly trend report</p>
-            <span id="demoBadge" class="pill hidden border border-amber-200/60 bg-amber-50 text-amber-700">Includes demo data</span>
-          </div>
-          <h1 class="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">KindSkin Monthly Report Insights</h1>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">Your month at a glance</h1>
           <p id="reportMeta" class="mt-1.5 text-sm text-slate-500"></p>
         </div>
         <div id="reportArt" class="hero-art hidden shrink-0 sm:block"></div>
@@ -445,33 +438,14 @@
     <div id="reportBody" class="mt-6 space-y-6"></div>
   </section>
 
-  <!-- ═══════════════════════ SCENARIOS TAB ═══════════════════════ -->
-  <section id="tab-scenarios" role="tabpanel" aria-labelledby="tabbtn-scenarios" hidden>
-    <section class="tab-hero">
-      <div class="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <div class="max-w-2xl">
-          <p class="eyebrow">Adolescent psychological adaptive scenarios</p>
-          <h1 class="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">Practise the moments that feel hardest</h1>
-          <p class="mt-2 text-sm leading-relaxed text-slate-500">Nine real-life situations teens with acne describe again and again. Choose what you'd do — every path is okay to explore, and each one opens a short, research-informed reflection.</p>
-        </div>
-        <div id="scenarioArt" class="hero-art hidden shrink-0 sm:block"></div>
-        <div class="w-full md:w-60 md:shrink-0">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500"><span>Your progress</span><span id="scenarioProgressText"></span></div>
-          <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-pink-50"><div id="scenarioProgressBar" class="h-full rounded-full bg-gradient-to-r from-sky-300 to-sky-500 transition-all duration-700" style="width:0%"></div></div>
-        </div>
-      </div>
-    </section>
-    <div id="scenarioRoot" class="mt-6"></div>
-  </section>
 
   <!-- ═══════════════════════ CDLQI TAB ═══════════════════════ -->
   <section id="tab-cdlqi" role="tabpanel" aria-labelledby="tabbtn-cdlqi" hidden>
     <section class="tab-hero">
       <div class="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div class="max-w-2xl">
-          <p class="eyebrow text-violet-500">📝 Skin &amp; life questionnaire · CDLQI</p>
-          <h1 class="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">How much is your skin affecting your life?</h1>
-          <p class="mt-2 text-sm leading-relaxed text-slate-500">10 quick questions about the last 7 days, based on the <b>Children's Dermatology Life Quality Index</b> that dermatologists and researchers use. It takes about 2 minutes — do it once a week to see how things change.</p>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">How has your skin made you feel this week?</h1>
+          <p class="mt-2 text-sm leading-relaxed text-slate-500">10 quick taps, about 2 minutes. Do it once a week to see how things change.</p>
         </div>
         <div id="cdlqiStatus" class="md:w-64 md:shrink-0"></div>
       </div>
@@ -511,7 +485,7 @@
             <div class="placeholder-box mt-3">[INSERT RESEARCH QUESTION, METHOD &amp; SCHOOL / IRB REVIEW STATUS HERE]</div>
           </div>
           <div>
-            <p class="font-extrabold text-slate-800">📋 The CDLQI</p>
+            <p class="font-extrabold text-slate-800">📋 The Mood Check (CDLQI)</p>
             <p class="mt-2">KindSkin's questionnaire follows the 10 life areas and 0–3 scoring of the Children's Dermatology Life Quality Index (Lewis-Jones &amp; Finlay, 1995), with student-written wording, and uses its published score bands (Waters et al., 2010). The CDLQI is validated for ages 4–16; older teens are usually given the adult DLQI.</p>
             <div class="placeholder-box mt-3">[INSERT CDLQI REFERENCE — e.g., Lewis-Jones, M. S., &amp; Finlay, A. Y. (1995). The Children's Dermatology Life Quality Index (CDLQI): initial validation and practical use. <i>British Journal of Dermatology</i>. VERIFY CITATION &amp; USAGE PERMISSIONS]</div>
             <div class="placeholder-box mt-2">[INSERT ADDITIONAL CAPSTONE REFERENCES (APA 7) HERE]</div>
@@ -519,10 +493,9 @@
           <div>
             <p class="font-extrabold text-slate-800">🔒 Your data</p>
             <ul class="mt-2 space-y-1.5">
-              <li>Everything stays in <b>this browser</b>. No accounts, analytics or ads.</li>
-              <li><i>Reset all</i> or clearing browser data erases it for good — export first to keep a copy.</li>
+              <li>Your check-ins are saved in this browser and in <b>your own KindSkin account</b>, so only you can see them. No ads, and nothing is sold.</li>
+              <li><b>Delete my account</b> (in your profile) erases everything saved in it.</li>
               <li>Sky chats vanish when you close the tab. Lab results are never interpreted.</li>
-              <li>Demo data is synthetic and labelled — never research data.</li>
             </ul>
           </div>
         </div>
@@ -547,18 +520,18 @@
   // accounts (log in / sign up) and the live counters on the home page (see docs/INTEGRATION.md).
   window.KINDSKIN_CONFIG = { statsEndpoint: '' };
 </script>
-<script src="js/ks-schema.js?v=4.38"></script>
-<script src="js/ks-engines.js?v=4.38"></script>
-<script src="js/ks-cdlqi.js?v=4.38"></script>
-<script src="js/ks-reminders.js?v=4.38"></script>
-<script src="js/ks-safety.js?v=4.38"></script>
-<script src="js/ks-illustrations.js?v=4.38"></script>
-<script src="js/ks-charts.js?v=4.38"></script>
-<script src="js/ks-premium.js?v=4.38"></script>
-<script src="js/ks-meet-sky.js?v=4.38"></script>   <!-- Sky's entrance when Premium starts -->
-<script src="js/ks-stats.js?v=4.38"></script>
-<script src="js/ks-lessons.js?v=4.38"></script>
-<script src="js/ks-account.js?v=4.38"></script>   <!-- log in / sign up + saving to your account -->
+<script src="js/ks-schema.js?v=4.39"></script>
+<script src="js/ks-engines.js?v=4.39"></script>
+<script src="js/ks-cdlqi.js?v=4.39"></script>
+<script src="js/ks-reminders.js?v=4.39"></script>
+<script src="js/ks-safety.js?v=4.39"></script>
+<script src="js/ks-illustrations.js?v=4.39"></script>
+<script src="js/ks-charts.js?v=4.39"></script>
+<script src="js/ks-premium.js?v=4.39"></script>
+<script src="js/ks-meet-sky.js?v=4.39"></script>   <!-- Sky's entrance when Premium starts -->
+<script src="js/ks-stats.js?v=4.39"></script>
+<script src="js/ks-lessons.js?v=4.39"></script>
+<script src="js/ks-account.js?v=4.39"></script>   <!-- log in / sign up + saving to your account -->
 <script>
 (() => {
   'use strict';
@@ -620,187 +593,6 @@
     ] }
   };
 
-  const TONES = {
-    growth:   { label: 'Growth path',            icon: '🌱', badge: 'border border-sky-200 bg-sky-50 text-sky-600' },
-    balanced: { label: 'Middle ground',          icon: '⚖️', badge: 'border border-amber-200/70 bg-amber-50 text-amber-700' },
-    costly:   { label: 'Protective, but costly', icon: '🛡️', badge: 'border border-pink-200 bg-pink-50 text-pink-600' }
-  };
-
-  // Each choice has its own `evidence` slot — replace the placeholder per choice with your capstone findings.
-  const SCENARIOS = [
-    {
-      id: 'family-dinner', emoji: '🍲', title: 'The Family Dinner', tag: 'Home · Unsolicited advice',
-      setting: "Sunday dinner at your grandparents'. Your skin has been flaring all week.",
-      lines: [
-        { who: 'Aunt Rina', text: "Sweetie, have you tried just washing your face more? Or cutting out chocolate? Your cousin's skin was perfect at your age." },
-        { who: 'You (thinking)', text: 'Everyone just looked at my chin. My face feels hot.' }
-      ],
-      choices: [
-        { label: 'Laugh it off, then go quiet for the rest of dinner.', tone: 'balanced', title: 'Keeping the peace — at a cost',
-          advice: "Deflecting with humour is a really common way to survive an awkward moment, and it can protect you in the short term. But swallowing the comment often means it replays later — at night, or in the mirror. Notice if this moment shows up in tomorrow's log as “Avoiding Mirrors” or “Social Discomfort.”",
-          skill: "Later, write the comment down — and next to it, one fact: “Acne isn't caused by being dirty.”", evidence: RESEARCH_PLACEHOLDER },
-        { label: "Calmly say: “Thanks — I'm following a plan for my skin. Acne isn't about being dirty.”", tone: 'growth', title: 'A kind, clear boundary',
-          advice: "This corrects a myth without starting a fight, and it signals that you're in charge of your own care. Relatives usually mean well; a short, confident line often ends the topic faster than silence does.",
-          skill: "Script it: “Thanks, I've got it handled” + change the subject (“How's the garden going?”).", evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Leave the table and spend the evening in your room.', tone: 'costly', title: 'Protective withdrawal',
-          advice: 'Needing space is valid — your feelings are real. But if leaving becomes the main way you cope, skin comments can slowly shrink your world. Consider telling one trusted family member afterwards how the comment felt, so they can back you up next time.',
-          skill: 'Try 5-4-3-2-1 grounding (5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste) before deciding whether to go back.', evidence: RESEARCH_PLACEHOLDER }
-      ]
-    },
-    {
-      id: 'presentation', emoji: '🎤', title: 'School Presentation Morning', tag: 'School · Performance anxiety',
-      setting: '7:10 a.m. You present in history first period — and woke up with a painful new breakout on your forehead.',
-      lines: [
-        { who: 'You (thinking)', text: "Everyone's going to be staring at my face for five whole minutes." },
-        { who: 'Group chat', text: 'Mia: ready for today?? 😬  ·  Jordan: we got this!!' }
-      ],
-      choices: [
-        { label: 'Spend 40 minutes trying to cover it — and end up picking at it.', tone: 'costly', title: 'The spiral of fixing',
-          advice: "When we feel watched, the urge to “fix” skin gets very strong — but picking usually makes redness and inflammation worse, and eats into prep time and confidence. It's one of the most common stress-to-skin loops.",
-          skill: "Set a 5-minute timer for your normal routine. When it rings, hands off — switch to rehearsing your opening line out loud.", evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Ask the teacher if you can present another day.', tone: 'balanced', title: 'Avoidance relief',
-          advice: "Postponing brings instant relief, which is exactly why it's tempting. But avoidance teaches your brain the situation was dangerous, so the next presentation can feel even harder. If you're truly overwhelmed, talking to a teacher or counselor is okay — just pair it with a plan to present soon.",
-          skill: 'If you do postpone, pick the new date before you leave the conversation.', evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Do your normal routine, take two slow breaths, and focus on your first sentence.', tone: 'growth', title: 'Attention on purpose',
-          advice: "People tend to overestimate how much others notice our appearance — psychologists call it the “spotlight effect.” Moving your attention onto your message, not your face, is a skill that gets easier every time you practise it.",
-          skill: 'Box breathing: in 4, hold 4, out 4, hold 4 — twice before you stand up.', evidence: RESEARCH_PLACEHOLDER }
-      ]
-    },
-    {
-      id: 'social-ads', emoji: '📱', title: 'Social Media Ads', tag: 'Online · Comparison',
-      setting: "11 p.m., scrolling in bed. Your feed serves the third “clear skin in 3 days” ad tonight — perfect, filtered faces.",
-      lines: [
-        { who: 'Ad', text: '✨ Dermatologists HATE this! Glass skin in 72 hours — 40% off tonight only!' },
-        { who: 'You (thinking)', text: "Maybe if I just had that serum I wouldn't look like this." }
-      ],
-      choices: [
-        { label: "Buy it right now — it's on sale.", tone: 'costly', title: 'Urgency marketing works on everyone',
-          advice: "“Tonight only” and “dermatologists hate this” are pressure tactics designed to skip careful thinking. Starting lots of new products at once can also irritate skin. Feeling hopeful isn't wrong — just let the decision wait until daylight.",
-          skill: 'The 24-hour rule: screenshot it, close the app, and revisit tomorrow with a parent, pharmacist or doctor.', evidence: RESEARCH_PLACEHOLDER },
-        { label: "Tap “Hide ad”, mute the account, and follow a creator who shows real, unfiltered skin.", tone: 'growth', title: 'Curating your feed',
-          advice: "You can't fully control the algorithm, but you can train it. Seeing real skin texture regularly can make your own skin feel more normal — and filtered images feel less like the standard.",
-          skill: 'Do a 3-minute feed audit: mute or unfollow 3 accounts that leave you feeling worse.', evidence: RESEARCH_PLACEHOLDER },
-        { label: "Keep scrolling and zoom in on the “after” photos.", tone: 'balanced', title: 'The comparison trap',
-          advice: "Late-night comparison scrolling often feeds next-morning mirror checking and low mood — and those “after” photos are frequently edited or perfectly lit. Simply noticing that you're comparing is the first step to stopping.",
-          skill: 'Charge your phone across the room 30 minutes before sleep.', evidence: RESEARCH_PLACEHOLDER }
-      ]
-    },
-    {
-      id: 'locker-room', emoji: '🏀', title: 'Locker Room Judgments', tag: 'Sports · Peer comments',
-      setting: 'Changing after PE. Someone notices the breakout on your back and shoulders.',
-      lines: [
-        { who: 'Classmate', text: 'Whoa — what happened to your back? Is that contagious? 😂' },
-        { who: 'Others', text: '*a couple of people laugh*' }
-      ],
-      choices: [
-        { label: 'Fire back an insult about them.', tone: 'balanced', title: 'Defending yourself',
-          advice: 'Wanting to hit back makes total sense — you were embarrassed in front of others. Insults can escalate things, though, and often leave you feeling worse afterwards. A short, flat response usually takes the fun out of it for the person teasing.',
-          skill: "Practise a “boring” reply: “Nope, it's acne. Not contagious.” Then turn away.", evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Decide to skip PE or change in a bathroom stall from now on.', tone: 'costly', title: 'Hiding to stay safe',
-          advice: "Avoiding the locker room protects you today, but it can pull you away from sports and friends you enjoy — and it quietly reinforces the idea that your body is something to hide. If comments keep happening, that's a teasing problem, not a “you” problem.",
-          skill: 'Write down when and where the comments happen — patterns help adults step in.', evidence: RESEARCH_PLACEHOLDER },
-        { label: "Say “It's acne, not contagious,” and later tell your coach or a trusted friend.", tone: 'growth', title: 'Fact + support',
-          advice: 'A calm fact shuts down the myth, and telling a trusted adult means repeated teasing can actually be addressed. Appearance-based teasing is one of the biggest reasons acne affects young people’s wellbeing — you deserve backup.',
-          skill: 'Name one ally you could text after a rough moment.', evidence: RESEARCH_PLACEHOLDER }
-      ]
-    },
-    {
-      id: 'friday-cancel', emoji: '🌙', title: 'Friday Social Cancellations', tag: 'Friends · Avoidance',
-      setting: 'Friday, 6 p.m. Friends are meeting for pizza and a movie at 7. Your skin is red and sore today.',
-      lines: [
-        { who: 'Sam', text: "you're still coming right?? we saved you a seat 🍿" },
-        { who: 'You (thinking)', text: 'Bright lights in the restaurant… everyone will see.' }
-      ],
-      choices: [
-        { label: "Text “sorry, not feeling well” and stay home.", tone: 'costly', title: 'The quiet cancellation',
-          advice: "One night in is fine. But when skin repeatedly decides your plans, loneliness and low mood can make flares feel even heavier — exactly the loop KindSkin watches for in your “Social Discomfort” logs.",
-          skill: 'If you cancel, suggest a make-up hangout in the very same text.', evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Go — with an “exit time” so you can leave after the movie if you want.', tone: 'growth', title: 'Brave, with a safety net',
-          advice: "An exit plan lowers the stakes. For most people, anxiety peaks before the event and drops once they're there. (Also: movie theatres are dark.) Your friends saved you a seat for you — not for your skin.",
-          skill: 'Rate your worry 1–10 before and after. Log both — that data is powerful.', evidence: RESEARCH_PLACEHOLDER },
-        { label: "Suggest a lower-key plan: “Can we do a movie at my place instead?”", tone: 'balanced', title: 'Reshaping, not cancelling',
-          advice: "Offering an alternative keeps the connection while respecting how you feel — a healthy middle ground. Just keep an eye on whether “my place only” quietly becomes the only option for weeks.",
-          skill: 'Say yes to one “outside” plan this month, even a short one.', evidence: RESEARCH_PLACEHOLDER }
-      ]
-    },
-    {
-      id: 'derm-consult', emoji: '🩺', title: 'The Physical-Only Dermatology Consultation', tag: 'Healthcare · Being heard',
-      setting: 'A 10-minute dermatology appointment. The doctor examines your skin, writes a prescription and starts closing your file.',
-      lines: [
-        { who: 'Dermatologist', text: "Okay — use this cream nightly and we'll see you in three months. Any questions?" },
-        { who: 'You (thinking)', text: "I've been skipping parties and avoiding mirrors for weeks. Does that even matter here?" }
-      ],
-      choices: [
-        { label: "Say “No, thanks” and leave.", tone: 'costly', title: 'The unspoken half',
-          advice: "Appointments are short, and many teens only describe the physical side — so the emotional impact never gets recorded, even though quality-of-life tools like the CDLQI exist precisely to capture it. You're allowed to bring it up.",
-          skill: 'You can still message the clinic afterwards or raise it at the next visit.', evidence: RESEARCH_PLACEHOLDER },
-        { label: "Show your KindSkin Monthly Report and say: “It's also affecting my mood and social life.”", tone: 'growth', title: 'Bringing your data',
-          advice: 'Tracked patterns — flare days, stress links, avoidance — give doctors concrete information in a short visit. Naming the emotional impact can change the conversation, and sometimes the plan or a referral for extra support.',
-          skill: 'Before the visit, write your top 3 points in your phone notes. Reading them out loud counts!', evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Look at your parent and hope they say something.', tone: 'balanced', title: 'A borrowed voice',
-          advice: "Having an adult advocate is genuinely helpful, especially at first. Try adding one sentence yourself, too — building your own healthcare voice matters more and more as you get older.",
-          skill: 'Agree on a signal with your parent beforehand, and say the first sentence yourself.', evidence: RESEARCH_PLACEHOLDER }
-      ]
-    },
-    {
-      id: 'photo-day', emoji: '📸', title: 'School Photo Day', tag: 'School · Being seen',
-      setting: "It's yearbook photo day. The photo will be printed, shared and kept for years — and your cheeks are red and bumpy this week.",
-      lines: [
-        { who: 'Photographer', text: 'Okay, next! Chin up a little… big smile!' },
-        { who: 'You (thinking)', text: "This picture is going to exist forever. Everyone will see it." }
-      ],
-      choices: [
-        { label: 'Fake being sick so you can skip the photo.', tone: 'costly', title: 'Missing the moment',
-          advice: "Skipping feels safer right now, but it can leave you feeling left out later — and it teaches your brain that being seen is dangerous. Most people looking at a yearbook are looking at themselves and their friends, not studying your skin.",
-          skill: 'Ask yourself: “In five years, will I be glad I was in the picture?” Write the answer down.', evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Take the photo, then ask if retakes are possible later.', tone: 'balanced', title: 'Keeping a backup plan',
-          advice: "Showing up with a plan B lowers the pressure on this one moment. Many schools offer retake days — knowing that can make it easier to just stand there and smile today.",
-          skill: 'Ask the office or photographer about retake day before your turn, so the question is already answered.', evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Stand with your friends, think of something funny, and smile for real.', tone: 'growth', title: 'Choosing what to remember',
-          advice: "Photos capture moments, not just faces. A real smile with people you like is what you'll remember — and focusing on a funny thought pulls attention away from how you think you look.",
-          skill: 'Pick a “happy cue” before your turn — a joke, a song, a memory — and think of it as the camera clicks.', evidence: RESEARCH_PLACEHOLDER }
-      ]
-    },
-    {
-      id: 'group-chat', emoji: '💬', title: 'The Group-Chat Joke', tag: 'Online · Teasing',
-      setting: 'Someone posts a zoomed-in photo of you from the weekend in the class group chat. A few people react with 😂.',
-      lines: [
-        { who: 'Group chat', text: 'Sam: bro forgot his skincare 💀  ·  😂😂 (4 reactions)' },
-        { who: 'You (thinking)', text: "Everyone's laughing. I want to disappear." }
-      ],
-      choices: [
-        { label: 'Reply with a joke about yourself so it looks like you don’t care.', tone: 'balanced', title: 'Laughing along',
-          advice: "Joining the joke can stop it quickly, and that's a real skill. But if it stings, laughing along can leave the hurt bottled up. It's okay to protect yourself in the moment and still talk about how it felt later.",
-          skill: 'After the chat goes quiet, tell one person you trust: “That actually bothered me.”', evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Leave the chat and stay off your phone for the rest of the day.', tone: 'costly', title: 'Going silent',
-          advice: "Stepping away to protect your peace is valid. But leaving without telling anyone can make you feel more alone with it. Posting someone's photo to make fun of them is not okay — and you don't have to handle it by yourself.",
-          skill: 'Screenshot it first. If it keeps happening, that record helps a teacher or counselor act.', evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Message Sam privately: “Not funny — please delete it.” Then tell a trusted adult if it continues.', tone: 'growth', title: 'A calm, clear stand',
-          advice: "A short, private message is often more effective than a public argument — it gives the person a way to back down. If it doesn't stop, that's online teasing, and trusted adults and schools are there for exactly this.",
-          skill: 'Keep it short and unemotional: what happened + what you want (“Please delete it”).', evidence: RESEARCH_PLACEHOLDER }
-      ]
-    },
-    {
-      id: 'beach-day', emoji: '🏖️', title: 'The Beach Day Invite', tag: 'Friends · Body confidence',
-      setting: "Your friends are planning a beach day on Saturday. You've had breakouts on your back and shoulders for weeks.",
-      lines: [
-        { who: 'Friend', text: "Saturday, beach, 10am! You're coming, right?? 🌊" },
-        { who: 'You (thinking)', text: "If I take off my shirt, everyone will see my back." }
-      ],
-      choices: [
-        { label: 'Say you’re busy, even though you really want to go.', tone: 'costly', title: 'Saying no to fun',
-          advice: "This is one of the most common ways acne affects teens: skipping swimming and sports. It protects you from feeling exposed, but it also costs you time with friends — and that matters for how you feel too.",
-          skill: 'Notice the trade: write “What I avoided” and “What I missed” side by side.', evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Go, but wear a rash guard or T-shirt you feel comfortable in.', tone: 'growth', title: 'Joining on your terms',
-          advice: "You don't have to choose between hiding and showing everything. Lots of people wear rash guards or shirts for sun protection anyway. Being there is what counts — comfort is allowed.",
-          skill: 'Rinse off and change out of sweaty or salty clothes soon after — friction and sweat can irritate back acne.', evidence: RESEARCH_PLACEHOLDER },
-        { label: 'Go, but stay on the towel the whole time.', tone: 'balanced', title: 'Half in, half out',
-          advice: "Showing up is a real step, and that deserves credit. Next time, try one small stretch — like a short swim — so the worry doesn't get to decide the whole day.",
-          skill: 'Set one tiny goal before you go (“I’ll swim once”), then let the rest be optional.', evidence: RESEARCH_PLACEHOLDER }
-      ]
-    }
-  ];
-
   /* ════════════════════════════════════════════════════════════
      UTILITIES
      ════════════════════════════════════════════════════════════ */
@@ -845,10 +637,6 @@
     return dx === 0 || dy === 0 ? null : num / Math.sqrt(dx * dy);
   }
 
-  function mulberry32(a) {
-    return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  }
-
   /* ════════════════════════════════════════════════════════════
      STORAGE (localStorage — keys and shapes live in js/ks-schema.js)
      ════════════════════════════════════════════════════════════ */
@@ -865,7 +653,9 @@
     try { localStorage.setItem(key, JSON.stringify(value)); return true; }
     catch { toast('Could not save — browser storage may be full or blocked.', 'warn'); return false; }
   }
-  const readArray = key => { const v = readJSON(key, []); return Array.isArray(v) ? v : []; };
+  // Old versions could load a "demo month". Demo items are never shown or saved again: every account holds only its owner's data.
+  const notDemo = x => x && !x.demo && !String(x.id || '').startsWith('demo_');
+  const readArray = key => { const v = readJSON(key, []); return Array.isArray(v) ? v.filter(notDemo) : []; };
 
   function loadLogs() {
     const seen = new Map();
@@ -873,7 +663,7 @@
       .forEach(e => seen.set(e.date, normalizeEntry(e)));   // one entry per day, last write wins
     return [...seen.values()].sort(byDateAsc);
   }
-  const loadProfile = () => S.normalizeProfile(readJSON(S.KEYS.profile, {}));
+  const loadProfile = () => { const p = readJSON(S.KEYS.profile, {}); return S.normalizeProfile(p && !p.demo ? p : {}); };
   const loadEvents = () => readArray(S.KEYS.events).map(S.normalizeEvent).filter(Boolean).sort(byDateAsc);
   const loadLabs = () => readArray(S.KEYS.labs).map(S.normalizeLabPanel).filter(Boolean).sort(byDateAsc);
   const loadCdlqi = () => readArray(S.KEYS.cdlqi).map(S.normalizeCdlqi).filter(Boolean).sort(byDateAsc);
@@ -886,13 +676,6 @@
   const loadRem = () => { const v = readJSON(S.KEYS.reminders, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
   const persistRem = () => writeJSON(S.KEYS.reminders, state.remState);
 
-  function loadScenarioProgress() {
-    const p = readJSON(S.KEYS.scenarios, {});
-    return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
-  }
-  function persistScenarioProgress() {
-    try { localStorage.setItem(S.KEYS.scenarios, JSON.stringify(state.scenarioProgress)); } catch { /* non-critical */ }
-  }
 
   /* ════════════════════════════════════════════════════════════
      STATE
@@ -915,8 +698,6 @@
     draft: null,
     formView: 'steps',
     reportMonth: monthKey(todayKey()),
-    scenarioId: null,
-    scenarioProgress: loadScenarioProgress(),
     cq: null,          // CDLQI questionnaire in progress: { step, schoolWeek, answers }
     cdlqiView: null,   // id of the CDLQI result being shown
     forecastUpdatedAt: Date.now()
@@ -1115,13 +896,8 @@
      RENDER · HEADER, STRIP, PROMPT
      ════════════════════════════════════════════════════════════ */
   function renderHeader() {
-    const s = currentStreak();
-    $('#streakPill').innerHTML = `
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-petal bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm">
-        <span aria-hidden="true">${s >= 3 ? '💙' : '🌱'}</span>${s ? `${s}-day streak` : 'Start your streak'}
-      </span>`;
     const done = logMap().has(todayKey()), btn = $('#checkinBtn');
-    btn.textContent = done ? '✓ Today done' : '✍️ Check in';
+    btn.textContent = done ? '✓ Today done' : 'Check in';
     btn.classList.toggle('btn-glow', !done);
   }
 
@@ -1169,24 +945,20 @@
 
     if (info.mode === 'onboarding') {
       badge = 'Day 1 · Welcome'; badgeCls = 'bg-pink-50 text-pink-500 border border-pink-100';
-      title = "Hi, I'm Kumi 🌸 Let's start your skin story gently.";
-      body = 'Each check-in takes about a minute: your skin, your mood and your day. After 3 check-ins, KindSkin starts spotting links between stress and flare-ups — and forecasts tougher days before they arrive.';
-      extra = `<ol class="mt-5 grid grid-cols-4 gap-2 text-center">
-        ${[['🫧', 'Skin', 'border-pink-200 bg-pink-50 text-pink-600'], ['💭', 'Mind', 'border-violet-200 bg-violet-50 text-violet-600'], ['🌙', 'Day', 'border-sky-200 bg-sky-50 text-sky-600'], ['✨', 'Save', 'border-amber-200 bg-amber-50 text-amber-600']].map(([i, l, c], n) => `
-          <li class="rounded-2xl border px-2 py-3 ${c}"><span class="text-xl" aria-hidden="true">${i}</span><span class="mt-1 block text-[11px] font-bold">${n + 1}. ${l}</span></li>`).join('')}
-      </ol>`;
+      title = "Hi, I'm Kumi! Let's start your skin story gently.";
+      body = 'One minute a day: your skin, your mood and your day. After 3 days, KindSkin starts spotting your patterns.';
     } else if (info.mode === 'trends') {
       const p = trendPrompt();
       badge = `Day ${info.dayNumber} · Pattern mode · ${info.streak}-day run`; badgeCls = 'bg-sky-50 text-sky-600 border border-sky-100';
       title = p.headline;
-      body = "You've built enough history for KindSkin to look past symptoms and into behaviour. Today's check-in has an extra <b>Patterns</b> step.";
+      body = 'Today’s check-in also asks about screen time and picking.';
     } else {
       const need = 3 - info.streak;
       badge = `Day ${info.dayNumber} · Building your baseline`; badgeCls = 'bg-amber-50 text-amber-700 border border-amber-200/60';
-      title = 'Good to see you again 💗 How is your skin treating you today?';
+      title = 'Good to see you again! How is your skin today?';
       body = info.streak > 0
-        ? `You're on a ${days(info.streak)} run. ${need} more consecutive ${need === 1 ? 'day' : 'days'} unlocks <b>Pattern mode</b>, where we look beyond flare-ups.`
-        : 'Log 3 days in a row to unlock <b>Pattern mode</b>, where KindSkin starts looking at screen time and picking triggers.';
+        ? `You're on a ${days(info.streak)} run. ${need} more ${need === 1 ? 'day' : 'days'} in a row unlocks <b>Pattern mode</b>.`
+        : 'Check in 3 days in a row to unlock <b>Pattern mode</b>.';
       extra = `<div class="mt-4 flex items-center gap-1.5" aria-label="${info.streak} of 3 consecutive days">
         ${[0, 1, 2].map(i => `<span class="h-2 w-10 rounded-full ${i < info.streak ? 'bg-sky-400' : 'bg-pink-100'}"></span>`).join('')}
       </div>`;
@@ -1208,12 +980,12 @@
     const stats = [
       stat(streak >= 3 ? '🔥' : '🌱', days(streak), 'streak'),
       stat('📅', state.logs.length, `check-in${state.logs.length === 1 ? '' : 's'} logged`),
-      stat('📝', qBand ? `${qTrend.latest.total}/30 ${qBand.emoji}` : 'Not yet', qBand ? `CDLQI · ${qDue.due ? 'retake due' : qBand.label}` : 'CDLQI · 2 min', 'data-action="tab" data-tab="cdlqi"')
+      stat('📝', qBand ? `${qTrend.latest.total}/30 ${qBand.emoji}` : 'Not yet', qBand ? `Mood Check · ${qDue.due ? 'time for a new one' : qBand.label}` : 'Mood Check · 2 min', 'data-action="tab" data-tab="cdlqi"')
     ].join('');
     const qBanner = state.logs.length && qDue.due ? `
       <button type="button" data-action="tab" data-tab="cdlqi" class="mt-4 flex w-full items-center gap-3 rounded-2xl border border-violet-100 bg-violet-50/80 px-4 py-3 text-start transition hover:bg-violet-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">
         <span class="text-xl" aria-hidden="true">📝</span>
-        <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-violet-700">${qDue.never ? 'New: how is your skin affecting your life?' : 'Your weekly CDLQI check is due'}</span>
+        <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-violet-700">${qDue.never ? 'New: how is your skin affecting your life?' : 'Time for your weekly Mood Check'}</span>
         <span class="block text-xs text-violet-600/80">10 quick questions · it powers your forecasts and monthly report.</span></span>
         <span class="text-violet-400" aria-hidden="true">→</span>
       </button>` : '';
@@ -1242,16 +1014,16 @@
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">${body}</p>
             <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
               ${needsProfile ? `
-                <button type="button" data-action="open-profile-first" class="btn-checkin btn-glow !px-7 !py-3.5 !text-base">👤 Build my profile first · 30 sec</button>
+                <button type="button" data-action="open-profile-first" class="btn-checkin btn-glow !px-7 !py-3.5 !text-base">Build my profile first · 30 sec</button>
                 <button type="button" data-action="go-checkin-skip" class="text-xs font-semibold text-slate-500 underline decoration-dotted underline-offset-4 hover:text-slate-700">or skip to today’s check-in</button>` : `
-                <button type="button" data-action="go-checkin" class="btn-checkin !px-7 !py-3.5 !text-base ${done ? '' : 'btn-glow'}">${done ? "✓ See today's check-in" : "✍️ Start today's check-in"}</button>
-                <span class="text-xs font-semibold text-slate-500">${done ? 'You showed up for yourself today 💗' : '⏱️ About 1 minute · 🔒 private'}</span>`}
+                <button type="button" data-action="go-checkin" class="btn-checkin !px-7 !py-3.5 !text-base ${done ? '' : 'btn-glow'}">${done ? "✓ See today's check-in" : "Start today's check-in"}</button>
+                <span class="text-xs font-semibold text-slate-500">${done ? 'You showed up for yourself today' : 'About 1 minute · private'}</span>`}
             </div>
           </div>
           <div class="-me-3 -mt-3 shrink-0">${Art.welcome('h-24 w-28 sm:h-44 sm:w-52')}</div>
         </div>
         <div class="relative mt-6 grid grid-cols-3 gap-2 sm:gap-3">${stats}</div>
-        <div class="relative">${remindersHTML()}${extra}${countdowns}${kumiBanner}${qBanner}${installHTML()}${backfill}</div>
+        <div class="relative">${extra}${[remindersHTML(), countdowns, qBanner, kumiBanner, installHTML()].filter(Boolean).slice(0, 2).join('')}${backfill}</div>
       </div>`;
   }
 
@@ -2210,9 +1982,8 @@
     $('#reportMonthLabel').textContent = monthLabel(mk);
     $('#monthNext').disabled = mk >= nowMk;
     $('#reportMeta').textContent = entries.length
-      ? `Auto-generated from ${entries.length} check-in${entries.length === 1 ? '' : 's'} stored privately on this device.`
+      ? `Made from your ${entries.length} check-in${entries.length === 1 ? '' : 's'} this month.`
       : 'No check-ins logged this month yet.';
-    $('#demoBadge').classList.toggle('hidden', !entries.some(e => e.demo));
 
     const body = $('#reportBody');
     if (!entries.length) {
@@ -2223,7 +1994,6 @@
           <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">Your report builds itself from daily check-ins — symptoms, stress links and calm-vs-flare periods appear as soon as you log.</p>
           <div class="mt-6 flex flex-wrap justify-center gap-2">
             <button type="button" data-action="tab" data-tab="today" class="btn-sky">Log a check-in</button>
-            <button type="button" data-action="demo" class="btn-ghost">✨ Preview with a demo month</button>
           </div>
         </section>`;
       return;
@@ -2514,111 +2284,6 @@
   }
 
   /* ════════════════════════════════════════════════════════════
-     SCENARIOS
-     ════════════════════════════════════════════════════════════ */
-  function renderScenarios() {
-    const prog = state.scenarioProgress;
-    const explored = SCENARIOS.filter(s => (prog[s.id] || []).length).length;
-    $('#scenarioProgressText').textContent = `${explored} of ${SCENARIOS.length} explored`;
-    $('#scenarioProgressBar').style.width = `${(explored / SCENARIOS.length) * 100}%`;
-    const root = $('#scenarioRoot');
-
-    if (!state.scenarioId) {
-      // Free plan: any 3 of the 9 scenarios (js/ks-premium.js).
-      const premium = P.isPremium(), picksLeft = P.scenarioPicksLeft();
-      const banner = premium
-        ? '<p class="mb-4 inline-flex items-center gap-2 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-bold text-white">✨ Premium · all 9 scenarios unlocked</p>'
-        : `<div class="mb-4 flex flex-col gap-3 rounded-3xl border border-violet-200 bg-violet-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-sm text-slate-700"><b>Free plan:</b> choose any ${P.FREE.scenarios} scenarios. <span class="font-bold text-violet-700">${picksLeft ? `${picksLeft} free pick${picksLeft === 1 ? '' : 's'} left.` : 'All free picks used.'}</span></p>
-            <button type="button" data-action="premium" data-reason="scenario" class="btn-mini shrink-0 !border-slate-900 !bg-slate-900 !text-white">✨ Unlock all 9</button>
-          </div>`;
-      root.innerHTML = `${banner}<div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">${SCENARIOS.map((s, i) => {
-        const paths = (prog[s.id] || []).length, open = P.scenarioOpen(s.id), locked = !open && !picksLeft;
-        const badge = locked ? '<span class="pill bg-slate-900 text-white">🔒 Premium</span>'
-          : paths ? `<span class="pill border border-sky-100 bg-sky-50 text-sky-600">✓ ${paths}/${s.choices.length} paths</span>`
-          : open && !premium ? '<span class="pill border border-violet-200 bg-violet-50 text-violet-700">Free pick</span>'
-          : '<span class="pill border border-slate-200 bg-white text-slate-500">New</span>';
-        return `
-          <button type="button" data-action="open-scenario" data-id="${s.id}" class="card rise group flex flex-col p-5 text-start transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 sm:p-6 ${locked ? 'opacity-70' : ''}" style="animation-delay:${i * 50}ms">
-            <div class="flex items-start justify-between gap-3">
-              <span class="grid h-12 w-12 place-items-center rounded-2xl bg-blush text-2xl transition group-hover:scale-110" aria-hidden="true">${s.emoji}</span>
-              ${badge}
-            </div>
-            <p class="mt-4 text-[11px] font-bold uppercase tracking-wider text-pink-400">${s.tag}</p>
-            <h3 class="mt-1 text-base font-extrabold leading-snug text-slate-800">${s.title}</h3>
-            <p class="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-500">${s.setting}</p>
-            <span class="mt-4 text-sm font-bold ${locked ? 'text-slate-500' : 'text-sky-600'}">${locked ? 'Unlock with Premium' : paths ? 'Revisit' : open || premium ? 'Step in' : 'Use a free pick'} →</span>
-          </button>`;
-      }).join('')}</div>`;
-      return;
-    }
-
-    const s = SCENARIOS.find(x => x.id === state.scenarioId);
-    const visited = prog[s.id] || [];
-    root.innerHTML = `
-      <section class="card rise p-5 sm:p-8">
-        <button type="button" data-action="scenarios-home" class="btn-ghost -ms-3">← All scenarios</button>
-        <div class="mt-3 flex items-start gap-4">
-          <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-blush text-3xl" aria-hidden="true">${s.emoji}</span>
-          <div><p class="eyebrow">${s.tag}</p><h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-800">${s.title}</h2></div>
-        </div>
-        <p class="mt-5 rounded-2xl bg-blush px-4 py-3 text-sm leading-relaxed text-slate-600"><b class="text-slate-700">The scene:</b> ${s.setting}</p>
-        <div class="mt-5 space-y-3">${s.lines.map((l, i) => {
-          const inner = l.who.startsWith('You');
-          return `
-            <div class="bubble flex ${inner ? 'justify-end' : 'justify-start'}" style="animation-delay:${150 + i * 350}ms">
-              <div class="max-w-[85%] rounded-3xl px-4 py-3 ${inner ? 'rounded-ee-lg bg-sky-50 text-sky-900' : 'rounded-es-lg border border-petal bg-white text-slate-700 shadow-sm'}">
-                <p class="text-[11px] font-bold ${inner ? 'text-sky-500' : 'text-pink-400'}">${l.who}</p>
-                <p class="mt-0.5 text-sm leading-relaxed ${inner ? 'italic' : ''}">${l.text}</p>
-              </div>
-            </div>`;
-        }).join('')}</div>
-        <h3 class="mt-8 text-sm font-extrabold text-slate-700">What do you do?</h3>
-        <div class="mt-3 grid gap-3">${s.choices.map((c, i) => {
-          const seen = visited.includes(i), tone = TONES[c.tone];
-          return `
-            <button type="button" data-action="choose" data-index="${i}" class="choice bubble !items-start !p-4" style="animation-delay:${900 + i * 120}ms">
-              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blush text-sm font-extrabold text-pink-500">${String.fromCharCode(65 + i)}</span>
-              <span class="min-w-0 flex-1">
-                <span class="block text-sm font-semibold leading-relaxed text-slate-700">${c.label}</span>
-                ${seen ? `<span class="pill mt-2 ${tone.badge}">${tone.icon} ${tone.label}</span>` : ''}
-              </span>
-              <span class="mt-1 shrink-0 text-sky-500" aria-hidden="true">→</span>
-            </button>`;
-        }).join('')}</div>
-        <p class="mt-5 text-xs text-slate-400">Every option opens a reflection — there's no score, and you can explore all three.</p>
-      </section>`;
-  }
-
-  function openAdvice(idx) {
-    const s = SCENARIOS.find(x => x.id === state.scenarioId);
-    const c = s.choices[idx], tone = TONES[c.tone];
-    const list = state.scenarioProgress[s.id] || [];
-    if (!list.includes(idx)) { state.scenarioProgress[s.id] = [...list, idx]; persistScenarioProgress(); }
-    openModal(`
-      <div class="flex items-start justify-between gap-4">
-        <span class="pill ${tone.badge} !text-xs">${tone.icon} ${tone.label}</span>
-        <button type="button" data-action="modal-close" class="icon-btn !h-8 !w-8 !text-sm" aria-label="Close">✕</button>
-      </div>
-      <h2 id="modalTitle" class="mt-4 text-xl font-extrabold text-slate-800">${c.title}</h2>
-      <p class="mt-1 text-xs font-medium text-slate-400">${s.emoji} ${s.title} · You chose ${String.fromCharCode(65 + idx)}</p>
-      <p class="mt-4 text-sm leading-relaxed text-slate-600">${c.advice}</p>
-      <div class="mt-4 rounded-2xl bg-sky-50 px-4 py-3">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-600">Try this</p>
-        <p class="mt-1 text-sm text-slate-700">${c.skill}</p>
-      </div>
-      <div class="mt-4">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">Research evidence</p>
-        <div class="placeholder-box mt-2" data-evidence-slot="${s.id}-${String.fromCharCode(97 + idx)}">${esc(c.evidence)}</div>
-      </div>
-      <div class="mt-6 flex flex-wrap justify-end gap-2">
-        <button type="button" data-action="modal-close" class="btn-ghost">Try another choice</button>
-        <button type="button" data-action="scenarios-home" class="btn-sky">Back to all scenarios</button>
-      </div>`);
-    renderScenarios();
-  }
-
-  /* ════════════════════════════════════════════════════════════
      MODAL, TOAST, CONFIRM
      ════════════════════════════════════════════════════════════ */
   let lastFocus = null, confirmHandler = null;
@@ -2795,7 +2460,7 @@
     state.cq = null; state.cdlqiView = result.id;
     renderCdlqi(); renderPrompt(); renderForecast(); renderMood(); renderReport();
     $('#cdlqiMain').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    toast('CDLQI saved 📝 Thanks for checking in with yourself');
+    toast('Mood Check saved. Thanks for checking in with yourself');
   }
 
   const cdlqiSupportHTML = level => `
@@ -2943,11 +2608,11 @@
   function cdlqiAboutHTML() {
     return `
       <section class="card p-5 sm:p-6" data-accent="amber">
-        ${cardHead('📚', 'bg-amber-100', 'About the CDLQI', 'text-amber-500', 'What the score means')}
+        ${cardHead('📚', 'bg-amber-100', 'About the Mood Check', 'text-amber-500', 'What the score means')}
         <ul class="mt-4 space-y-1.5">
           ${Q.BANDS.map(b => `<li class="flex items-center gap-2 text-sm"><span class="h-2.5 w-2.5 shrink-0 rounded-full ${BAND_STYLE[b.tone].bar}"></span><span class="w-12 shrink-0 tabular-nums text-xs font-bold text-slate-500">${b.min}–${b.max}</span><span class="text-slate-700">${b.emoji} ${b.label}</span></li>`).join('')}
         </ul>
-        <p class="mt-4 text-xs leading-relaxed text-slate-500">The CDLQI (Lewis-Jones &amp; Finlay, 1995) is used by dermatologists and researchers around the world. Each answer scores 0–3, for a total of 0–30; the bands above come from Waters et al. (2010). KindSkin's questions are written in students' own words.</p>
+        <p class="mt-4 text-xs leading-relaxed text-slate-500">The Mood Check is based on the CDLQI (Lewis-Jones &amp; Finlay, 1995), which is used by dermatologists and researchers around the world. Each answer scores 0–3, for a total of 0–30; the bands above come from Waters et al. (2010). KindSkin's questions are written in students' own words.</p>
         <div class="placeholder-box mt-3">[INSERT OFFICIAL CDLQI WORDING IN js/ks-cdlqi.js ONCE PERMISSION IS GRANTED — © M.S. Lewis-Jones &amp; A.Y. Finlay; request via Cardiff University]</div>
       </section>`;
   }
@@ -2955,13 +2620,13 @@
   // Monthly report card: the month's CDLQI results next to the check-in data.
   function cdlqiReportCardHTML(mk) {
     const inMonth = state.cdlqi.filter(r => monthKey(r.date) === mk);
-    const head = cardHead('📝', 'bg-violet-100', 'Quality of life · CDLQI', 'text-violet-500', 'How much your skin affected your life');
+    const head = cardHead('📝', 'bg-violet-100', 'Mood Check', 'text-violet-500', 'How much your skin affected your life');
     if (!inMonth.length) {
       return `
         <section class="card p-5 sm:p-7">
           ${head}
           <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/80 px-4 py-4">
-            <p class="text-sm text-slate-500">No CDLQI checks this month. A weekly check adds your quality-of-life score to this report.</p>
+            <p class="text-sm text-slate-500">No Mood Checks this month. A weekly one adds how you've been feeling to this report.</p>
             <button type="button" data-action="tab" data-tab="cdlqi" class="btn-sky">📝 Take it (2 min)</button>
           </div>
         </section>`;
@@ -2999,8 +2664,9 @@
   function maybeStartupPrompt() {
     let seen = false;
     try { seen = sessionStorage.getItem('kindSkinStartupSeen') === todayKey(); } catch { /* ignore */ }
-    if (seen || logMap().has(todayKey())) return;
-    const first = !state.profile.setupDone;
+    // Not on someone's very first visit (the tour and the big welcome button already guide them), and never over the tour.
+    if (seen || logMap().has(todayKey()) || !state.profile.setupDone || document.querySelector('.ks-tour')) return;
+    const first = false;
     try { sessionStorage.setItem('kindSkinStartupSeen', todayKey()); } catch { /* ignore */ }
     const h = new Date().getHours();
     const hello = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -3029,7 +2695,8 @@
      REMINDERS · check-in, medication, monthly report (logic in js/ks-reminders.js)
      ════════════════════════════════════════════════════════════ */
   let lastReminderSig = '';
-  const currentReminders = () => R.dueReminders({ now: new Date(), profile: state.profile, loggedToday: logMap().has(todayKey()), state: state.remState });
+  const currentReminders = () => R.dueReminders({ now: new Date(), profile: state.profile, loggedToday: logMap().has(todayKey()), state: state.remState })
+    .filter(r => !r.month || state.logs.some(l => monthKey(l.date) === r.month));   // no "report ready" for an empty month
 
   function remindersHTML() {
     const list = currentReminders();
@@ -3133,122 +2800,8 @@
   }
 
   /* ════════════════════════════════════════════════════════════
-     DATA TOOLS · demo seed, export, reset
+     DATA TOOLS · export, reset
      ════════════════════════════════════════════════════════════ */
-  function buildDemoLogs() {
-    const r = mulberry32(20261020);
-    const t = todayKey(), N = 42;
-    const spikes = new Set([1, 2, 9, 10, 16, 23, 24, 30, 37]);   // exam-week style stress spikes (day 2 → live stress-lag demo)
-    const skips = new Set([19, 27, 33]);                          // realistic missed days
-    const notes = ['Chem test tomorrow 😬', 'Felt okay at practice', 'Skipped the mirror this morning', 'Slept badly', 'Good day with friends!', 'Tried not to pick — mostly worked'];
-    const cycleProfile = S.normalizeProfile({ sex: 'female', lastPeriodStart: addDays(t, -50), cycleLength: 28 });
-    const stress = {};
-    for (let i = N + 2; i >= 1; i--) {
-      const s = spikes.has(i) ? 7.5 + r() * 2 : 4 + 2 * Math.sin(i / 3.2) + (r() * 2 - 1);
-      stress[addDays(t, -i)] = clamp(Math.round(s), 1, 10);
-    }
-    const out = [];
-    for (let i = N; i >= 1; i--) {
-      if (skips.has(i)) continue;
-      const date = addDays(t, -i), s = stress[date], s2 = stress[addDays(date, -2)];
-      const phase = E.estimateCyclePhase(cycleProfile, date)?.phase || null;
-      const diet = [];
-      if ((s >= 7 && r() < 0.75) || i === 1) diet.push(r() < 0.5 ? 'sweets' : 'sugaryDrinks');
-      if (r() < 0.35) diet.push('refinedCarbs');
-      if (r() < 0.4) diet.push('dairy');
-      if (r() < 0.25) diet.push('fastFood');
-      if (r() < 0.6) diet.push('water');
-      if (r() < 0.5) diet.push('fruitVeg');
-      const highGI = diet.some(d => ['sweets', 'sugaryDrinks', 'refinedCarbs'].includes(d));
-      const f = clamp(Math.round(1 + 0.75 * s2 + (phase === 'luteal' ? 1 : 0) + (highGI ? 0.5 : 0) + (r() * 2.4 - 1.2)), 1, 10);
-      const types = f >= 7 ? ['inflammatory', ...(r() < 0.5 ? ['severe'] : [])] : f >= 4 ? ['inflammatory', ...(r() < 0.5 ? ['comedonal'] : [])] : r() < 0.5 ? ['comedonal'] : [];
-      const zones = types.length ? [...new Set([['forehead', 'cheeks', 'chin', 'back'][Math.floor(r() * 4)], ...(phase === 'luteal' || r() < 0.3 ? ['jawline', 'chin'] : []), ...(r() < 0.4 ? ['forehead', 'nose'] : [])])] : [];
-      const env = [...(r() < 0.2 ? ['sweat'] : []), ...(r() < 0.15 ? ['humidity'] : []), ...(r() < 0.1 ? ['dust'] : [])];
-      const sy = [], em = [];
-      if (f >= 7 || (f >= 5 && r() < 0.4)) sy.push('Soreness/Deep Cysts');
-      if ((f >= 5 && r() < 0.8) || (f >= 3 && r() < 0.3)) sy.push('Active Skin Irritation');
-      if (r() < 0.3) sy.push('Flaking/Dryness');
-      if (f >= 4 && r() < 0.3) sy.push('Itching');
-      if (s >= 7 && r() < 0.8) em.push('Anxious/Overwhelmed');
-      if (f >= 6 && r() < 0.7) em.push('Avoiding Mirrors');
-      if ((f >= 5 && r() < 0.55) || i <= 2) em.push('Urge to Pick Skin');
-      if (f >= 6 && r() < 0.5) em.push('Social Discomfort');
-      if (f >= 6 && r() < 0.4) em.push('Self-conscious');
-      if (f >= 7 && r() < 0.3) em.push('Frustrated');
-      if (f <= 3 && r() < 0.75) em.push('Feeling Confident');
-      if (f <= 4 && r() < 0.3) em.push('Hopeful');
-      const picking = em.includes('Urge to Pick Skin');
-      const triggers = picking
-        ? [TRIGGERS[Math.floor(r() * 5)], ...(s >= 7 ? ['Feeling Stressed'] : [])].filter((v, k, a) => a.indexOf(v) === k)
-        : r() < 0.6 ? ['No urge today'] : [];
-      out.push(normalizeEntry({
-        id: 'demo_' + date, date, createdAt: Date.now(), updatedAt: Date.now(),
-        symptoms: sy, emotions: [...new Set(em)], flare: f, stress: s,
-        screenTime: Math.round((1.5 + r() * 4 + (s >= 7 ? 1.5 : 0)) * 2) / 2,
-        triggers, note: r() < 0.25 ? notes[Math.floor(r() * notes.length)] : '',
-        mode: i <= N - 3 ? 'trends' : 'building', demo: true,
-        breakoutDate: types.length ? (r() < 0.6 ? date : addDays(date, -1)) : null,
-        acne: { types, severity: types.length ? (f >= 7 ? 'severe' : f >= 5 ? 'moderate' : 'mild') : null, zones },
-        sleep: { hours: Math.round((8.5 - (s >= 7 ? 2 : 0) - r() * 1.5) * 2) / 2, quality: clamp(Math.round(4 - (s >= 7 ? 1.5 : 0) - r()), 1, 5) },
-        cycle: { phase, estimated: false },
-        diet, environment: env,
-        routine: {
-          am: r() < 0.75 ? ['cleanse', 'treat', 'moisturize', 'spf'] : ['cleanse', ...(r() < 0.5 ? ['moisturize'] : [])],
-          pm: r() < 0.7 ? ['cleanse', 'treat', 'moisturize'] : ['cleanse']
-        }
-      }));
-    }
-    return out;
-  }
-
-  // Weekly demo questionnaires whose answers follow that week's flare and stress.
-  function buildDemoCdlqi(logs) {
-    const r = mulberry32(1995), t = todayKey();
-    const weights = [1, 1.2, 0.5, 0.6, 0.7, 0.5, 0.6, 0.4, 0.6, 0.7];
-    return [29, 22, 15, 8, 1].map(back => {
-      const date = addDays(t, -back), w = Q.weekContext(logs, date);
-      const load = ((w.avgFlare || 3) - 2) / 3 + ((w.avgStress || 4) - 4) / 6;
-      const answers = weights.map(wt => clamp(Math.round(load * wt + (r() * 1.2 - 0.6)), 0, 3));
-      return S.normalizeCdlqi({ date, schoolWeek: true, answers, demo: true });
-    });
-  }
-
-  function loadDemo() {
-    const apply = () => {
-      const t = todayKey();
-      state.logs = buildDemoLogs();
-      if (!persistLogs()) return;
-      state.events = [
-        ...state.events.filter(ev => !ev.demo),
-        S.normalizeEvent({ title: 'Chemistry exam', date: addDays(t, 1), kind: 'exam', excitement: 2, stress: 8, feelings: ['nervous', 'pressured'], factors: ['lessSleep', 'screens'],
-          checkins: { 7: { excitement: 3, stress: 6, feelings: ['nervous'] }, 3: { excitement: 2, stress: 7, feelings: ['pressured', 'tired'] } }, demo: true }),
-        // Past events on the demo's stress spikes, so the report can show the countdown and "skin after".
-        S.normalizeEvent({ title: 'Biology test', date: addDays(t, -9), kind: 'exam', excitement: 3, stress: 8, feelings: ['nervous', 'overwhelmed'], factors: ['lessSleep', 'picking'],
-          checkins: { 7: { excitement: 3, stress: 5 }, 3: { excitement: 3, stress: 7, feelings: ['nervous'] }, 1: { excitement: 2, stress: 9, feelings: ['overwhelmed'] }, 0: { excitement: 4, stress: 8 } }, demo: true }),
-        S.normalizeEvent({ title: 'History presentation', date: addDays(t, -16), kind: 'school', excitement: 6, stress: 7, feelings: ['nervous', 'skinWorry'], factors: ['newProducts'],
-          checkins: { 3: { excitement: 6, stress: 6, feelings: ['judged'] }, 1: { excitement: 7, stress: 8, feelings: ['skinWorry'] } }, demo: true }),
-        S.normalizeEvent({ title: 'Math exam', date: addDays(t, -23), kind: 'exam', excitement: 2, stress: 9, feelings: ['pressured'], factors: ['lessSleep', 'skippedCare'], demo: true }),
-        S.normalizeEvent({ title: 'Basketball final', date: addDays(t, -30), kind: 'sports', excitement: 9, stress: 6, feelings: ['excited', 'confident'], factors: ['sweat', 'gear'],
-          checkins: { 7: { excitement: 8, stress: 4, feelings: ['excited'] }, 1: { excitement: 9, stress: 7, feelings: ['excited', 'nervous'] } }, demo: true }),
-        S.normalizeEvent({ title: "Maya's birthday party", date: addDays(t, 4), kind: 'social', demo: true })
-      ].sort(byDateAsc);
-      persistEvents();
-      state.cdlqi = buildDemoCdlqi(state.logs); state.cdlqiView = null; state.cq = null;
-      persistCdlqi();
-      if (!state.profile.setupDone) {
-        state.profile = S.normalizeProfile({ skinType: 'combination', sex: 'female', trackCycle: true, lastPeriodStart: addDays(t, -22), cycleLength: 28, setupDone: true, demo: true });
-        persistProfile();
-      }
-      state.forecastUpdatedAt = Date.now();
-      state.reportMonth = monthKey(t);
-      closeModal();
-      refreshAll(true);
-      toast('Demo month loaded ✨ (synthetic, not research data)');
-    };
-    if (state.logs.length) {
-      confirmModal({ title: 'Replace your data with a demo month?', body: `This overwrites your ${state.logs.length} saved check-in${state.logs.length === 1 ? '' : 's'} with ~6 weeks of synthetic data, five weekly CDLQI results and two demo events. Export first if you want to keep them.`, confirmLabel: 'Load demo', danger: true, onConfirm: apply });
-    } else apply();
-  }
 
   function exportData() {
     const blob = new Blob([JSON.stringify({ app: 'KindSkin', schemaVersion: S.SCHEMA_VERSION, exportedAt: new Date().toISOString(), profile: state.profile, logs: state.logs, events: state.events, labs: state.labs, cdlqi: state.cdlqi }, null, 2)], { type: 'application/json' });
@@ -3261,11 +2814,11 @@
 
   function resetData() {
     confirmModal({
-      title: 'Erase all KindSkin data?', body: 'This permanently deletes every check-in, your profile, events, lab results, CDLQI results and scenario progress stored in this browser. This cannot be undone.',
+      title: 'Erase all KindSkin data?', body: 'This permanently deletes every check-in, your profile, events, lab results and Mood Check results stored in this browser. This cannot be undone.',
       confirmLabel: 'Erase everything', danger: true,
       onConfirm: () => {
         try { Object.values(S.KEYS).forEach(k => localStorage.removeItem(k)); } catch { /* ignore */ }
-        state.logs = []; state.scenarioProgress = {}; state.scenarioId = null;
+        state.logs = [];
         state.profile = S.normalizeProfile({}); state.events = []; state.labs = [];
         state.cdlqi = []; state.cq = null; state.cdlqiView = null;
         state.forecastUpdatedAt = Date.now();
@@ -3311,7 +2864,7 @@
      needAccount() opens the profile for them and returns true; once the profile
      is saved with an account, the thing they were saving (e.g. a check-in) is saved too. */
   function reloadFromStorage() {
-    Object.assign(state, { logs: loadLogs(), profile: loadProfile(), events: loadEvents(), labs: loadLabs(), cdlqi: loadCdlqi(), remState: loadRem(), scenarioProgress: loadScenarioProgress() });
+    Object.assign(state, { logs: loadLogs(), profile: loadProfile(), events: loadEvents(), labs: loadLabs(), cdlqi: loadCdlqi(), remState: loadRem() });
   }
   let afterAccount = null;
   function needAccount(reason, next) {
@@ -3988,10 +3541,9 @@
         <div class="mt-6 rounded-3xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center sm:p-10">
           <div class="mx-auto w-fit">${Art.step('patterns', 'h-24 w-28')}</div>
           <h3 class="mt-3 text-base font-extrabold text-slate-900">Your chart appears after 3 logs</h3>
-          <p class="mx-auto mt-1 max-w-sm text-sm text-slate-500">Use the quick log once a day. Or load a demo month to see how it works right now.</p>
+          <p class="mx-auto mt-1 max-w-sm text-sm text-slate-500">Use the quick log once a day.</p>
           <div class="mx-auto mt-4 flex w-fit gap-1.5" aria-label="${logged} of 3 logs">${[0, 1, 2].map(i => `<span class="h-2 w-10 rounded-full ${i < logged ? 'bg-pink-400' : 'bg-slate-200'}"></span>`).join('')}</div>
           <div class="mt-5 flex flex-wrap justify-center gap-2">
-            <button type="button" data-action="demo" class="btn-sky">✨ Load a demo month</button>
             ${state.logs.length >= 3 && pat.range ? '<button type="button" data-action="pat-range" data-value="0" class="btn-ghost">Show all time</button>' : ''}
           </div>
         </div>`;
@@ -4062,7 +3614,7 @@
   // Links from the home page land on a section, e.g. app.html#patterns or app.html#checkin
   function routeFromHash() {
     const h = location.hash.slice(1);
-    if (['today', 'patterns', 'report', 'scenarios', 'cdlqi', 'lessons'].includes(h)) { if (state.tab !== h) switchTab(h); }
+    if (['today', 'patterns', 'report', 'cdlqi', 'lessons'].includes(h)) { if (state.tab !== h) switchTab(h); }
     else if (h === 'premium') P.showUpgrade('general');
     else if (h === 'checkin') goToCheckIn();
     else if (h === 'profile') openProfile(false);
@@ -4075,7 +3627,7 @@
   function switchTab(name) {
     if (name !== 'today') closeCheckinFull();
     state.tab = name;
-    ['today', 'patterns', 'report', 'scenarios', 'cdlqi', 'lessons'].forEach(t => {
+    ['today', 'patterns', 'report', 'cdlqi', 'lessons'].forEach(t => {
       $(`#tab-${t}`).hidden = t !== name;
       $(`#tabbtn-${t}`).setAttribute('aria-selected', String(t === name));
     });
@@ -4128,7 +3680,6 @@
     renderForecast(flash);
     renderMood();
     renderReport();
-    renderScenarios();
     renderCdlqi();
     renderPatterns();
     maybeNotify();
@@ -4238,21 +3789,12 @@
       case 'strip-prev': state.stripCenter = addDays(state.stripCenter, -7); renderStrip(); break;
       case 'strip-next': { const n = addDays(state.stripCenter, 7), t = todayKey(); state.stripCenter = n > t ? t : n; renderStrip(); break; }
       case 'strip-today': state.stripCenter = todayKey(); openDate(todayKey()); break;
-      case 'demo': loadDemo(); break;
       case 'export': exportData(); break;
       case 'reset': resetData(); break;
       case 'month-prev': state.reportMonth = shiftMonth(state.reportMonth, -1); renderReport(); break;
       case 'month-next': state.reportMonth = shiftMonth(state.reportMonth, 1); renderReport(); break;
       case 'print': window.print(); break;
-      case 'open-scenario': {
-        const id = el.dataset.id, wasOpen = P.scenarioOpen(id);
-        if (!P.claimScenario(id)) { P.showUpgrade('scenario'); break; }
-        if (!wasOpen) { const left = P.scenarioPicksLeft(); toast(left ? `Free pick used · ${left} left` : 'That was your last free pick · Premium unlocks all 9'); }
-        state.scenarioId = id; renderScenarios(); window.scrollTo({ top: 0, behavior: 'smooth' });
-        break;
-      }
       case 'premium': P.showUpgrade(el.dataset.reason || 'general'); break;
-      case 'scenarios-home': closeModal(); state.scenarioId = null; renderScenarios(); break;
       case 'choose': openAdvice(Number(el.dataset.index)); break;
       case 'modal-close': closeModal(); break;
       case 'modal-confirm': if (confirmHandler) confirmHandler(); break;
@@ -4323,8 +3865,16 @@
     }
   });
 
+  // Header menu: open/close, and close after picking something or tapping elsewhere
+  const setMenu = open => { $('#menuPanel').classList.toggle('hidden', !open); $('#menuBtn').setAttribute('aria-expanded', String(open)); };
+  document.addEventListener('click', e => {
+    if (e.target.closest('#menuBtn')) { setMenu($('#menuPanel').classList.contains('hidden')); return; }
+    if (!$('#menuPanel').classList.contains('hidden') && (!e.target.closest('#menuPanel') || e.target.closest('[role="menuitem"]'))) setMenu(false);
+  });
+
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    if (!$('#menuPanel').classList.contains('hidden')) { setMenu(false); $('#menuBtn').focus(); return; }
     if (!$('#modal').classList.contains('hidden')) closeModal();   // a pop-up on top closes first
     else closeCheckinFull();
   });
@@ -4340,17 +3890,16 @@
   $('#year').textContent = new Date().getFullYear();
   // Big Kumi drawings in each tab's header
   $('#reportArt').innerHTML = Art.scene('report', 'h-32 w-40 lg:h-36 lg:w-44');
-  $('#scenarioArt').innerHTML = Art.scene('scenarios', 'h-32 w-40 lg:h-36 lg:w-44');
   $('#patternsArt').innerHTML = Art.scene('patterns', 'h-28 w-36 lg:h-32 lg:w-40');
   $('#lessonsArt').innerHTML = Art.scene('lessons', 'h-28 w-36 lg:h-32 lg:w-40');
   C.mountCortisol($('#cortisolWidget'));
   window.KindSkinLessons.mount($('#lessonsRoot'), $('#dailyRoot'));
   // Premium on/off → refresh what's locked
   const paintPremium = () => {
-    const label = P.inTrial() ? `First month · ${P.trialDaysLeft()}d` : P.isPremium() ? 'Premium ✓' : 'Premium';
-    $('#premiumBtn').innerHTML = `✨ <span class="hidden sm:inline">${label}</span>`;
-    renderScenarios();
+    $('#premiumBtn').textContent = P.isPremium() ? 'Premium ✓' : 'Premium';
   };
+  // Lets the Premium window send people without an account to the "Your account" step.
+  window.KindSkinApp = { openAccount: () => openProfile(false, { toAccount: true }) };
   P.onChange(paintPremium); paintPremium();
   refreshAll();
   // Arriving from a home-page link (app.html#patterns etc.) goes straight there, without the start-up nudge.
@@ -4364,8 +3913,8 @@
   tickReminders();
 })();
 </script>
-<script src="js/ks-sky-brain.js?v=4.38"></script>   <!-- what Sky says (tap-only chat) -->
-<script src="js/vent-chat.js?v=4.38"></script>
-<script src="js/ks-tour.js?v=4.38"></script>   <!-- first-time tour + tab intros -->
+<script src="js/ks-sky-brain.js?v=4.39"></script>   <!-- what Sky says (tap-only chat) -->
+<script src="js/vent-chat.js?v=4.39"></script>
+<script src="js/ks-tour.js?v=4.39"></script>   <!-- first-time tour + tab intros -->
 </body>
 </html>

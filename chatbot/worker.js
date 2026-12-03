@@ -20,7 +20,8 @@
 
 import Safety from "../js/ks-safety.js";
 import { SYSTEM_PROMPT } from "./system-prompt.js";
-import { handleAccount } from "./accounts.js";
+import { handleAccount, userFromToken } from "./accounts.js";
+import { handleBilling } from "./billing.js";
 
 const MODEL = "claude-opus-5-5";
 const MAX_TURNS = 20;          // only the most recent messages are sent
@@ -110,6 +111,13 @@ export default {
       if (!allowed.includes(origin)) return json({ error: "origin_not_allowed" }, 403, cors);
       if (rateLimited(request, hits, 60) || (url.pathname.startsWith("/auth/") && rateLimited(request, authHits, 8))) return json({ error: "rate_limited" }, 429, cors);
       return handleAccount(request, env, url, (body, status = 200) => json(body, status, cors));
+    }
+    // Premium payments (billing.js). The return from MyFatoorah is a normal page visit, so it has no Origin.
+    if (url.pathname.startsWith("/billing/")) {
+      if (!env.USERS) return json({ error: "accounts_not_configured" }, 501, cors);
+      if (url.pathname !== "/billing/return" && !allowed.includes(origin)) return json({ error: "origin_not_allowed" }, 403, cors);
+      if (rateLimited(request, hits, 60)) return json({ error: "rate_limited" }, 429, cors);
+      return handleBilling(request, env, url, (body, status = 200) => json(body, status, cors), await userFromToken(request, env));
     }
     if (url.pathname === "/stats" || url.pathname === "/hit") {
       if (request.method === "POST" && (!allowed.includes(origin) || rateLimited(request))) return json({ error: "not_allowed" }, 403, cors);

@@ -177,7 +177,7 @@
       }
 
       // 7 · Your latest CDLQI questionnaire
-      if (recentQoL && recentQoL.answers[1] >= 2) add('lifeImpact', 'Your CDLQI showed your skin weighing on your feelings this week', i === 0 ? 8 : 6);
+      if (recentQoL && recentQoL.answers[1] >= 2) add('lifeImpact', 'Your Mood Check showed your skin weighing on your feelings this week', i === 0 ? 8 : 6);
 
       // 8 · Protective habits
       if (routine && routine.anyRate >= 0.7) protect('routine', 'Your skincare routine has been consistent', 5);
@@ -390,7 +390,7 @@
       when: c => c.qol && c.qol.total >= 13,
       card: c => ({
         title: 'Your skin has been affecting a lot of your life',
-        body: `Your latest CDLQI score was ${c.qol.total} out of 30 — in the “very large” range or higher. That’s not about how your skin looks; it’s about how much it’s getting in the way of your week.`,
+        body: `Your latest Mood Check score was ${c.qol.total} out of 30 — in the “very large” range or higher. That’s not about how your skin looks; it’s about how much it’s getting in the way of your week.`,
         reframe: 'A high score isn’t a failure. It’s a clear, useful signal that you deserve more support.',
         tip: 'Show your score and your KindSkin report to a parent and a doctor — it helps them understand quickly. Your school counselor can help too.',
         note: ''

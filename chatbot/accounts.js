@@ -44,6 +44,13 @@ async function readBody(request) {
   try { return await request.json(); } catch { return null; }
 }
 
+// Who is logged in? (also used by billing.js)
+export async function userFromToken(request, env) {
+  const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  const username = /^[0-9a-f]{64}$/.test(token) ? await env.USERS.get('session:' + token) : null;
+  return username && (await env.USERS.get('user:' + username)) ? username : null;   // the account may have been deleted
+}
+
 export async function handleAccount(request, env, url, json) {
   if (!env.USERS) return json({ error: 'accounts_not_configured' }, 501);
   const path = url.pathname;
@@ -61,7 +68,7 @@ export async function handleAccount(request, env, url, json) {
     const user = await env.USERS.get(userKey, 'json');
     if (path === '/auth/signup') {
       if (user) return json({ error: 'username_taken' }, 409);
-      await env.USERS.delete('data:' + username);   // never inherit data from an old, deleted account
+      await Promise.all([env.USERS.delete('data:' + username), env.USERS.delete('premium:' + username)]);   // never inherit anything from an old, deleted account
       const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
       await env.USERS.put(userKey, JSON.stringify({ salt, hash: await hashPassword(password, salt), created: Date.now() }));
     } else if (!user || !sameText(await hashPassword(password, user.salt), user.hash)) {
@@ -102,7 +109,7 @@ export async function handleAccount(request, env, url, json) {
   }
 
   if (path === '/account' && request.method === 'DELETE') {
-    await Promise.all([env.USERS.delete('user:' + username), env.USERS.delete('data:' + username), env.USERS.delete('session:' + token)]);
+    await Promise.all([env.USERS.delete('user:' + username), env.USERS.delete('data:' + username), env.USERS.delete('premium:' + username), env.USERS.delete('session:' + token)]);
     return json({ ok: true });
   }
 

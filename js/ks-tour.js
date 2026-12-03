@@ -30,22 +30,19 @@
     { el: '#checkinBtn', art: () => art('step', 'skin', 'h-16 w-20'), title: 'Your daily check-in', text: 'About a minute: your skin, how you feel, and your day. Check in daily and KindSkin starts spotting your patterns.' },
     { el: '#tabbtn-today', art: () => art('scene', 'welcome', 'h-16 w-20'), title: 'Today', text: "Your home base: today's check-in, your forecasts and today's lesson." },
     { el: '#tabbtn-patterns', art: () => art('scene', 'patterns', 'h-16 w-20'), title: 'Patterns', text: 'See how stress, sleep and screen time line up with your skin. It gets smarter with every check-in.' },
-    { el: '#tabbtn-report', art: () => art('scene', 'report', 'h-16 w-20'), title: 'Report', text: 'A colourful monthly report you can show a parent or doctor.' },
-    { el: '#tabbtn-scenarios', art: () => art('scene', 'scenarios', 'h-16 w-20'), title: 'Scenarios', text: 'Practise tough moments, like a comment at school or photo day, before they happen.' },
-    { el: '#tabbtn-cdlqi', art: () => art('scene', 'thinking', 'h-16 w-20'), title: 'CDLQI check', text: 'A 2-minute, 10-question check doctors use to see how much acne affects your life.' },
-    { el: '#tabbtn-lessons', art: () => art('scene', 'lessons', 'h-16 w-20'), title: 'Lessons with me', text: 'A short, fun lesson every day: stories, quizzes and tools built on real research.' },
+    { el: '#tabbtn-report', art: () => art('scene', 'report', 'h-16 w-20'), title: 'My Month', text: 'A colourful look at your month you can show a parent or doctor.' },
+    { el: '#tabbtn-cdlqi', art: () => art('scene', 'thinking', 'h-16 w-20'), title: 'Mood Check', text: 'Once a week, 10 quick taps about how your skin has made you feel.' },
+    { el: '#tabbtn-lessons', art: () => art('scene', 'lessons', 'h-16 w-20'), title: 'Learn with me', text: 'A short, fun lesson every day: stories, quizzes and tools built on real research.' },
     { el: '#ventFab', art: () => art('sky', 'h-16 w-16', 'wave'), title: 'Meet Sky', text: 'My cloud friend Sky helps you tap through big feelings (Premium). Crisis help is always free for everyone.' },
-    { el: '[data-action="open-profile"]', art: () => art('scene', 'about', 'h-16 w-20'), title: 'Your profile', text: 'Tell KindSkin about your skin so the tips fit you, then sign up to save it to your account.' },
-    { el: '[data-lang-toggle]', art: () => art('scene', 'extras', 'h-16 w-20'), title: 'English or Arabic', text: 'Switch the language any time.' },
-    { art: () => art('scene', 'done', 'h-36 w-44'), title: "You're all set!", text: 'Replay this tour any time with the ? button at the top.', big: true, last: true }
+    { el: '#menuBtn', art: () => art('scene', 'about', 'h-16 w-20'), title: 'Your menu', text: 'Your profile and account, English or Arabic, this tour and the home page all live here.' },
+    { art: () => art('scene', 'done', 'h-36 w-44'), title: "You're all set!", text: 'Replay this tour any time from the menu at the top.', big: true, last: true }
   ];
 
   const TAB_INTROS = {
     patterns: { art: 'patterns', title: "Patterns: your skin's clues", points: ['Charts line up stress, sleep and screen time with your flare-ups.', 'Spot which days tend to come before a flare.', 'The more you check in, the clearer the clues get.'] },
-    report: { art: 'report', title: 'Your monthly report', points: ['Colourful charts of your month: mood, stress, big days and more.', 'Print it or show it to a parent or doctor.', 'A new report every month.'] },
-    scenarios: { art: 'scenarios', title: 'Practise tough moments', points: ['Pick a real-life moment, like a comment at school.', 'Choose a response and see research-informed reflections.', 'Free: any 3. Premium: all 9.'] },
-    cdlqi: { art: 'thinking', title: 'The CDLQI check', points: ['10 quick questions about the last week.', 'Doctors use it to see how much acne affects daily life.', 'Retake it to see how things change.'] },
-    lessons: { art: 'lessons', title: 'Lessons with Kumi', points: ['A new lesson every day: stories, quizzes and tools.', 'Built on research from .gov and .edu sources.', 'Come back daily to keep your streak going.'] }
+    report: { art: 'report', title: 'My Month', points: ['Colourful charts of your month: mood, stress, big days and more.', 'Print it or show it to a parent or doctor.'] },
+    cdlqi: { art: 'thinking', title: 'Mood Check', points: ['10 quick taps about the last week.', 'Do it once a week to see how things change.'] },
+    lessons: { art: 'lessons', title: 'Learn with Kumi', points: ['A new lesson every day: stories, quizzes and tools.', 'Come back daily to keep your streak going.'] }
   };
 
   /* ── Styles ── */
