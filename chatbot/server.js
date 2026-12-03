@@ -16,7 +16,7 @@
 
 import http from 'node:http';
 import path from 'node:path';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import worker from './worker.js';
 import { makeStores } from './store.js';
@@ -27,9 +27,9 @@ const MAX_BODY = 2_200_000;   // a little above the 2 MB limit for saved data in
 
 // Only these files are public. Server code (chatbot/), docs and settings are never sent.
 const PUBLIC_FILES = new Set(['index.html', 'app.html', 'manifest.json', 'sw.js']);
-const PUBLIC_FOLDERS = new Set(['js', 'icons']);
+const PUBLIC_FOLDERS = new Set(['js', 'icons', 'css']);
 const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webp': 'image/webp'
 };
 // Addresses that belong to the API (everything in worker.js).
@@ -42,6 +42,22 @@ const stores = await makeStores();
 // index.html and app.html ship with  statsEndpoint: ''  (no server).
 // When this server sends them, it fills in its own address so accounts and counters switch on.
 const fillInServerAddress = html => html.replace(/statsEndpoint:\s*''/, 'statsEndpoint: location.origin');
+
+// Styles: the HTML files build their CSS in the browser with the Tailwind CDN (handy while editing).
+// When tools/build-css.mjs has made css/app.css and css/index.css (Google Cloud does this while
+// building, see Dockerfile), swap the CDN for that finished file: faster, and it works on every iPhone.
+const BUILT_CSS = {};
+for (const page of ['app', 'index']) {
+  try { BUILT_CSS[page + '.html'] = (await stat(path.join(SITE, 'css', page + '.css'))).mtimeMs.toFixed(0); } catch { /* not built: keep the CDN */ }
+}
+function useBuiltCss(html, rel) {
+  const version = BUILT_CSS[rel];
+  if (!version) return html;
+  return html
+    .replace(/<script src="https:\/\/cdn\.tailwindcss\.com[^"]*"><\/script>\s*<script>\s*tailwind\.config[\s\S]*?<\/script>/,
+      `<link rel="stylesheet" href="css/${rel.replace('.html', '')}.css?v=${version}" />`)
+    .replace(/<style type="text\/tailwindcss">[\s\S]*?<\/style>/, '');
+}
 
 function publicFile(pathname) {
   let rel;
@@ -62,7 +78,7 @@ async function serveFile(req, res, pathname) {
     return res.end('Not found');
   }
   const ext = path.extname(rel);
-  if (ext === '.html') body = Buffer.from(fillInServerAddress(body.toString('utf8')));
+  if (ext === '.html') body = Buffer.from(useBuiltCss(fillInServerAddress(body.toString('utf8')), rel));
   // Pages and the service worker: always check for a newer copy. Scripts/icons: keep for 5 minutes.
   const cache = ext === '.html' || rel === 'sw.js' || rel === 'manifest.json' ? 'no-cache' : 'public, max-age=300';
   res.writeHead(200, { 'Content-Type': TYPES[ext], 'Content-Length': body.length, 'Cache-Control': cache, ...SECURITY_HEADERS });

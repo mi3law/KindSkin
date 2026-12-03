@@ -3,19 +3,19 @@
    ────────────────────────────────────────────────────────────
    Free plan:
      • Sky (the tap-to-talk chat buddy): Premium only
-     • Daily lesson with Kumi: 3 free days, then Premium
+     • Daily lesson with Kumi: 10 free days, then Premium
      • Lesson library: locked
    Premium: everything unlimited. The first time Premium starts, Sky's
    introduction plays (js/ks-meet-sky.js), then comes the welcome gift
    (a printable Kumi sticker sheet).
 
-   Paying: Premium is a 30-day pass bought through MyFatoorah (KNET,
-   Visa/Mastercard, Apple Pay). The first month is 0.350 KWD, then
-   1.600 KWD for each month after (nothing renews by itself).
-   The server decides the price and switches Premium on only after
-   MyFatoorah confirms the payment (chatbot/billing.js). This file just
-   shows the window, sends people to the payment page and reads their
-   status. You need an account, because Premium belongs to the account.
+   Paying: the first month is FREE (one per account, "Start my free month").
+   After that Premium is just 1 KD per 30-day pass (nothing renews by itself).
+   Payments are a PLACEHOLDER for now (student project): "Pay" opens a
+   pretend checkout that clearly says no real money is taken, and the
+   server adds the 30 days (chatbot/billing.js). Real payments through
+   MyFatoorah are ready in billing.js if you ever add a key
+   (set-payment-key.ps1). You need an account, because Premium belongs to it.
 
    Safety first: crisis help is ALWAYS free. The crisis contacts in
    Sky's preview show for everyone, Premium or not (see js/vent-chat.js).
@@ -23,7 +23,7 @@
    Saved in this browser (localStorage):
      kindSkinPremium   { username, until, introUsed, checkedAt }  (a copy of the server's answer)
      kindSkinUsage     { day: 'YYYY-MM-DD', skyChats: n }
-     kindSkinDailyFree ['2026-11-12', …]  (the 3 free daily-lesson days)
+     kindSkinDailyFree ['2026-11-12', …]  (the 10 free daily-lesson days)
      kindSkinGift      true once the welcome gift has been shown
      kindSkinMetSky    true once Sky's introduction has been seen
      kindSkinCurrency  'KWD' | 'USD'   (USD is only shown; you always pay in KWD)
@@ -32,12 +32,12 @@
   'use strict';
 
   const PRICING = {
-    introKwd: 0.35,      // price of the FIRST month in Kuwaiti dinar (must match PRICES in chatbot/billing.js)
-    kwd: 1.6,            // price of each month after that
+    introKwd: 0,         // the FIRST month is free (one per account)
+    kwd: 1,              // each 30-day pass after that, in Kuwaiti dinar (must match PRICES in chatbot/billing.js)
     usdPerKwd: 3.26,     // exchange rate used to show the USD price — check the current rate
     days: 30             // one Premium pass lasts this many days
   };
-  const FREE = { skyChats: 0, dailyLessonDays: 3 };   // Sky is Premium only
+  const FREE = { skyChats: 0, dailyLessonDays: 10 };   // Sky is Premium only
   const KEYS = { plan: 'kindSkinPremium', usage: 'kindSkinUsage', currency: 'kindSkinCurrency', daily: 'kindSkinDailyFree', gift: 'kindSkinGift' };
 
   /* Pop-up windows: .ks-sheet scrolls, and its card sits at the bottom on phones / in the middle on
@@ -59,10 +59,10 @@
   /* ── Prices in both currencies ── */
   const currency = () => (read(KEYS.currency, 'KWD') === 'USD' ? 'USD' : 'KWD');
   const setCurrency = c => { write(KEYS.currency, c === 'USD' ? 'USD' : 'KWD'); changed(); };
-  const kwdText = () => `${PRICING.kwd.toFixed(3)} KWD`;                         // Kuwaiti dinar uses 3 decimals
+  const kwdText = () => (Number.isInteger(PRICING.kwd) ? `${PRICING.kwd} KD` : `${PRICING.kwd.toFixed(3)} KD`);   // "1 KD"
   const usdText = () => `$${(PRICING.kwd * PRICING.usdPerKwd).toFixed(2)}`;
   const priceText = (c = currency()) => (c === 'USD' ? usdText() : kwdText());
-  const introText = (c = currency()) => (c === 'USD' ? `$${(PRICING.introKwd * PRICING.usdPerKwd).toFixed(2)}` : `${PRICING.introKwd.toFixed(3)} KWD`);
+  const introText = () => 'free';   // the first month
   const otherPriceText = (c = currency()) => (c === 'USD' ? kwdText() : `≈ ${usdText()}`);
 
   /* ── Who is logged in, and the server address (js/ks-account.js saves the session) ── */
@@ -88,7 +88,7 @@
   const isPremium = () => (plan().until || 0) > Date.now();
   const premiumUntil = () => plan().until || 0;
   const introUsed = () => !!plan().introUsed;
-  let paymentsOn = true;
+  let paymentsOn = false;   // true only when the server has a real MyFatoorah key
   async function refresh() {
     const s = session();
     if (!s || !server()) { if (read(KEYS.plan, null)) { write(KEYS.plan, {}); changed(); } return; }
@@ -120,7 +120,7 @@
     return true;
   }
 
-  /* ── Daily lesson with Kumi: 3 free days ── */
+  /* ── Daily lesson with Kumi: 10 free days ── */
   const dailyDays = () => { const v = read(KEYS.daily, []); return Array.isArray(v) ? v : []; };
   const dailyOpen = (day = today()) => isPremium() || dailyDays().includes(day);
   const dailyFreeLeft = () => Math.max(0, FREE.dailyLessonDays - dailyDays().length);
@@ -198,11 +198,11 @@
   const REASONS = {
     sky: { emoji: '☁️', title: 'Sky is part of Premium', sub: 'Sky is a tap-to-talk buddy who helps you untangle big feelings. Crisis help is always free.' },
     lesson: { emoji: '📚', title: 'The lesson library is part of Premium', sub: '10 illustrated, research-backed lessons, quizzes, first-aid cards and printables.' },
-    daily: { emoji: '🌸', title: 'You’ve used your 3 free days with Kumi', sub: 'Premium gives you a brand-new lesson with Kumi every single day, plus the whole lesson library.' },
+    daily: { emoji: '🌸', title: `You’ve used your ${FREE.dailyLessonDays} free days with Kumi`, sub: 'Premium gives you a brand-new lesson with Kumi every single day, plus the whole lesson library.' },
     general: { emoji: '✨', title: 'KindSkin Premium', sub: 'Everything in KindSkin, with no limits.' }
   };
   const PERKS = [
-    ['🌸', 'A new lesson with Kumi every day', 'Free: 3 days'],
+    ['🌸', 'A new lesson with Kumi every day', `Free: ${FREE.dailyLessonDays} days`],
     ['☁️', 'Sky, your tap-to-talk buddy', 'Premium only'],
     ['🔁', 'Replay any past lesson', 'Plus wallpapers, mirror notes & trackers to print'],
     ['🎁', 'Welcome gift', 'A printable Kumi sticker sheet']
@@ -211,26 +211,72 @@
   let modal = null, lastReason = 'general', busy = false;
   function closeUpgrade() { if (modal) { modal.remove(); modal = null; document.body.style.overflow = ''; } }
 
-  // Send them to MyFatoorah's payment page. The server picks the price.
-  async function pay(btn, note) {
+  const NOTE = { amber: 'bg-amber-50 text-amber-900', rose: 'bg-rose-50 text-rose-900', emerald: 'bg-emerald-50 text-emerald-900' };
+  const sayIn = (note, html, tone = 'amber') => { note.className = `mt-3 rounded-2xl px-4 py-3 text-xs leading-relaxed ${NOTE[tone]}`; note.innerHTML = html; };
+  const ERRORS = {
+    not_logged_in: 'Please log in again, then try once more.',
+    free_month_used: 'Your free month has already been used on this account.',
+    payment_service_error: 'The payment service didn’t answer. Please try again in a minute.'
+  };
+  const errorText = e => ERRORS[e.code] || 'Couldn’t reach KindSkin. Check your internet and try again.';
+
+  // Run a server action from a button, showing "…" while it works.
+  async function busyRun(btn, note, working, job) {
     if (busy) return;
-    busy = true; btn.disabled = true; btn.textContent = 'Opening the payment page…';
-    const say = (html, tone = 'amber') => { note.className = `mt-3 rounded-2xl px-4 py-3 text-xs leading-relaxed bg-${tone}-50 text-${tone}-900`; note.innerHTML = html; };
-    try {
-      const d = await api('/billing/checkout', { method: 'POST', body: { parentOk: true, lang: ar() ? 'ar' : 'en' } });
-      root.location.href = d.url;
-      return;
-    } catch (e) {
-      const msg = {
-        payments_not_configured: '<b>Payments aren’t switched on yet.</b> Premium will open as soon as they are. Thanks for your patience!',
-        not_logged_in: 'Please log in again, then try once more.',
-        payment_service_error: 'The payment service didn’t answer. Please try again in a minute.'
-      }[e.code] || 'Couldn’t reach KindSkin. Check your internet and try again.';
-      say(msg);
-      btn.disabled = false; btn.textContent = btn.dataset.label;
-    }
+    busy = true; btn.disabled = true; btn.textContent = working;
+    try { await job(); }
+    catch (e) { sayIn(note, errorText(e)); btn.disabled = false; btn.textContent = btn.dataset.label; }
     busy = false;
   }
+
+  // The first month is free: one tap, no card. The server makes sure it's only once per account.
+  const startFree = (btn, note) => busyRun(btn, note, 'Starting your free month…', async () => {
+    await api('/billing/free-month', { method: 'POST' });
+    await refresh();
+    afterUnlock();
+  });
+
+  // After the free month: just 1 KD per 30 days.
+  // Real payments (MyFatoorah) only if a payment key was added on the server; until then a
+  // placeholder checkout shows what paying will look like, and clearly takes no money.
+  const pay = (btn, note) => (paymentsOn
+    ? busyRun(btn, note, 'Opening the payment page…', async () => {
+        const d = await api('/billing/checkout', { method: 'POST', body: { parentOk: true, lang: ar() ? 'ar' : 'en' } });
+        root.location.href = d.url;
+      })
+    : showCheckout());
+
+  function showCheckout() {
+    const card = modal && modal.firstElementChild;
+    if (!card) return;
+    card.innerHTML = `
+      <div class="relative bg-gradient-to-br from-pink-100 via-violet-50 to-sky-100 px-6 pb-5 pt-6">
+        <button type="button" data-premium="back" class="absolute start-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-white/70 text-slate-500 hover:bg-white hover:text-slate-800" aria-label="Back">←</button>
+        <div class="text-center">
+          <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">Test mode</span>
+          <h2 id="premiumTitle" class="mt-3 text-xl font-extrabold text-slate-900">Checkout</h2>
+          <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">${kwdText()}</p>
+          <p class="text-sm font-semibold text-slate-500">30 days of KindSkin Premium</p>
+        </div>
+      </div>
+      <div class="px-6 py-5">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Pay with</p>
+        <div class="mt-2 grid grid-cols-3 gap-2 text-center text-sm font-bold text-slate-700">
+          <span class="rounded-2xl border-2 border-pink-400 bg-pink-50 px-2 py-3">KNET</span>
+          <span class="rounded-2xl border border-slate-200 px-2 py-3">Card</span>
+          <span class="rounded-2xl border border-slate-200 px-2 py-3">Apple Pay</span>
+        </div>
+        <p class="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900"><b>This is a placeholder checkout.</b> KindSkin is a student project, so no real money is taken. Tapping the button below unlocks Premium for 30 days.</p>
+        <button type="button" data-premium="test-pay" data-label="Complete test payment" class="mt-4 w-full rounded-full bg-pink-500 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-pink-600 active:scale-95">Complete test payment</button>
+        <div data-premium-note class="hidden"></div>
+      </div>`;
+    card.querySelector('[data-premium="test-pay"]').focus();
+  }
+  const testPay = (btn, note) => busyRun(btn, note, 'Unlocking Premium…', async () => {
+    await api('/billing/test-pay', { method: 'POST', body: { parentOk: true } });
+    await refresh();
+    afterUnlock();
+  });
 
   // No account yet → their profile's "Your account" step (Premium belongs to an account).
   const goSignIn = () => { closeUpgrade(); if (root.KindSkinApp && root.KindSkinApp.openAccount) root.KindSkinApp.openAccount(); else root.location.href = 'app.html#profile'; };
@@ -241,29 +287,34 @@
     refresh();
     const r = REASONS[reason] || REASONS.general, cur = currency();
     const status = isPremium() ? 'paid' : !session() ? 'signin' : 'buy';
-    const first = !introUsed();
+    const free = status === 'buy' && !introUsed();   // their free month is still waiting
     const title = { paid: 'You have Premium 🎉', signin: `${r.emoji} ${r.title}`, buy: `${r.emoji} ${r.title}` }[status];
     const sub = { paid: `Everything is unlocked until ${untilText()}.`, signin: r.sub, buy: r.sub }[status];
-    const priceNow = first ? introText() : priceText();
-    const payLabel = isPremium() ? `Add 30 more days · ${priceText()}` : first ? `Pay ${priceNow} for my first month` : `Pay ${priceNow} for 30 days`;
+    const payLabel = isPremium() ? `Add 30 more days · ${priceText()}` : `Pay ${priceText()} for 30 days`;
     const curToggle = `
       <div class="inline-flex rounded-full bg-slate-100 p-1 text-xs font-bold" role="radiogroup" aria-label="Currency">
         ${['KWD', 'USD'].map(c => `<button type="button" role="radio" aria-checked="${c === cur}" data-premium="cur" data-v="${c}" class="rounded-full px-3 py-1 transition ${c === cur ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">${c}</button>`).join('')}
       </div>`;
-    const buyBox = `
-      <div class="mt-6 rounded-2xl bg-gradient-to-br from-pink-50 to-violet-50 px-4 py-4 text-center">
-        <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold uppercase tracking-wider text-slate-500">Price</span>${curToggle}</div>
-        ${first && !isPremium() ? `<p class="mt-3 text-2xl font-extrabold tracking-tight text-emerald-600"><span>First month</span> <span>${introText()}</span></p>` : ''}
-        <p class="${first && !isPremium() ? 'mt-0.5' : 'mt-3'}"><span class="text-sm font-semibold text-slate-500">${first && !isPremium() ? 'then ' : ''}</span><span class="text-2xl font-extrabold tracking-tight text-slate-900">${priceText()}</span><span class="text-sm font-semibold text-slate-500"> / 30 days</span></p>
-        <p class="text-xs font-semibold text-slate-400">${otherPriceText()} · paid in KWD · never renews by itself</p>
-      </div>
+    // Big, friendly price: first month free, then "just 1 KD".
+    const priceBox = `
+      <div class="mt-6 rounded-2xl bg-gradient-to-br from-pink-50 to-violet-50 px-4 py-5 text-center">
+        ${free ? '<p class="text-3xl font-extrabold tracking-tight text-emerald-600">First month free</p><p class="mt-1 text-sm font-semibold text-slate-600">then</p>' : ''}
+        <p class="${free ? '' : 'mt-1'}"><span class="text-lg font-bold text-pink-600">just </span><span class="text-4xl font-extrabold tracking-tight text-slate-900">${priceText()}</span><span class="text-sm font-semibold text-slate-500"> a month</span></p>
+        <div class="mt-3 flex items-center justify-center gap-2 text-xs font-semibold text-slate-400"><span>${otherPriceText()} · never renews by itself</span>${curToggle}</div>
+      </div>`;
+    const buyBox = free ? `
+      ${priceBox}
+      <button type="button" data-premium="free" data-label="Start my free month" class="mt-4 w-full rounded-full bg-emerald-500 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-600 active:scale-95">Start my free month</button>
+      <div data-premium-note class="hidden"></div>
+      <p class="mt-3 text-center text-[11px] text-slate-400">No card needed. After 30 days you can keep Premium for just ${kwdText()} a month.</p>` : `
+      ${priceBox}
       <label class="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-xs leading-relaxed text-slate-600">
         <input type="checkbox" data-premium-parent class="mt-0.5 h-4 w-4 shrink-0 accent-pink-500">
         <span>A parent or guardian knows about this payment and said yes.</span>
       </label>
       <button type="button" data-premium="pay" data-label="${payLabel}" disabled class="mt-3 w-full rounded-full bg-pink-500 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition enabled:hover:bg-pink-600 enabled:active:scale-95 disabled:opacity-40">${payLabel}</button>
       <div data-premium-note class="hidden"></div>
-      <p class="mt-3 text-center text-[11px] text-slate-400">Secure payment by MyFatoorah: KNET, Visa, Mastercard or Apple Pay. KindSkin never sees your card details.</p>`;
+      <p class="mt-3 text-center text-[11px] text-slate-400">${paymentsOn ? 'Secure payment by MyFatoorah: KNET, Visa, Mastercard or Apple Pay. KindSkin never sees your card details.' : 'Test mode: payments are a placeholder in this student version. No real money is taken.'}</p>`;
     modal = document.createElement('div');
     modal.className = 'fixed inset-0 z-[70] flex flex-col overflow-y-auto overscroll-contain bg-slate-900/40 p-3 backdrop-blur-sm sm:p-6 ks-sheet';
     modal.setAttribute('role', 'dialog');
@@ -290,7 +341,8 @@
               <span class="grid h-5 w-5 place-items-center rounded-full bg-emerald-100 text-[11px] font-extrabold text-emerald-700" aria-hidden="true">✓</span></li>`).join('')}
           </ul>
           ${status === 'signin' ? `
-            <p class="mt-6 rounded-2xl bg-violet-50 px-4 py-3 text-sm leading-relaxed text-violet-900">Premium is saved to your KindSkin account, so it works on every device. Log in or sign up first. It’s free and takes 20 seconds.</p>
+            ${priceBox}
+            <p class="mt-4 rounded-2xl bg-violet-50 px-4 py-3 text-sm leading-relaxed text-violet-900">Premium is saved to your KindSkin account, so it works on every device. Log in or sign up first. It’s free and takes 20 seconds.</p>
             <button type="button" data-premium="signin" class="mt-4 w-full rounded-full bg-pink-500 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-pink-600 active:scale-95">Log in or sign up</button>` : buyBox}
           ${reason === 'sky' ? '<p class="mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-xs leading-relaxed text-rose-800"><b>Need help right now?</b> That’s always free: call <b>112</b> (Kuwait) or <b>988</b> (US), or talk to a trusted adult.</p>' : ''}
         </div>
@@ -303,20 +355,25 @@
     }
     document.body.appendChild(modal);
     document.body.style.overflow = 'hidden';
-    const payBtn = modal.querySelector('[data-premium="pay"]');
-    modal.addEventListener('change', e => { if (e.target.matches('[data-premium-parent]') && payBtn) payBtn.disabled = !e.target.checked; });
+    modal.addEventListener('change', e => {
+      const payBtn = modal.querySelector('[data-premium="pay"]');
+      if (e.target.matches('[data-premium-parent]') && payBtn) payBtn.disabled = !e.target.checked;
+    });
     modal.addEventListener('click', e => {
       const b = e.target.closest('[data-premium]');
       if (e.target === modal) return closeUpgrade();
       if (!b) return;
-      const a = b.dataset.premium;
+      const a = b.dataset.premium, note = () => modal.querySelector('[data-premium-note]');
       if (a === 'close') closeUpgrade();
+      if (a === 'back') showUpgrade(lastReason);
       if (a === 'cur') { setCurrency(b.dataset.v); showUpgrade(lastReason); }
       if (a === 'signin') goSignIn();
-      if (a === 'pay') pay(b, modal.querySelector('[data-premium-note]'));
+      if (a === 'free') startFree(b, note());
+      if (a === 'pay') pay(b, note());
+      if (a === 'test-pay') testPay(b, note());
     });
     modal.addEventListener('keydown', e => { if (e.key === 'Escape') closeUpgrade(); });
-    (modal.querySelector('[data-premium="signin"], [data-premium-parent]') || modal).focus();
+    (modal.querySelector('[data-premium="signin"], [data-premium="free"], [data-premium-parent]') || modal).focus();
   }
 
   // Back from MyFatoorah: app.html#premium-done or #premium-failed (sent by chatbot/billing.js)

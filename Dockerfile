@@ -12,7 +12,11 @@ RUN npm install --omit=dev --no-audit --no-fund --prefix chatbot
 # 2. Copy the website and server code
 COPY . .
 
-# 3. Start the server (Cloud Run tells it which port to use)
+# 3. Build the styles into normal CSS files (css/app.css, css/index.css), so every browser,
+#    Safari on iPhone included, gets finished styles instead of building them while loading
+RUN node tools/build-css.mjs
+
+# 4. Start the server (Cloud Run tells it which port to use)
 ENV NODE_ENV=production
 USER node
 CMD ["node", "chatbot/server.js"]

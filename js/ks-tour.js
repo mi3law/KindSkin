@@ -30,17 +30,17 @@
     { el: '#checkinBtn', art: () => art('step', 'skin', 'h-16 w-20'), title: 'Your daily check-in', text: 'About a minute: your skin, how you feel, and your day. Check in daily and KindSkin starts spotting your patterns.' },
     { el: '#tabbtn-today', art: () => art('scene', 'welcome', 'h-16 w-20'), title: 'Today', text: "Your home base: today's check-in, your forecasts and today's lesson." },
     { el: '#tabbtn-patterns', art: () => art('scene', 'patterns', 'h-16 w-20'), title: 'Patterns', text: 'See how stress, sleep and screen time line up with your skin. It gets smarter with every check-in.' },
-    { el: '#tabbtn-report', art: () => art('scene', 'report', 'h-16 w-20'), title: 'My Month', text: 'A colourful look at your month you can show a parent or doctor.' },
     { el: '#tabbtn-cdlqi', art: () => art('scene', 'thinking', 'h-16 w-20'), title: 'Mood Check', text: 'Once a week, 10 quick taps about how your skin has made you feel.' },
     { el: '#tabbtn-lessons', art: () => art('scene', 'lessons', 'h-16 w-20'), title: 'Learn with me', text: 'A short, fun lesson every day: stories, quizzes and tools built on real research.' },
     { el: '#ventFab', art: () => art('sky', 'h-16 w-16', 'wave'), title: 'Meet Sky', text: 'My cloud friend Sky helps you tap through big feelings (Premium). Crisis help is always free for everyone.' },
-    { el: '#menuBtn', art: () => art('scene', 'about', 'h-16 w-20'), title: 'Your menu', text: 'Your profile and account, English or Arabic, this tour and the home page all live here.' },
+    { el: '#menuBtn', art: () => art('scene', 'about', 'h-16 w-20'), title: 'Your menu', text: 'Your profile and account, your monthly recap, English or Arabic, this tour and the home page all live here.' },
+    { art: () => art('scene', 'report', 'h-36 w-44'), title: 'Your monthly recap', text: 'When a month ends, I’ll show you how it went in a little slideshow. You can save it as a picture too!', big: true },
     { art: () => art('scene', 'done', 'h-36 w-44'), title: "You're all set!", text: 'Replay this tour any time from the menu at the top.', big: true, last: true }
   ];
 
   const TAB_INTROS = {
     patterns: { art: 'patterns', title: "Patterns: your skin's clues", points: ['Charts line up stress, sleep and screen time with your flare-ups.', 'Spot which days tend to come before a flare.', 'The more you check in, the clearer the clues get.'] },
-    report: { art: 'report', title: 'My Month', points: ['Colourful charts of your month: mood, stress, big days and more.', 'Print it or show it to a parent or doctor.'] },
+    report: { art: 'report', title: 'Every detail of your month', points: ['Colourful charts of your month: mood, stress, big days and more.', 'Print it or show it to a parent or doctor.'] },
     cdlqi: { art: 'thinking', title: 'Mood Check', points: ['10 quick taps about the last week.', 'Do it once a week to see how things change.'] },
     lessons: { art: 'lessons', title: 'Learn with Kumi', points: ['A new lesson every day: stories, quizzes and tools.', 'Come back daily to keep your streak going.'] }
   };

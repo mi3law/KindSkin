@@ -56,8 +56,8 @@
     }
     const mk = r.monthly ? reportMonthDue(now) : null;
     if (mk && !(state.reportSeen || []).includes(mk)) {
-      out.push({ id: `report-${mk}`, month: mk, emoji: '📊', tone: 'sky', title: `Your ${monthName(mk)} report is ready`,
-        body: 'See what your month says about stress, sleep and your skin.', action: 'report-open', actionLabel: 'Open report' });
+      out.push({ id: `report-${mk}`, month: mk, emoji: '📊', tone: 'sky', title: `Your ${monthName(mk)} recap is ready`,
+        body: 'Kumi made you a little slideshow of your month.', action: 'report-open', actionLabel: 'Watch it' });
     }
     return out;
   }
@@ -95,7 +95,7 @@
     }
     if (r.monthly) {
       const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-      add('report', icsDate(last, '18:00'), 'FREQ=MONTHLY;BYMONTHDAY=-1', '📊 Check your KindSkin monthly report', 'Open KindSkin → Monthly Report.');
+      add('report', icsDate(last, '18:00'), 'FREQ=MONTHLY;BYMONTHDAY=-1', '📊 Your KindSkin monthly recap is ready', 'Open KindSkin to watch it.');
     }
     if (!events.length) return null;
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KindSkin//Reminders//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:KindSkin', ...events, 'END:VCALENDAR'].join('\r\n') + '\r\n';

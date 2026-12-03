@@ -48,8 +48,6 @@
     .why-btn[aria-expanded="true"] { @apply bg-amber-200 ring-amber-300; }
     .icon-badge { @apply grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-xl leading-none; }
     .pill { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold; }
-    .placeholder-box { display: none !important; }   /* the student's [INSERT …] notes: kept in the code, hidden from visitors */
-    .placeholder-box-dev { @apply rounded-2xl border border-dashed border-amber-300 bg-amber-50/80 px-4 py-3 font-mono text-[11.5px] leading-relaxed text-amber-800; }
 
     /* Answers: a chosen answer grows, lifts and gets a tick, so you can see what you picked */
     .chip { @apply relative inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition duration-200 hover:border-sky-200 hover:bg-sky-50/50 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300; }
@@ -80,7 +78,7 @@
   /* Tab headers sit on the page, like the home page — no box around them */
   .tab-hero { position: relative; padding: .25rem 0 .5rem; }
   .hero-art svg { filter: drop-shadow(0 12px 18px rgba(124,58,237,.12)); }
-  .hero-stat { background: rgba(255,255,255,.65); box-shadow: inset 0 0 0 1px rgba(226,215,245,.9); backdrop-filter: blur(6px); }
+  .hero-stat { background: rgba(255,255,255,.65); box-shadow: inset 0 0 0 1px rgba(226,215,245,.9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
   /* Questions inside the check-in: open sections with a soft divider instead of boxes */
   .qstack > * + * { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px dashed #EADFF2; }
@@ -225,10 +223,10 @@
 
 <body class="min-h-screen font-sans text-slate-700 antialiased" data-tab="today">
 
-<script src="js/ks-i18n-ar.js?v=4.39"></script>
-<script src="js/ks-i18n.js?v=4.39"></script>   <!-- English / العربية -->
-<script src="js/ks-icons.js?v=4.39"></script>   <!-- emojis → drawn icons -->
-<script src="js/ks-splash.js?v=4.39"></script>   <!-- opening heart animation (once per visit) -->
+<script src="js/ks-i18n-ar.js?v=4.40"></script>
+<script src="js/ks-i18n.js?v=4.40"></script>   <!-- English / العربية -->
+<script src="js/ks-icons.js?v=4.40"></script>   <!-- emojis → drawn icons -->
+<script src="js/ks-splash.js?v=4.40"></script>   <!-- opening heart animation (once per visit) -->
 <noscript>
   <div style="padding:16px;background:#fef3c7;color:#92400e;text-align:center;font-family:sans-serif">KindSkin needs JavaScript enabled to save and analyse your check-ins.</div>
 </noscript>
@@ -248,7 +246,6 @@
       <div role="tablist" class="flex gap-1 overflow-x-auto rounded-3xl border border-slate-200/80 bg-white/90 p-1 [scrollbar-width:none] lg:rounded-full">
         <button type="button" role="tab" id="tabbtn-today" aria-controls="tab-today" aria-selected="true" data-action="tab" data-tab="today" class="tab-btn"><span aria-hidden="true">🌤️</span>Today</button>
         <button type="button" role="tab" id="tabbtn-patterns" aria-controls="tab-patterns" aria-selected="false" data-action="tab" data-tab="patterns" class="tab-btn"><span aria-hidden="true">📈</span>Patterns</button>
-        <button type="button" role="tab" id="tabbtn-report" aria-controls="tab-report" aria-selected="false" data-action="tab" data-tab="report" class="tab-btn"><span aria-hidden="true">📊</span>My Month</button>
         <button type="button" role="tab" id="tabbtn-cdlqi" aria-controls="tab-cdlqi" aria-selected="false" data-action="tab" data-tab="cdlqi" class="tab-btn"><span aria-hidden="true">💭</span>Mood Check</button>
         <button type="button" role="tab" id="tabbtn-lessons" aria-controls="tab-lessons" aria-selected="false" data-action="tab" data-tab="lessons" class="tab-btn"><span aria-hidden="true">📚</span>Learn</button>
       </div>
@@ -263,10 +260,18 @@
         <div id="menuPanel" role="menu" class="absolute end-0 top-12 z-50 hidden w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
           <button type="button" role="menuitem" data-action="open-profile" class="menu-item">Profile &amp; account</button>
           <button type="button" role="menuitem" data-lang-toggle data-i18n-skip class="menu-item" aria-label="English / العربية"><span data-lang-label>العربية</span></button>
+          <button type="button" role="menuitem" data-action="open-recap" class="menu-item">My monthly recap</button>
           <button type="button" role="menuitem" data-tour-start class="menu-item">Take the tour</button>
           <a role="menuitem" href="index.html?home" class="menu-item">KindSkin home page</a>
         </div>
       </div>
+    </div>
+  </div>
+  <!-- Shown only to people who aren't logged in: they can look around, but saving needs a free account -->
+  <div id="exploreBar" hidden class="border-t border-violet-100 bg-violet-50/90">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-xs font-semibold text-violet-900 sm:px-6 sm:text-sm">
+      <span>You’re just looking around. Make a free account to save your check-ins.</span>
+      <button type="button" data-action="open-account" class="shrink-0 rounded-full bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-700">Sign up</button>
     </div>
   </div>
 </header>
@@ -419,7 +424,8 @@
   </section>
 
   <!-- ═══════════════════════ REPORT TAB ═══════════════════════ -->
-  <section id="tab-report" role="tabpanel" aria-labelledby="tabbtn-report" hidden>
+  <section id="tab-report" role="tabpanel" aria-label="Every detail of your month" hidden>
+    <button type="button" data-action="tab" data-tab="today" class="btn-mini no-print mb-3">← Back to Today</button>
     <section class="tab-hero">
       <div class="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -482,13 +488,10 @@
               <li>Designed and built by a high-school student trying to change the narrative of how acne in teenagers is viewed — <b>not</b> by a clinician.</li>
               <li>Forecasts and links describe <i>patterns in your own logs</i>, not proof of cause.</li>
             </ul>
-            <div class="placeholder-box mt-3">[INSERT RESEARCH QUESTION, METHOD &amp; SCHOOL / IRB REVIEW STATUS HERE]</div>
           </div>
           <div>
             <p class="font-extrabold text-slate-800">📋 The Mood Check (CDLQI)</p>
             <p class="mt-2">KindSkin's questionnaire follows the 10 life areas and 0–3 scoring of the Children's Dermatology Life Quality Index (Lewis-Jones &amp; Finlay, 1995), with student-written wording, and uses its published score bands (Waters et al., 2010). The CDLQI is validated for ages 4–16; older teens are usually given the adult DLQI.</p>
-            <div class="placeholder-box mt-3">[INSERT CDLQI REFERENCE — e.g., Lewis-Jones, M. S., &amp; Finlay, A. Y. (1995). The Children's Dermatology Life Quality Index (CDLQI): initial validation and practical use. <i>British Journal of Dermatology</i>. VERIFY CITATION &amp; USAGE PERMISSIONS]</div>
-            <div class="placeholder-box mt-2">[INSERT ADDITIONAL CAPSTONE REFERENCES (APA 7) HERE]</div>
           </div>
           <div>
             <p class="font-extrabold text-slate-800">🔒 Your data</p>
@@ -520,18 +523,19 @@
   // accounts (log in / sign up) and the live counters on the home page (see docs/INTEGRATION.md).
   window.KINDSKIN_CONFIG = { statsEndpoint: '' };
 </script>
-<script src="js/ks-schema.js?v=4.39"></script>
-<script src="js/ks-engines.js?v=4.39"></script>
-<script src="js/ks-cdlqi.js?v=4.39"></script>
-<script src="js/ks-reminders.js?v=4.39"></script>
-<script src="js/ks-safety.js?v=4.39"></script>
-<script src="js/ks-illustrations.js?v=4.39"></script>
-<script src="js/ks-charts.js?v=4.39"></script>
-<script src="js/ks-premium.js?v=4.39"></script>
-<script src="js/ks-meet-sky.js?v=4.39"></script>   <!-- Sky's entrance when Premium starts -->
-<script src="js/ks-stats.js?v=4.39"></script>
-<script src="js/ks-lessons.js?v=4.39"></script>
-<script src="js/ks-account.js?v=4.39"></script>   <!-- log in / sign up + saving to your account -->
+<script src="js/ks-schema.js?v=4.40"></script>
+<script src="js/ks-engines.js?v=4.40"></script>
+<script src="js/ks-cdlqi.js?v=4.40"></script>
+<script src="js/ks-reminders.js?v=4.40"></script>
+<script src="js/ks-safety.js?v=4.40"></script>
+<script src="js/ks-illustrations.js?v=4.40"></script>
+<script src="js/ks-charts.js?v=4.40"></script>
+<script src="js/ks-premium.js?v=4.40"></script>
+<script src="js/ks-recap.js?v=4.40"></script>   <!-- monthly recap slideshow with Kumi -->
+<script src="js/ks-meet-sky.js?v=4.40"></script>   <!-- Sky's entrance when Premium starts -->
+<script src="js/ks-stats.js?v=4.40"></script>
+<script src="js/ks-lessons.js?v=4.40"></script>
+<script src="js/ks-account.js?v=4.40"></script>   <!-- log in / sign up + saving to your account -->
 <script>
 (() => {
   'use strict';
@@ -547,7 +551,6 @@
   const CALM_FLARE_MAX = 3;     // flare ≤ 3  → "calm" skin day
   const ACTIVE_FLARE_MIN = 6;   // flare ≥ 6  → "active flare" day
   const HIGH_STRESS = 7;        // stress ≥ 7 → triggers the 48h stress-lag predictor
-  const RESEARCH_PLACEHOLDER = '[INSERT PREVALENCE STATISTIC OR YOUR QUALITATIVE PAPERS PHRASE MATRIX HERE]';
 
   const SYMPTOMS = TX.symptoms;
   const EMOTIONS = TX.emotions;
@@ -1023,7 +1026,7 @@
           <div class="-me-3 -mt-3 shrink-0">${Art.welcome('h-24 w-28 sm:h-44 sm:w-52')}</div>
         </div>
         <div class="relative mt-6 grid grid-cols-3 gap-2 sm:gap-3">${stats}</div>
-        <div class="relative">${extra}${[remindersHTML(), countdowns, qBanner, kumiBanner, installHTML()].filter(Boolean).slice(0, 2).join('')}${backfill}</div>
+        <div class="relative">${extra}${[recapReadyHTML(), remindersHTML(), countdowns, qBanner, kumiBanner, installHTML()].filter(Boolean).slice(0, 2).join('')}${backfill}</div>
       </div>`;
   }
 
@@ -1470,7 +1473,7 @@
         </div>` : ''}
       <div class="mt-6 flex flex-wrap justify-center gap-2">
         <button type="button" data-action="edit-entry" class="btn-sky">✎ Edit check-in</button>
-        <button type="button" data-action="tab" data-tab="report" class="btn-ghost">See monthly insights →</button>
+        <button type="button" data-action="open-recap" class="btn-ghost">Watch my monthly recap →</button>
         <button type="button" data-action="open-vent" class="btn-ghost">💬 Need to vent?</button>
       </div>`;
   }
@@ -1498,7 +1501,6 @@
         </div>
         <h3 class="mt-3 text-base font-extrabold text-slate-800">🚨 Predictive Cycle Warning</h3>
         <p class="mt-1.5 text-sm leading-relaxed text-slate-600">Your 3-day history indicates an active stress-lag. Your skin barrier typically experiences increased irritation 48 hours after high emotional stress.</p>
-        <div class="placeholder-box mt-3">[INSERT CAPSTONE DATA FINDINGS ON STRESS CORRELATIONS HERE]</div>
         <div class="mt-3 flex flex-wrap gap-1.5">
           <span class="pill bg-white text-sky-700">Stress ${it.stress}/10 on ${fmtShort(it.sourceDate)}</span>
           <span class="pill bg-white text-sky-700">Watch window: today</span>
@@ -2453,6 +2455,7 @@
   }
 
   function saveCdlqi() {
+    if (needAccount('general', saveCdlqi)) return;
     const result = S.normalizeCdlqi({ date: todayKey(), schoolWeek: state.cq.schoolWeek, answers: state.cq.answers });
     const prev = state.cdlqi;
     state.cdlqi = state.cdlqi.filter(r => r.date !== result.date).concat(result).sort(byDateAsc);   // one result per day
@@ -2546,7 +2549,7 @@
 
         <div class="mt-7 flex flex-wrap gap-2 border-t border-violet-100 pt-5">
           <button type="button" data-action="open-vent" class="btn-sky">Talk it over with Sky</button>
-          <button type="button" data-action="tab" data-tab="report" class="btn-ghost">📊 See monthly report</button>
+          <button type="button" data-action="open-recap" class="btn-ghost">📊 Watch my monthly recap</button>
         </div>
       </section>`;
   }
@@ -2613,11 +2616,109 @@
           ${Q.BANDS.map(b => `<li class="flex items-center gap-2 text-sm"><span class="h-2.5 w-2.5 shrink-0 rounded-full ${BAND_STYLE[b.tone].bar}"></span><span class="w-12 shrink-0 tabular-nums text-xs font-bold text-slate-500">${b.min}–${b.max}</span><span class="text-slate-700">${b.emoji} ${b.label}</span></li>`).join('')}
         </ul>
         <p class="mt-4 text-xs leading-relaxed text-slate-500">The Mood Check is based on the CDLQI (Lewis-Jones &amp; Finlay, 1995), which is used by dermatologists and researchers around the world. Each answer scores 0–3, for a total of 0–30; the bands above come from Waters et al. (2010). KindSkin's questions are written in students' own words.</p>
-        <div class="placeholder-box mt-3">[INSERT OFFICIAL CDLQI WORDING IN js/ks-cdlqi.js ONCE PERMISSION IS GRANTED — © M.S. Lewis-Jones &amp; A.Y. Finlay; request via Cardiff University]</div>
       </section>`;
   }
 
   // Monthly report card: the month's CDLQI results next to the check-in data.
+  /* ── Monthly recap (js/ks-recap.js) ──
+     When a month ends, KindSkin shows it as a full-screen slideshow with Kumi instead of a tab
+     full of charts. recapData() picks out the highlights in plain numbers; the slideshow turns
+     them into slides and a downloadable picture. The full detailed report is one tap away
+     ("See every detail" on the last slide). */
+  function recapData(mk) {
+    const entries = state.logs.filter(l => monthKey(l.date) === mk).sort(byDateAsc);
+    if (!entries.length) return null;
+    const map = logMap(), dim = daysInMonth(mk);
+    // Longest run of days in a row this month
+    let streak = 0, run = 0, prev = null;
+    for (const e of entries) { run = prev && addDays(prev, 1) === e.date ? run + 1 : 1; streak = Math.max(streak, run); prev = e.date; }
+    const by = (key, dir) => entries.reduce((a, b) => (dir * (b[key] - a[key]) > 0 ? b : a));
+    const half = Math.ceil(entries.length / 2);
+    const early = avg(entries.slice(0, half).map(e => e.flare)), late = avg(entries.slice(half).map(e => e.flare));
+    const trend = entries.length < 4 ? 'steady' : late <= early - 0.7 ? 'better' : late >= early + 0.7 ? 'worse' : 'steady';
+    const hi = entries.filter(e => e.stress >= HIGH_STRESS), lo = entries.filter(e => e.stress < HIGH_STRESS);
+    const emotions = EMOTIONS.map(x => ({ emoji: x.emoji, label: x.label, count: entries.filter(e => e.emotions.includes(x.label)).length }))
+      .filter(x => x.count).sort((a, b) => b.count - a.count).slice(0, 3);
+    const baseF = avg(entries.map(e => e.flare));
+    const events = state.events.filter(ev => monthKey(ev.date) === mk).sort(byDateAsc).map(ev => {
+      const after = [1, 2, 3].map(n => map.get(addDays(ev.date, n))?.flare).filter(v => v != null);
+      return { title: ev.title, emoji: eventEmoji(ev.kind), date: ev.date, dateText: fmt(ev.date, { month: 'short', day: 'numeric' }),
+        stress: ev.stress, skinAfter: after.length ? round1(avg(after)) : null };
+    });
+    const sleep = entries.filter(e => e.sleep.hours != null);
+    const lastDay = mk === monthKey(todayKey()) ? todayKey() : `${mk}-${pad(dim)}`;
+    const routine = E.routineStats(entries, lastDay, 31, state.profile);
+    const moodChecks = state.cdlqi.filter(r => monthKey(r.date) === mk);
+    const lastCheck = moodChecks[moodChecks.length - 1];
+    const day = e => ({ date: e.date, text: fmt(e.date, { weekday: 'long', month: 'short', day: 'numeric' }), stress: e.stress, flare: e.flare });
+    return {
+      month: mk, monthName: monthLabel(mk), daysInMonth: dim, finished: mk < monthKey(todayKey()),
+      daysLogged: entries.length, streak,
+      avgStress: round1(avg(entries.map(e => e.stress))), avgFlare: round1(baseF),
+      calmDays: entries.filter(e => e.flare <= CALM_FLARE_MAX).length,
+      flareDays: entries.filter(e => e.flare >= 6).length,
+      highestStress: day(by('stress', 1)), lowestStress: day(by('stress', -1)),
+      bestSkin: day(by('flare', -1)), toughestSkin: day(by('flare', 1)),
+      trend,
+      stressLink: hi.length >= 2 && lo.length >= 2 ? { high: round1(avg(hi.map(e => e.flare))), calm: round1(avg(lo.map(e => e.flare))) } : null,
+      emotions, events,
+      avgSleep: sleep.length ? round1(avg(sleep.map(e => e.sleep.hours))) : null,
+      routine: routine && routine.anyRate > 0 ? Math.round(routine.anyRate * 100) : null,   // hidden when no skincare was ticked
+      moodCheck: lastCheck ? { total: lastCheck.total, band: Q.band(lastCheck.total).label, count: moodChecks.length } : null,
+      series: entries.map(e => ({ day: Number(e.date.slice(8)), stress: e.stress, flare: e.flare }))
+    };
+  }
+  // The newest month with check-ins that has finished (or this month so far, if that's all there is).
+  function latestRecapMonth() {
+    const nowMk = monthKey(todayKey());
+    const months = [...new Set(state.logs.map(l => monthKey(l.date)))].sort();
+    const done = months.filter(m => m < nowMk);
+    return done.length ? done[done.length - 1] : months.includes(nowMk) ? nowMk : null;
+  }
+  function openRecap(mk = latestRecapMonth()) {
+    const data = mk && recapData(mk);
+    if (!data) { toast('Your monthly recap appears after your first check-ins.', 'warn'); return; }
+    if (!window.KindSkinRecap) return;
+    window.KindSkinRecap.open(data, { onDetails: () => { state.reportMonth = mk; switchTab('report'); } });
+    markRecapSeen(mk);
+    state.remState = R.markReportSeen(state.remState, mk); persistRem();
+    if (state.tab === 'today') renderToday();
+  }
+  // A month just ended → "your recap is ready": a card on Today, a phone notification (if allowed),
+  // and the slideshow opens by itself once (not on top of the tour or a first-time profile).
+  const RECAP_SEEN = 'kindSkinRecapSeen';
+  const recapSeen = () => { try { return JSON.parse(localStorage.getItem(RECAP_SEEN) || '[]'); } catch { return []; } };
+  function markRecapSeen(mk) { const s = recapSeen(); if (!s.includes(mk)) { try { localStorage.setItem(RECAP_SEEN, JSON.stringify([...s, mk].slice(-24))); } catch { /* ignore */ } } }
+  function readyRecapMonth() {
+    const prevMk = monthKey(addDays(`${monthKey(todayKey())}-01`, -1));
+    return state.logs.some(l => monthKey(l.date) === prevMk) && !recapSeen().includes(prevMk) ? prevMk : null;
+  }
+  function recapReadyHTML() {
+    const mk = readyRecapMonth();
+    if (!mk || currentReminders().some(r => r.month === mk)) return '';
+    return `
+      <div class="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-pink-100 via-violet-100 to-sky-100 px-4 py-3">
+        <span class="shrink-0">${Art.scene('report', 'h-12 w-14')}</span>
+        <p class="min-w-0 flex-1 text-sm font-bold text-slate-800">Your ${monthLabel(mk)} recap is ready!</p>
+        <button type="button" data-action="open-recap" data-month="${mk}" class="btn-mini shrink-0">Watch it</button>
+      </div>`;
+  }
+  let recapPrompted = false;
+  function maybeShowRecap() {
+    const mk = readyRecapMonth();
+    if (!mk || recapPrompted || !state.profile.setupDone) return;
+    recapPrompted = true;
+    if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
+      navigator.serviceWorker.ready.then(reg => reg.showNotification(`Your ${monthLabel(mk)} recap is ready`, {
+        body: 'Kumi made you a little slideshow of your month.', icon: 'icons/icon-192.png', tag: 'recap-' + mk
+      })).catch(() => {});
+    }
+    setTimeout(() => {
+      if (document.querySelector('.ks-tour, #modal:not(.hidden), [aria-labelledby="premiumTitle"]')) return;   // something else is open: the Today card waits
+      openRecap(mk);
+    }, 1500);
+  }
+
   function cdlqiReportCardHTML(mk) {
     const inMonth = state.cdlqi.filter(r => monthKey(r.date) === mk);
     const head = cardHead('📝', 'bg-violet-100', 'Mood Check', 'text-violet-500', 'How much your skin affected your life');
@@ -2662,6 +2763,7 @@
      STARTUP PROMPT · a quick "ready to check in?" card when the app opens
      ════════════════════════════════════════════════════════════ */
   function maybeStartupPrompt() {
+    if (readyRecapMonth() && state.profile.setupDone && !document.querySelector('.ks-tour')) { maybeShowRecap(); return; }   // a month just ended: the recap comes first
     let seen = false;
     try { seen = sessionStorage.getItem('kindSkinStartupSeen') === todayKey(); } catch { /* ignore */ }
     // Not on someone's very first visit (the tour and the big welcome button already guide them), and never over the tour.
@@ -3377,6 +3479,7 @@
       </div>`);
   }
   function saveCountdown(skip) {
+    if (needAccount('general', () => saveCountdown(skip))) return;
     const box = $('[data-cd-event]');
     if (!box) return;
     const ev = state.events.find(e => e.id === box.dataset.cdEvent);
@@ -3614,7 +3717,8 @@
   // Links from the home page land on a section, e.g. app.html#patterns or app.html#checkin
   function routeFromHash() {
     const h = location.hash.slice(1);
-    if (['today', 'patterns', 'report', 'cdlqi', 'lessons'].includes(h)) { if (state.tab !== h) switchTab(h); }
+    if (h === 'report' || h === 'recap') { setTimeout(() => openRecap(), 400); return; }
+    if (['today', 'patterns', 'cdlqi', 'lessons'].includes(h)) { if (state.tab !== h) switchTab(h); }
     else if (h === 'premium') P.showUpgrade('general');
     else if (h === 'checkin') goToCheckIn();
     else if (h === 'profile') openProfile(false);
@@ -3720,6 +3824,7 @@
       case 'toggle': toggleChip(el); break;
       case 'pick': pickOne(el); break;
       case 'open-profile': openProfile(false); break;
+      case 'open-account': openProfile(false, { toAccount: state.profile.setupDone }); break;
       case 'open-profile-first': openProfile(true); break;
       case 'profile-skip': state.skipProfile = true; state.afterProfile = false; closeModal(); goToCheckIn(); break;
       case 'go-checkin-skip': state.skipProfile = true; goToCheckIn(); break;
@@ -3738,10 +3843,8 @@
         if (id.startsWith('med-')) toast('Nice — ticked off 💊');
         break;
       }
-      case 'report-open':
-        state.remState = R.markReportSeen(state.remState, el.dataset.month); persistRem();
-        state.reportMonth = el.dataset.month; renderReport(); switchTab('report'); renderPrompt();
-        break;
+      case 'report-open': openRecap(el.dataset.month); renderPrompt(); break;
+      case 'open-recap': openRecap(el.dataset.month || undefined); break;
       case 'reminders-ics': downloadReminders(); break;
       case 'install-app': installApp(); break;
       case 'install-dismiss': try { localStorage.setItem('kindSkinInstallHidden', '1'); } catch { /* ignore */ } renderPrompt(); break;
@@ -3901,6 +4004,9 @@
   // Lets the Premium window send people without an account to the "Your account" step.
   window.KindSkinApp = { openAccount: () => openProfile(false, { toAccount: true }) };
   P.onChange(paintPremium); paintPremium();
+  // "You're just looking around" strip: only while saving isn't possible yet.
+  const paintExplore = () => { const A = window.KindSkinAccount; $('#exploreBar').hidden = !A || A.ready(); };
+  window.addEventListener('kindskin:account', paintExplore); paintExplore();
   refreshAll();
   // Arriving from a home-page link (app.html#patterns etc.) goes straight there, without the start-up nudge.
   const arrivedWithLink = location.hash && location.hash !== '#today';
@@ -3913,8 +4019,8 @@
   tickReminders();
 })();
 </script>
-<script src="js/ks-sky-brain.js?v=4.39"></script>   <!-- what Sky says (tap-only chat) -->
-<script src="js/vent-chat.js?v=4.39"></script>
-<script src="js/ks-tour.js?v=4.39"></script>   <!-- first-time tour + tab intros -->
+<script src="js/ks-sky-brain.js?v=4.40"></script>   <!-- what Sky says (tap-only chat) -->
+<script src="js/vent-chat.js?v=4.40"></script>
+<script src="js/ks-tour.js?v=4.40"></script>   <!-- first-time tour + tab intros -->
 </body>
 </html>

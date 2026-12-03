@@ -11,14 +11,16 @@ This guide explains how the new features plug into the KindSkin website: what ea
 | File | What it does | You'd edit it to… |
 |---|---|---|
 | `index.html` | **Home page** (shown on someone's first visit; after that KindSkin opens straight to `app.html`, and the logo or menu link `index.html?home` brings it back): hero, research stats, "pick your path" links, 6-step guided tour, cortisol infographic | fill in `SITE_STATS` near the bottom |
-| `app.html` | The tracker. Tabs: Today, Patterns, My Month (monthly report), Mood Check (the CDLQI questionnaire in teen-friendly words), Learn. The 👤 menu holds the profile & account, language, tour and home page link. Links like `app.html#patterns` open a tab directly (`#checkin`, `#profile`, `#vent` also work) | change layout, wording, colours |
+| `app.html` | The tracker. Tabs: Today, Patterns, Mood Check (the CDLQI questionnaire in teen-friendly words), Learn. The 👤 menu holds the profile & account, the monthly recap, language, tour and home page link. Looking around is free; saving anything needs an account (`needAccount()`), and a "you're just looking around" strip shows until they sign up. `app.html#recap` opens the monthly recap. Links like `app.html#patterns` open a tab directly (`#checkin`, `#profile`, `#vent` also work) | change layout, wording, colours |
 | `js/ks-charts.js` | **Charts**: interactive cortisol infographic, line charts and dot charts for the Patterns tab | change chart colours or the infographic text |
 | `js/ks-i18n.js` + `js/ks-i18n-ar.js` | **Languages**: English / العربية switch (🌐 button in the header). In Arabic the page turns right-to-left and every English text is swapped for its Arabic version from the dictionary | fix a translation in `js/ks-i18n-ar.js` |
 | `js/ks-splash.js` | **Opening animation**: the heart draws itself, fills in and gently beats (plays once per visit) | change the intro |
 | `icons/logo.svg` | **Logo**: a simple white heart on a pink rounded square. Same heart as the page headers, `KindSkinArt.logo()` and the loading screen. The PNG app icons were drawn from it | change the logo |
 | `js/ks-stats.js` | **Site counters**: counts page views and check-in button taps for all visitors, on KindSkin's own server (`chatbot/worker.js`). The home page shows them once they pass 50 | change `SHOW_FROM` in `index.html` |
-| `js/ks-premium.js` | **Premium**: free limits (3 daily-lesson days; Sky is Premium only), a 30-day first month for 0.350 KWD, then 1.600 KWD per 30 days (USD shown too). Needs an account and a parent's OK; paid through MyFatoorah by `chatbot/billing.js` (see "Premium payments" below). Nothing renews by itself | change the price in `PRICING` here AND `PRICES` in `chatbot/billing.js` |
-| `js/ks-lessons.js` | **Today’s lesson with Kumi** (a new role-play story every day from `DAILY`; 3 free days, then Premium) + **lesson library (Premium)**: 10 lessons — 2 comics, Myth vs. Math quiz, trigger calculator, first-aid cards, printables, sleep calculator, skincare Do-or-Don’t game, stress toolkit, social media check. Every fact links to a .gov or NIH PubMed Central source | add a quiz question or lesson |
+| `js/ks-premium.js` | **Premium**: free limits (10 daily-lesson days; Sky is Premium only). First month free (once per account), then **just 1 KD** per 30 days (USD shown too). Needs an account; paying needs a parent's OK. Payments are a placeholder for now (see "Premium payments" below). Nothing renews by itself | change the price in `PRICING` here AND `PRICES` in `chatbot/billing.js` |
+| `js/ks-recap.js` | **Monthly recap**: when a month ends, Kumi shows it as a full-screen slideshow (stress, skin, feelings, big days, sleep, Mood Check). The last slide downloads a picture with the main numbers and a graph, or opens every detail (the old monthly report). The numbers come from `recapData()` in `app.html` | change a slide's wording or colours |
+| `tools/build-css.mjs` | **Styles for Safari & every browser**: turns the Tailwind classes into normal CSS files (`css/app.css`, `css/index.css`) while Google Cloud builds the server. The server then sends those instead of the Tailwind CDN script, which can fail on iPhones. Opening the HTML files from your computer still uses the CDN | nothing: it runs by itself on deploy |
+| `js/ks-lessons.js` | **Today’s lesson with Kumi** (a new role-play story every day from `DAILY`; 10 free days, then Premium) + **lesson library (Premium)**: 10 lessons — 2 comics, Myth vs. Math quiz, trigger calculator, first-aid cards, printables, sleep calculator, skincare Do-or-Don’t game, stress toolkit, social media check. Every fact links to a .gov or NIH PubMed Central source | add a quiz question or lesson |
 | `js/ks-schema.js` | **Data shapes**: tag lists (acne types, foods, emotions…), cleaning saved data, upgrades (migrations) | add a new tag or a new field |
 | `js/ks-engines.js` | **Brains**: mood forecast, coaching messages, psycho-derm advice rules, report comparisons | tune forecast weights or add an advice rule |
 | `js/ks-cdlqi.js` | **CDLQI questionnaire**: the 10 questions, scoring, score bands, tips, links to check-ins | swap in the official CDLQI wording (once permission is granted) |
@@ -326,15 +328,16 @@ then open http://localhost:8080. Accounts and counters work right away.
 
 ---
 
-## Premium payments (MyFatoorah)
+## Premium payments
 
-Premium is a 30-day pass bought with KNET, Visa/Mastercard or Apple Pay through **MyFatoorah** (a Kuwaiti payment company). KindSkin never sees card details.
+**Now (student project): a placeholder.** The first month is free: **Start my free month** asks the server (`POST /billing/free-month`), which adds 30 days once per account. After that, **Pay 1 KD** opens a pretend checkout marked *Test mode* that says no real money is taken; **Complete test payment** asks the server (`POST /billing/test-pay`) to add 30 days. Premium is saved in Firestore as `premium:<username>`, so it follows the account to every device.
 
-1. The person taps **Premium**, ticks "A parent or guardian knows about this payment and said yes", and taps **Pay**.
-2. `chatbot/billing.js` asks MyFatoorah for a payment page (the **server** sets the price, never the browser) and sends them there.
-3. After paying, MyFatoorah sends them to `/billing/return`. The server asks MyFatoorah "was this really paid?" and only then adds 30 days to `premium:<username>` in Firestore.
+**Later, real payments with MyFatoorah** (KNET, Visa/Mastercard, Apple Pay; KindSkin never sees card details). The code is already in `chatbot/billing.js` and switches on by itself once a key is added; the test checkout then disappears:
+1. The person ticks "A parent or guardian knows about this payment and said yes", and taps **Pay**.
+2. The server asks MyFatoorah for a payment page (the **server** sets the price, never the browser) and sends them there.
+3. After paying, MyFatoorah sends them to `/billing/return`. The server asks MyFatoorah "was this really paid?" and only then adds 30 days.
 
-**Switching payments on** (until you do, the Pay button says "Payments aren't switched on yet"):
+**Switching real payments on:**
 1. Make a MyFatoorah account at myfatoorah.com (start with their test account) and copy your **API key** from *Integration Settings*.
 2. Run `powershell -ExecutionPolicy Bypass -File set-payment-key.ps1 -Project kindskin-uas-2026` and paste the key when asked. It is stored in Google **Secret Manager**, never in the code.
 3. Try a test payment with MyFatoorah's test cards. When it works, run the script again with `-Live` and your live key for real payments.

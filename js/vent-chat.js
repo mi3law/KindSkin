@@ -114,7 +114,7 @@
           <li class="flex gap-2 rounded-2xl bg-white px-3 py-2 shadow-sm"><span class="font-extrabold text-sky-500">3</span><span>${BOT} remembers what you talked about last time</span></li>
         </ul>
         <button type="button" data-vent-upgrade class="mt-5 inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 px-4 py-3 text-sm font-extrabold text-white shadow hover:from-amber-500 hover:to-pink-600"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 11H5z"/></svg>Unlock ${BOT} with Premium</button>
-        ${Premium ? `<p class="mt-2 text-xs font-semibold text-slate-500">First month ${Premium.introText()}, then ${Premium.priceText()} a month</p>` : ''}
+        ${Premium ? `<p class="mt-2 text-xs font-semibold text-slate-500">First month free, then just ${Premium.priceText()} a month</p>` : ''}
         <div class="mx-auto mt-5 max-w-xs rounded-3xl border border-rose-200 bg-rose-50 p-4 text-start">
           <p class="text-xs font-extrabold text-rose-700">Need someone right now? These are always free:</p>
           ${resourcesHTML()}

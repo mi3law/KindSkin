@@ -891,7 +891,7 @@
     let timer = null;
     const draw = () => {
       const t = todayKey(), L = todaysLesson(), Pm = P(), premium = isPremium(), done = new Set(dailyDone());
-      const access = canOpen(t), freeLeft = Pm ? Pm.dailyFreeLeft() : 3, freeTotal = Pm ? Pm.FREE.dailyLessonDays : 3;
+      const access = canOpen(t), freeLeft = Pm ? Pm.dailyFreeLeft() : 10, freeTotal = Pm ? Pm.FREE.dailyLessonDays : 10;
       const streak = dailyStreak(), next = lessonForDay(addDaysKey(t, 1));
       const badge = premium ? '<span class="pill bg-slate-900 text-white">✨ Premium</span>'
         : access.ok && !access.claim ? `<span class="pill bg-white/80 text-pink-700">Free day ${freeTotal - freeLeft} of ${freeTotal}</span>`
@@ -927,7 +927,7 @@
                   : `<button type="button" data-upgrade class="rounded-full bg-slate-900 px-7 py-3.5 text-base font-extrabold text-white hover:bg-slate-800">✨ Try Premium</button>`}
                 <span class="text-xs font-semibold text-slate-500">Next lesson in <b data-countdown>${untilTomorrow()}</b></span>
               </div>
-              ${!access.ok ? '<p class="mt-2 text-xs text-slate-600">You’ve used your 3 free days. Premium gives you a new lesson with Kumi every single day.</p>' : ''}
+              ${!access.ok ? '<p class="mt-2 text-xs text-slate-600">You’ve used your ' + freeTotal + ' free days. Premium gives you a new lesson with Kumi every single day.</p>' : ''}
             </div>
           </div>
           <div class="relative mt-8">
@@ -936,7 +936,7 @@
               <div aria-hidden="true" class="absolute start-12 end-12 top-7 border-t-2 border-dashed border-pink-300/70"></div>
               <ol class="relative flex min-w-max justify-between gap-1">${path}</ol>
             </div>
-            <p class="mt-3 text-xs text-slate-600">Tomorrow: <b>${next.emoji} ${esc(next.title)}</b> · come back to keep your streak 🔥</p>
+            <p class="mt-3 text-xs text-slate-600"><span>Tomorrow:</span> <span class="font-bold">${next.emoji} ${esc(next.title)}</span> · <span>come back to keep your streak</span> 🔥</p>
           </div>
         </section>`;
     };

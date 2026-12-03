@@ -1,3 +1,7 @@
 # Local tool settings and installed libraries (not part of the project)
 .claude/
 node_modules/
+
+# Built styles (made by tools/build-css.mjs during deploy)
+css/
+.css-build/

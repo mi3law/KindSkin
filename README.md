@@ -17,7 +17,8 @@ Works on phones and laptops. On a phone, use **Add to Home Screen** to install i
 - **Patterns & monthly report**: charts that show what affects your skin
 - **Learn with Kumi**: a short lesson every day
 - **Mood Check**: a weekly 2-minute check on how your skin makes you feel (based on the CDLQI)
-- **Premium**: a 30-day pass paid with KNET or card through MyFatoorah (`set-payment-key.ps1` switches payments on)
+- **Monthly recap**: when a month ends, Kumi shows how it went in a slideshow you can save as a picture
+- **Premium**: first month free, then just 1 KD a month (payments are a placeholder in this student version)
 - **Sky**: a tap-to-talk chat buddy with built-in safety checks
 - **Accounts**: username-only sign up, so check-ins follow you to any device
 

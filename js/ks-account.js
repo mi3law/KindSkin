@@ -30,10 +30,11 @@
 
   const store = root.localStorage;
   const get = k => { try { return store.getItem(k); } catch { return null; } };
-  const set = (k, v) => { try { store.setItem(k, v); } catch { /* storage full or blocked */ } };
+  const set = (k, v) => { try { store.setItem(k, v); } catch { /* storage full or blocked */ } if (k === SESSION) premiumCheck(); };
   const del = k => { try { store.removeItem(k); } catch { /* ignore */ } if (k === SESSION) premiumCheck(); };
   // Premium belongs to the account: re-check it whenever someone logs in or out (js/ks-premium.js).
-  const premiumCheck = () => setTimeout(() => { if (root.KindSkinPremium) root.KindSkinPremium.refresh(); }, 0);
+  // The page hears about it too (kindskin:account), e.g. to hide the 'you are exploring' strip.
+  const premiumCheck = () => setTimeout(() => { if (root.KindSkinPremium) root.KindSkinPremium.refresh(); root.dispatchEvent(new CustomEvent('kindskin:account')); }, 0);
 
   const base = () => { const c = root.KINDSKIN_CONFIG || {}; return String(c.accountEndpoint || c.statsEndpoint || '').trim().replace(/\/+$/, ''); };
   const enabled = () => !!base();

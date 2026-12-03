@@ -20,7 +20,10 @@
 //   MYFATOORAH_BASE    https://apitest.myfatoorah.com (test, the default) or https://api.myfatoorah.com (live, Kuwait)
 // Without a token, checkout answers "payments_not_configured" and nobody gets Premium for free.
 
-export const PRICES = { introKwd: 0.35, monthKwd: 1.6, days: 30 };   // keep in step with PRICING in js/ks-premium.js
+// The first month is free (POST /billing/free-month, once per account). After that: just 1 KD per 30 days.
+// Until a MyFatoorah key is added, POST /billing/test-pay is a PLACEHOLDER payment (student project:
+// no real money) that adds the 30 days, so the whole Premium flow can be shown.
+export const PRICES = { introKwd: 0, monthKwd: 1, days: 30 };   // keep in step with PRICING in js/ks-premium.js
 const DAY = 86_400_000;
 
 async function myFatoorah(env, path, body) {
@@ -78,14 +81,39 @@ export async function handleBilling(request, env, url, json, username) {
     return json({ ok: true, ...statusOf(await premiumOf(env, username)), paymentsOn: !!env.MYFATOORAH_TOKEN });
   }
 
+  // Adds 30 days (on top of any days left) and remembers why.
+  async function addMonth(kind, amount) {
+    const p = await premiumOf(env, username);
+    p.until = Math.max(Date.now(), p.until || 0) + PRICES.days * DAY;
+    if (kind === 'free') p.introUsed = true;
+    p.history = [...(p.history || []), { invoiceId: kind, amount, at: Date.now() }].slice(-50);
+    await env.USERS.put('premium:' + username, JSON.stringify(p));
+    return json({ ok: true, ...statusOf(p) });
+  }
+
+  // The free first month: one per account, no payment.
+  if (path === '/billing/free-month' && request.method === 'POST') {
+    if ((await premiumOf(env, username)).introUsed) return json({ error: 'free_month_used' }, 409);
+    return addMonth('free', 0);
+  }
+
+  // Placeholder payment while real payments are off (student project: no money changes hands).
+  if (path === '/billing/test-pay' && request.method === 'POST') {
+    if (env.MYFATOORAH_TOKEN) return json({ error: 'not_found' }, 404);   // real payments are on: use checkout
+    let body = {};
+    try { body = await request.json(); } catch { /* empty body */ }
+    if (body.parentOk !== true) return json({ error: 'parent_permission_needed' }, 400);
+    return addMonth('test', PRICES.monthKwd);
+  }
+
   if (path === '/billing/checkout' && request.method === 'POST') {
     if (!env.MYFATOORAH_TOKEN) return json({ error: 'payments_not_configured' }, 501);
     let body = {};
     try { body = await request.json(); } catch { /* empty body is fine */ }
     if (body.parentOk !== true) return json({ error: 'parent_permission_needed' }, 400);
     const p = await premiumOf(env, username);
-    const kind = p.introUsed ? 'month' : 'intro';
-    const amount = kind === 'intro' ? PRICES.introKwd : PRICES.monthKwd;   // the price is decided here, never by the browser
+    const kind = 'month';                // the free first month has its own button (free-month above)
+    const amount = PRICES.monthKwd;      // the price is decided here, never by the browser
     const lang = body.lang === 'ar' ? 'ar' : 'en';
     const data = await myFatoorah(env, '/v2/SendPayment', {
       CustomerName: username,
