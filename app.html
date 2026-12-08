@@ -223,10 +223,10 @@
 
 <body class="min-h-screen font-sans text-slate-700 antialiased" data-tab="today">
 
-<script src="js/ks-i18n-ar.js?v=4.40"></script>
-<script src="js/ks-i18n.js?v=4.40"></script>   <!-- English / العربية -->
-<script src="js/ks-icons.js?v=4.40"></script>   <!-- emojis → drawn icons -->
-<script src="js/ks-splash.js?v=4.40"></script>   <!-- opening heart animation (once per visit) -->
+<script src="js/ks-i18n-ar.js?v=4.41"></script>
+<script src="js/ks-i18n.js?v=4.41"></script>   <!-- English / العربية -->
+<script src="js/ks-icons.js?v=4.41"></script>   <!-- emojis → drawn icons -->
+<script src="js/ks-splash.js?v=4.41"></script>   <!-- opening heart animation (once per visit) -->
 <noscript>
   <div style="padding:16px;background:#fef3c7;color:#92400e;text-align:center;font-family:sans-serif">KindSkin needs JavaScript enabled to save and analyse your check-ins.</div>
 </noscript>
@@ -390,7 +390,7 @@
         <div id="patternsArt" class="hero-art hidden shrink-0 sm:block"></div>
         <div class="max-w-2xl">
           <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">What affects your skin?</h1>
-          <p class="mt-2 text-sm leading-relaxed text-slate-600">Log stress and skin, and see if they move together.</p>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">Log your day, and Kumi looks for clues about what your skin likes.</p>
         </div>
         </div>
       </div>
@@ -523,19 +523,19 @@
   // accounts (log in / sign up) and the live counters on the home page (see docs/INTEGRATION.md).
   window.KINDSKIN_CONFIG = { statsEndpoint: '' };
 </script>
-<script src="js/ks-schema.js?v=4.40"></script>
-<script src="js/ks-engines.js?v=4.40"></script>
-<script src="js/ks-cdlqi.js?v=4.40"></script>
-<script src="js/ks-reminders.js?v=4.40"></script>
-<script src="js/ks-safety.js?v=4.40"></script>
-<script src="js/ks-illustrations.js?v=4.40"></script>
-<script src="js/ks-charts.js?v=4.40"></script>
-<script src="js/ks-premium.js?v=4.40"></script>
-<script src="js/ks-recap.js?v=4.40"></script>   <!-- monthly recap slideshow with Kumi -->
-<script src="js/ks-meet-sky.js?v=4.40"></script>   <!-- Sky's entrance when Premium starts -->
-<script src="js/ks-stats.js?v=4.40"></script>
-<script src="js/ks-lessons.js?v=4.40"></script>
-<script src="js/ks-account.js?v=4.40"></script>   <!-- log in / sign up + saving to your account -->
+<script src="js/ks-schema.js?v=4.41"></script>
+<script src="js/ks-engines.js?v=4.41"></script>
+<script src="js/ks-cdlqi.js?v=4.41"></script>
+<script src="js/ks-reminders.js?v=4.41"></script>
+<script src="js/ks-safety.js?v=4.41"></script>
+<script src="js/ks-illustrations.js?v=4.41"></script>
+<script src="js/ks-charts.js?v=4.41"></script>
+<script src="js/ks-premium.js?v=4.41"></script>
+<script src="js/ks-recap.js?v=4.41"></script>   <!-- monthly recap slideshow with Kumi -->
+<script src="js/ks-meet-sky.js?v=4.41"></script>   <!-- Sky's entrance when Premium starts -->
+<script src="js/ks-stats.js?v=4.41"></script>
+<script src="js/ks-lessons.js?v=4.41"></script>
+<script src="js/ks-account.js?v=4.41"></script>   <!-- log in / sign up + saving to your account -->
 <script>
 (() => {
   'use strict';
@@ -1385,7 +1385,7 @@
         <button type="button" id="stepBack" data-action="step-back" class="btn-ghost">← Back</button>
         <span id="stepCount" class="text-xs font-semibold text-slate-400"></span>
         <button type="button" id="stepNext" data-action="step-next" class="btn-sky">Next →</button>
-      </div>`;
+      </div>${postcardsHTML(state.selected)}`;
     updateStepUI();
   }
 
@@ -1447,6 +1447,45 @@
     ...zones.map(z => labelFor(TX.zones, z))
   ];
 
+  /* ── Breezy post-cards: Sky's chat summaries, kept with the day they happened ──
+     Saved in localStorage "kindSkinPostcards" (synced to the account like everything else). */
+  const PC_KEY = 'kindSkinPostcards';
+  const readPostcards = () => { try { const v = JSON.parse(localStorage.getItem(PC_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  function savePostcard(card) {
+    const list = readPostcards();
+    list.push({ id: 'pc_' + Date.now().toString(36), date: todayKey(), at: Date.now(), ...card });
+    try { localStorage.setItem(PC_KEY, JSON.stringify(list)); } catch { /* storage full or blocked */ }
+  }
+  document.addEventListener('kindskin:postcard', e => { savePostcard(e.detail || {}); if (state.selected === todayKey()) renderForm(); renderRecent(); });
+
+  function postcardsHTML(date) {
+    const cards = readPostcards().filter(c => c.date === date);
+    if (!cards.length) return '';
+    const row = (label, value) => value ? `<p class="text-sm text-slate-600"><span class="font-bold text-slate-800">${label}</span> <span>${esc(value)}</span></p>` : '';
+    return `
+      <div class="mt-8 space-y-3 border-t border-dashed border-sky-200 pt-6">
+        ${cards.map(c => `
+          <article class="relative overflow-hidden rounded-3xl border-2 border-sky-200 bg-gradient-to-br from-sky-50 via-white to-pink-50 p-4 shadow-sm sm:p-5" style="background-image:repeating-linear-gradient(135deg,transparent 0 10px,rgba(125,211,252,.08) 10px 20px)">
+            <div class="flex items-center justify-between gap-3">
+              <p class="flex items-center gap-2 text-sm font-extrabold text-sky-700"><span data-keep-emoji aria-hidden="true">💌</span><span>Breezy post-card</span></p>
+              <span class="rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-slate-400">${new Date(c.at).toLocaleTimeString(window.KindSkinI18n?.locale, { hour: 'numeric', minute: '2-digit' })}</span>
+            </div>
+            <div class="mt-3 flex items-start gap-3">
+              <div class="shrink-0">${Art.sky('h-12 w-12', c.good ? 'wave' : 'listen')}</div>
+              <div class="min-w-0 flex-1 space-y-1">
+                ${row('I felt:', c.feel)}
+                ${row('It was about:', c.topic)}
+                ${row('How big:', c.size)}
+                ${row('What made today good:', c.good)}
+                ${(c.thoughts || []).length ? `<div><p class="text-sm font-bold text-slate-800">On my mind:</p><ul class="mt-0.5 list-disc space-y-0.5 ps-5 text-sm text-slate-600">${c.thoughts.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+                ${(c.helped || []).length ? `<div><p class="text-sm font-bold text-slate-800">What helped:</p><ul class="mt-0.5 list-disc space-y-0.5 ps-5 text-sm text-slate-600">${c.helped.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+              </div>
+            </div>
+            <p class="mt-3 text-end text-xs font-semibold italic text-sky-600">From Sky, with a little breeze</p>
+          </article>`).join('')}
+      </div>`;
+  }
+
   function renderDone(entry) {
     const isToday = entry.date === todayKey();
     const tags = [...blueprintTags(entry.acne.types, entry.acne.severity, entry.acne.zones), ...entry.symptoms, ...entry.emotions];
@@ -1475,7 +1514,7 @@
         <button type="button" data-action="edit-entry" class="btn-sky">✎ Edit check-in</button>
         <button type="button" data-action="open-recap" class="btn-ghost">Watch my monthly recap →</button>
         <button type="button" data-action="open-vent" class="btn-ghost">💬 Need to vent?</button>
-      </div>`;
+      </div>${postcardsHTML(entry.date)}`;
   }
 
   /* ════════════════════════════════════════════════════════════
@@ -1731,6 +1770,7 @@
     const n = state.logs.length;
     $('#recentCount').textContent = n ? `${n} ${n === 1 ? 'entry' : 'entries'}` : '';
     const list = [...state.logs].reverse().slice(0, 6);
+    const pcDays = new Set(readPostcards().map(c => c.date));
     $('#recentList').innerHTML = list.length ? list.map(e => {
       const tone = flareTone(e.flare), sel = e.date === state.selected;
       const tags = [...e.symptoms, ...e.emotions];
@@ -1738,7 +1778,7 @@
         <li><button type="button" data-action="select-day" data-date="${e.date}" class="flex w-full items-center gap-3 rounded-2xl border p-2.5 text-start transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${sel ? 'border-sky-100 bg-sky-50/70' : 'border-transparent hover:border-petal hover:bg-blush/60'}">
           <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-sm font-extrabold ${tone.cell}" aria-label="Flare ${e.flare}">${e.flare}</span>
           <span class="min-w-0 flex-1">
-            <span class="flex items-center justify-between gap-2"><span class="text-sm font-bold text-slate-700">${relDay(e.date)}</span><span class="shrink-0 text-[11px] font-semibold text-slate-400">Stress ${e.stress}/10</span></span>
+            <span class="flex items-center justify-between gap-2"><span class="text-sm font-bold text-slate-700">${relDay(e.date)}${pcDays.has(e.date) ? ' <span data-keep-emoji title="Breezy post-card" aria-label="Breezy post-card">💌</span>' : ''}</span><span class="shrink-0 text-[11px] font-semibold text-slate-400">Stress ${e.stress}/10</span></span>
             <span class="mt-0.5 block truncate text-xs text-slate-400">${tags.length ? esc(tags.join(' · ')) : 'No tags · ' + tone.label + ' day'}</span>
           </span>
         </button></li>`;
@@ -2682,7 +2722,7 @@
     window.KindSkinRecap.open(data, { onDetails: () => { state.reportMonth = mk; switchTab('report'); } });
     markRecapSeen(mk);
     state.remState = R.markReportSeen(state.remState, mk); persistRem();
-    if (state.tab === 'today') renderToday();
+    renderPrompt();   // the "your recap is ready" card on Today goes away
   }
   // A month just ended → "your recap is ready": a card on Today, a phone notification (if allowed),
   // and the slideshow opens by itself once (not on top of the tour or a first-time profile).
@@ -3531,10 +3571,10 @@
   const C = window.KindSkinCharts;
   const P = window.KindSkinPremium;   // free-plan limits (js/ks-premium.js)
   const PAT_FACTORS = {
-    stress:       { label: 'Stress', emoji: '🎚️', get: e => e.stress, min: 0, max: 10, ticks: [0, 5, 10], fmt: v => `${v}/10`, more: 'felt more stressed' },
-    sleepHours:   { label: 'Sleep', emoji: '😴', get: e => e.sleep.hours, min: 3, max: 12, ticks: [4, 8, 12], fmt: v => `${v} h`, more: 'slept longer' },
-    sleepQuality: { label: 'Sleep quality', emoji: '🛌', get: e => e.sleep.quality, min: 1, max: 5, ticks: [1, 3, 5], fmt: v => `${v}/5`, more: 'slept better' },
-    screenTime:   { label: 'Screen time', emoji: '📱', get: e => e.screenTime, min: 0, max: 12, ticks: [0, 6, 12], fmt: v => `${v} h`, more: 'spent more time on screens' }
+    stress:       { label: 'Stress', emoji: '😣', get: e => e.stress, min: 0, max: 10, ticks: [0, 5, 10], fmt: v => `${v}/10`, more: 'felt more stressed', hi: 'Stressed days', lo: 'Chill days' },
+    sleepHours:   { label: 'Sleep', emoji: '😴', get: e => e.sleep.hours, min: 3, max: 12, ticks: [4, 8, 12], fmt: v => `${v} h`, more: 'slept longer', hi: 'Long sleep', lo: 'Short sleep' },
+    sleepQuality: { label: 'Sleep quality', emoji: '🛌', get: e => e.sleep.quality, min: 1, max: 5, ticks: [1, 3, 5], fmt: v => `${v}/5`, more: 'slept better', hi: 'Good sleep', lo: 'Rough sleep' },
+    screenTime:   { label: 'Screen time', emoji: '📱', get: e => e.screenTime, min: 0, max: 12, ticks: [0, 6, 12], fmt: v => `${v} h`, more: 'spent more time on screens', hi: 'Lots of screen time', lo: 'Less screen time' }
   };
   const PAT_RANGES = [[14, '2 weeks'], [30, '1 month'], [0, 'All time']];
   const pat = { factor: 'stress', range: 30, lag: 0 };
@@ -3609,13 +3649,10 @@
   }
 
   /* ── Explorer ── */
-  function patSentence(r, n, f, lag) {
-    const when = lag === 0 ? 'that same day' : `${days(lag)} later`;
-    if (r == null) return { title: 'Not enough to compare yet', body: `Log a few more days with some ups and downs in both ${f.label.toLowerCase()} and skin. You have ${n} matching day${n === 1 ? '' : 's'} so far.` };
-    const a = Math.abs(r);
-    const title = a < 0.2 ? 'No clear link' : a < 0.4 ? 'A weak link' : a < 0.6 ? 'A moderate link' : 'A strong link';
-    if (a < 0.2) return { title, body: `Your skin ${when} didn’t follow your ${f.label.toLowerCase()} much in these days.` };
-    return { title, body: `On days you ${f.more}, your skin ${when} tended to be <b>${r > 0 ? 'more active' : 'calmer'}</b>.` };
+  function patSentence(r, n, f) {
+    if (r == null) return { body: 'Log a few more days, with some ups and downs, to find a clue.' };
+    if (Math.abs(r) < 0.2) return { body: `Your skin didn’t seem to follow your ${f.label.toLowerCase()} much.` };
+    return { body: `On days you ${f.more}, your skin tended to be ${r > 0 ? 'more active' : 'calmer'}.` };
   }
 
   function renderExplorer() {
@@ -3623,7 +3660,7 @@
     const logged = dates.filter(d => map.has(d)).length;
     const lags = [0, 1, 2, 3].map(lag => { const p = patPairs(lag, dates, map); return { lag, n: p.length, r: C.pearson(p.map(x => [x[0], x[1]])) }; });
     const best = lags.filter(x => x.r != null && x.n >= 5).sort((a, b) => b.r - a.r)[0];
-    const pairs = patPairs(pat.lag, dates, map), cur = lags[pat.lag], say = patSentence(cur.r, cur.n, f, pat.lag);
+    const pairs = patPairs(pat.lag, dates, map), cur = lags[pat.lag], say = patSentence(cur.r, cur.n, f);
     const seg = (action, value, label, on, emoji = '') => `<button type="button" role="radio" class="chip !px-3 !py-1.5 !text-xs" data-action="${action}" data-value="${value}" aria-checked="${on}">${emoji ? `<span aria-hidden="true">${emoji}</span>` : ''}${label}</button>`;
     const filters = `
       <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
@@ -3653,64 +3690,72 @@
       return;
     }
 
+    // Teen-friendly: no maths on screen. Split the days into "more" and "less" days and compare skin.
+    const meanX = pairs.reduce((t, p) => t + p[0], 0) / (pairs.length || 1);
+    const hiD = pairs.filter(p => p[0] > meanX), loD = pairs.filter(p => p[0] <= meanX);
+    const avg = list => list.length ? Math.round(list.reduce((t, p) => t + p[1], 0) / list.length * 10) / 10 : null;
+    const hiSkin = avg(hiD), loSkin = avg(loD);
+    const face = v => v == null ? '🤷' : v <= 3 ? '😊' : v <= 6 ? '😐' : '😣';
+    const strength = r => r == null ? 0 : Math.abs(r) < 0.2 ? 0 : Math.abs(r) < 0.4 ? 1 : Math.abs(r) < 0.6 ? 2 : 3;
+    const dots = n => [0, 1, 2].map(i => `<span class="inline-block h-2 w-2 rounded-full ${i < n ? 'bg-violet-500' : 'bg-slate-200'}"></span>`).join('');
+    const lagName = l => ['Same day', 'Next day', '2 days later', '3 days later'][l];
+    const st = strength(cur.r);
+    const clueTitle = cur.r == null ? 'No clue yet' : ['No clue yet', 'A tiny hint', 'Kumi found a clue!', 'Kumi found a big clue!'][st];
+    const tile = (label, v, n, tone) => `
+      <div class="rounded-2xl border ${tone} p-4 text-center">
+        <p class="text-xs font-bold text-slate-600">${label}</p>
+        <p class="mt-2 text-3xl" aria-hidden="true" data-keep-emoji>${face(v)}</p>
+        <p class="mt-1 text-sm font-extrabold text-slate-900">${v == null ? 'Not enough days' : `Skin ${v}/10`}</p>
+        <p class="text-[11px] text-slate-400">${n} day${n === 1 ? '' : 's'}</p>
+      </div>`;
+
     el.innerHTML = `${head}
-      <div class="callout callout-violet mt-5" aria-live="polite">
-        <p class="text-[11px] font-extrabold uppercase tracking-widest text-violet-600">What your logs say</p>
-        <p class="mt-1 text-lg font-extrabold text-slate-900">${say.title}${cur.r != null ? ` <span class="ms-1 align-middle text-sm font-bold text-slate-400">r = ${cur.r.toFixed(2)}</span>` : ''}</p>
-        <p class="mt-0.5 text-sm leading-relaxed text-slate-600">${say.body}</p>
+      <div class="mt-5 flex items-start gap-4 rounded-3xl bg-violet-50/80 p-4 sm:p-5" aria-live="polite">
+        <div class="shrink-0">${Art.step('patterns', 'h-16 w-16')}</div>
+        <div>
+          <p class="text-lg font-extrabold text-slate-900">${clueTitle}</p>
+          <p class="mt-1 text-sm leading-relaxed text-slate-600">${say.body}</p>
+        </div>
       </div>
 
       <div class="mt-5">
-        <p class="text-sm font-bold text-slate-800">Step 3 · Does your skin react the same day, or later?</p>
-        <p class="mt-0.5 text-xs text-slate-500">Tap a delay. The bar shows how strongly ${f.label.toLowerCase()} and skin line up.${best ? ` Your strongest match: <b>${best.lag ? '+' + days(best.lag) : 'same day'}</b>.` : ''}</p>
-        <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Delay between ${f.label.toLowerCase()} and skin">
+        <p class="text-sm font-bold text-slate-800">How was your skin?</p>
+        <div class="mt-2 grid grid-cols-2 gap-3">
+          ${tile(f.hi + (pat.lag ? ` · ${lagName(pat.lag).toLowerCase()}` : ''), hiSkin, hiD.length, 'border-violet-100 bg-white')}
+          ${tile(f.lo + (pat.lag ? ` · ${lagName(pat.lag).toLowerCase()}` : ''), loSkin, loD.length, 'border-sky-100 bg-white')}
+        </div>
+        <p class="mt-2 text-[11px] text-slate-400">Lower skin number = calmer skin.</p>
+      </div>
+
+      <div class="mt-6">
+        <p class="text-sm font-bold text-slate-800">When does your skin react?</p>
+        <p class="mt-0.5 text-xs text-slate-500">Skin can take a day or two to catch up. Tap to check.</p>
+        <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="When does your skin react?">
           ${lags.map(x => `
-            <button type="button" role="radio" aria-checked="${x.lag === pat.lag}" data-action="pat-lag" data-value="${x.lag}" class="choice !flex-col !items-stretch !gap-1.5 !p-3 text-start">
-              <span class="flex items-center justify-between gap-1 text-xs font-bold text-slate-600">${x.lag === 0 ? 'Same day' : `+${days(x.lag)}`}${best && best.lag === x.lag ? '<span class="pill !px-1.5 !py-0 !text-[10px] bg-violet-100 text-violet-700">best</span>' : ''}</span>
-              <span class="block h-1.5 overflow-hidden rounded-full bg-slate-100"><span class="block h-full rounded-full transition-all duration-500" style="width:${x.r == null ? 0 : Math.round(Math.abs(x.r) * 100)}%;background:${x.r != null && x.r < 0 ? C.COLORS.oil : C.COLORS.factor}"></span></span>
-              <span class="text-sm font-extrabold tabular-nums text-slate-900">${x.r == null ? '—' : x.r.toFixed(2)}</span>
+            <button type="button" role="radio" aria-checked="${x.lag === pat.lag}" data-action="pat-lag" data-value="${x.lag}" class="choice !flex-col !items-start !gap-1.5 !p-3 text-start">
+              <span class="text-xs font-bold text-slate-700">${lagName(x.lag)}</span>
+              <span class="flex items-center gap-1" aria-hidden="true">${dots(strength(x.r))}</span>
+              ${best && best.lag === x.lag && strength(x.r) > 0 ? '<span class="pill !px-1.5 !py-0 !text-[10px] bg-violet-100 text-violet-700" data-keep-emoji>⭐ Best clue</span>' : ''}
             </button>`).join('')}
         </div>
       </div>
 
       <div class="mt-6">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <p class="text-sm font-bold text-slate-800">Over time</p>
-          <p class="text-[11px] text-slate-400">Hover or tap a day · ← → keys work too</p>
-        </div>
+        <p class="text-sm font-bold text-slate-800">Your days, side by side</p>
+        <p class="mt-0.5 text-[11px] text-slate-400">Tap a day to see it.</p>
         <div id="patSeries" class="mt-2"></div>
       </div>
-      <div class="mt-6">
-        <p class="text-sm font-bold text-slate-800">Each dot is one day</p>
-        <p class="mt-0.5 text-xs text-slate-500">If the dots climb from left to right, more ${f.label.toLowerCase()} goes with more active skin. The grey line shows the overall direction.</p>
-        <div id="patScatter" class="mt-2"></div>
-      </div>
-      <details class="mt-4 rounded-2xl border border-slate-200 px-4 py-3">
-        <summary class="cursor-pointer text-sm font-semibold text-slate-600">See the numbers as a table</summary>
-        <div class="mt-3 max-h-64 overflow-auto">
-          <table class="w-full text-start text-xs">
-            <thead class="sticky top-0 bg-white text-slate-400"><tr><th class="py-1.5 pe-3 font-bold">Day</th><th class="py-1.5 pe-3 font-bold">${f.label}${pat.lag ? ` (${days(pat.lag)} before)` : ''}</th><th class="py-1.5 font-bold">Skin</th></tr></thead>
-            <tbody class="tabular-nums text-slate-700">${pairs.slice().reverse().map(([x, y, d]) => `<tr class="border-t border-slate-100"><td class="py-1.5 pe-3">${fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })}</td><td class="py-1.5 pe-3">${f.fmt(x)}</td><td class="py-1.5">${y}/10</td></tr>`).join('')}</tbody>
-          </table>
-        </div>
-      </details>
-      <p class="mt-4 text-[11px] leading-relaxed text-slate-400">Correlation (r, from −1 to +1) shows whether two things tend to move together in <i>your</i> logs. It’s a pattern, not proof that one causes the other — bring anything surprising to a doctor.</p>`;
+      <p class="mt-4 text-[11px] leading-relaxed text-slate-400">A clue is not proof. Every body is different, so talk to a doctor if something surprises you.</p>`;
 
     const short = k => fmt(k, { month: 'short', day: 'numeric' }), long = k => fmt(k, { weekday: 'short', month: 'short', day: 'numeric' });
     C.seriesPanel($('#patSeries'), {
       dates, xLabel: short, tipTitle: long,
-      ariaLabel: `${f.label} and skin flare over ${dates.length} days`,
+      ariaLabel: `${f.label} and skin over ${dates.length} days`,
       rows: [
-        { label: `${f.label}${pat.lag ? ` · ${days(pat.lag)} earlier` : ''}`, color: C.COLORS.factor, min: f.min, max: f.max, ticks: f.ticks, fmt: f.fmt,
+        { label: f.label, color: C.COLORS.factor, min: f.min, max: f.max, ticks: f.ticks, fmt: f.fmt,
           values: dates.map(d => { const e = map.get(addDays(d, -pat.lag)); return e ? f.get(e) ?? null : null; }) },
-        { label: 'Skin flare', color: C.COLORS.flare, min: 0, max: 10, ticks: [0, 5, 10], fmt: v => `${v}/10`, values: dates.map(d => map.get(d)?.flare ?? null) }
+        { label: 'Skin', color: C.COLORS.flare, min: 0, max: 10, ticks: [0, 5, 10], fmt: v => `${v}/10`, values: dates.map(d => map.get(d)?.flare ?? null) }
       ]
-    });
-    C.scatterPanel($('#patScatter'), {
-      points: pairs.map(([x, y, d]) => ({ x, y, title: long(d) })),
-      xLabel: `${f.label}${pat.lag ? ` (${days(pat.lag)} before)` : ''}`, yLabel: 'Skin flare',
-      xMin: f.min, xMax: f.max, xTicks: f.ticks, yMin: 0, yMax: 10, yTicks: [0, 5, 10],
-      xFmt: f.fmt, yFmt: v => `${v}/10`, color: C.COLORS.factor, ariaLabel: `Each day's ${f.label.toLowerCase()} against skin flare`
     });
   }
 
@@ -3733,7 +3778,7 @@
     state.tab = name;
     ['today', 'patterns', 'report', 'cdlqi', 'lessons'].forEach(t => {
       $(`#tab-${t}`).hidden = t !== name;
-      $(`#tabbtn-${t}`).setAttribute('aria-selected', String(t === name));
+      $(`#tabbtn-${t}`)?.setAttribute('aria-selected', String(t === name));
     });
     document.body.dataset.tab = name;   // each tab has its own soft background colour (see CSS)
     if (window.KindSkinTour) window.KindSkinTour.tabIntro(name);   // first visit to a tab → a short intro card
@@ -4019,8 +4064,8 @@
   tickReminders();
 })();
 </script>
-<script src="js/ks-sky-brain.js?v=4.40"></script>   <!-- what Sky says (tap-only chat) -->
-<script src="js/vent-chat.js?v=4.40"></script>
-<script src="js/ks-tour.js?v=4.40"></script>   <!-- first-time tour + tab intros -->
+<script src="js/ks-sky-brain.js?v=4.41"></script>   <!-- what Sky says (tap-only chat) -->
+<script src="js/vent-chat.js?v=4.41"></script>
+<script src="js/ks-tour.js?v=4.41"></script>   <!-- first-time tour + tab intros -->
 </body>
 </html>

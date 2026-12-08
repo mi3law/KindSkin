@@ -912,7 +912,7 @@
         <section class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-pink-100 via-rose-50 to-violet-100 p-5 sm:p-8">
           <div aria-hidden="true" class="pointer-events-none absolute -end-20 -top-20 h-64 w-64 rounded-full bg-white/50 blur-2xl"></div>
           <div class="relative flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-pink-600">🌸 Today’s lesson with Kumi · Day ${L.dayNumber}</p>
+            <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-pink-600">🌸 Today’s lesson with Kumi</p>
             <div class="flex items-center gap-2">${streak ? `<span class="pill bg-white/80 text-amber-700">🔥 ${streak}-day streak</span>` : ''}${badge}</div>
           </div>
           <div class="relative mt-4 flex flex-col items-center gap-6 sm:flex-row sm:items-center">
@@ -1052,7 +1052,7 @@
           <aside class="relative overflow-hidden px-5 pb-5 pt-5 sm:px-8 lg:min-h-[100dvh] lg:px-10 lg:py-10" style="background:linear-gradient(145deg, ${L.tint}, #FFF7FB 70%)">
             <div aria-hidden="true" class="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl"></div>
             <div class="relative flex items-center justify-between gap-3">
-              <p class="text-sm font-extrabold text-slate-800">🌸 Day ${L.dayNumber} · ${esc(L.kind)}</p>
+              <p class="text-sm font-extrabold text-slate-800">🌸 ${esc(L.kind)}</p>
               <button type="button" data-lp="close" class="grid h-9 w-9 place-items-center rounded-full bg-white/70 text-slate-500 hover:bg-white hover:text-slate-800" aria-label="Close lesson">✕</button>
             </div>
             <div class="relative mt-4 flex items-center gap-4 lg:mt-10 lg:flex-col lg:items-start lg:gap-6">

@@ -51,8 +51,60 @@
   const flip = s => s.replace(/[→←‹›]/g, c => FLIP[c]);
   function lookup(text) {
     const p = parse(text);
-    const ar = p && AR[p.key];
-    return ar == null ? null : flip(p.pre) + ar.replace(/\{(\d+)\}/g, (_, i) => p.vals[i] ?? '') + flip(p.suf);
+    if (!p) return null;
+    const ar = AR[p.key];
+    if (ar != null) return flip(p.pre) + ar.replace(/\{(\d+)\}/g, (_, i) => p.vals[i] ?? '') + flip(p.suf);
+    const fill = fillIn(text.slice(p.pre.length, text.length - p.suf.length));
+    return fill == null ? null : flip(p.pre) + fill + flip(p.suf);
+  }
+
+  /* ── Sentences with a changing WORD in them ──
+     "No big storms on the radar tomorrow." matches the dictionary key
+     "No big storms on the radar {0}." — the word in the gap is translated too
+     ("tomorrow" → "غدًا"). A gap that can't be translated (like an event name
+     someone typed) is only allowed in long sentences, so short labels never
+     come out half English. */
+  let gaps = null;
+  const fillCache = new Map();
+  const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function gapPatterns() {
+    if (gaps) return gaps;
+    gaps = [];
+    for (const k of Object.keys(AR)) {
+      if (!/\{\d+\}/.test(k) || /\}\{/.test(k)) continue;
+      const literal = k.replace(/\{\d+\}/g, '');
+      if (literal.replace(/[^A-Za-z]/g, '').length < 6) continue;   // "{0} KD" etc. are too loose to match against
+      const order = (k.match(/\{\d+\}/g) || []).map(x => Number(x.slice(1, -1)));
+      const re = new RegExp('^' + k.split(/(\{\d+\})/).map(x => (/^\{\d+\}$/.test(x) ? '(.+?)' : escapeRe(x))).join('') + '$');
+      gaps.push({ re, order, ar: AR[k], long: literal.length >= 25, size: literal.length });
+    }
+    gaps.sort((a, b) => b.size - a.size);   // most specific first
+    return gaps;
+  }
+  function fillIn(core) {
+    const text = core.replace(/\s+/g, ' ').trim();
+    if (!/[A-Za-z]/.test(text) || text.length > 600) return null;
+    if (fillCache.has(text)) return fillCache.get(text);
+    let result = null;
+    for (const g of gapPatterns()) {
+      const m = text.match(g.re);
+      if (!m) continue;
+      const vals = [];
+      let ok = true;
+      g.order.forEach((n, i) => {
+        const v = m[i + 1];
+        if (!/[A-Za-z]/.test(v)) { vals[n] = v; return; }
+        const p = parse(v), exact = p && AR[p.key];
+        if (exact != null) vals[n] = p.pre + exact.replace(/\{(\d+)\}/g, (_, j) => p.vals[j] ?? '') + p.suf;
+        else if (g.long) vals[n] = v;
+        else ok = false;
+      });
+      if (!ok) continue;
+      result = g.ar.replace(/\{(\d+)\}/g, (_, i) => vals[i] ?? '');
+      break;
+    }
+    fillCache.set(text, result);
+    return result;
   }
   // If a whole text isn't in the dictionary, try its pieces:
   //   "Mon 16: Sleep & Your Skin (locked)"  →  "Mon 16" + ": " + "Sleep & Your Skin" + " (locked)"

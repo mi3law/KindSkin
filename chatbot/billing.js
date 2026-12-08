@@ -20,10 +20,10 @@
 //   MYFATOORAH_BASE    https://apitest.myfatoorah.com (test, the default) or https://api.myfatoorah.com (live, Kuwait)
 // Without a token, checkout answers "payments_not_configured" and nobody gets Premium for free.
 
-// The first month is free (POST /billing/free-month, once per account). After that: just 1 KD per 30 days.
+// The first month is free (POST /billing/free-month, once per account). After that: just 0.950 KD per 30 days.
 // Until a MyFatoorah key is added, POST /billing/test-pay is a PLACEHOLDER payment (student project:
 // no real money) that adds the 30 days, so the whole Premium flow can be shown.
-export const PRICES = { introKwd: 0, monthKwd: 1, days: 30 };   // keep in step with PRICING in js/ks-premium.js
+export const PRICES = { introKwd: 0, monthKwd: 0.95, days: 30 };   // keep in step with PRICING in js/ks-premium.js
 const DAY = 86_400_000;
 
 async function myFatoorah(env, path, body) {

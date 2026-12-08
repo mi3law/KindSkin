@@ -194,7 +194,7 @@
   /* ── 7 · The conversation ──────────────────────────────────── */
   function create(saved) {
     let m = saved && typeof saved === 'object' ? saved : null;
-    function reset() { m = { feel: null, topic: null, size: null, picked: [], tipSet: 0, used: {}, ctxUsed: false }; }
+    function reset() { m = { feel: null, topic: null, size: null, picked: [], tipSet: 0, used: {}, ctxUsed: false, good: null, tried: false, calmed: false }; }
     if (!m) reset();
 
     const rot = (key, list) => { const i = m.used[key] || 0; m.used[key] = i + 1; return list[i % list.length]; };
@@ -275,6 +275,7 @@
 
       if (kind === 'good') {
         const g = GOOD.find(x => x.id === val) || GOOD[3];
+        m.good = g.id;
         save();
         return reply([g.say, 'Want to save this in a check-in? Good days help your patterns too.'], [opt('go:checkin', 'Open a check-in', 'go'), opt('nav:bye', 'Bye for now')], { mood: 'wave', confetti: true });
       }
@@ -319,10 +320,12 @@
 
       if (kind === 'tips') {
         if (val === 'more') return tips('Okay, let’s try a different angle.');
+        m.tried = true;
         return reply(['Love that. Small steps really count.', 'Come back and tell me how it went next time.'], wrapOptions(), { mood: 'wave', confetti: true });
       }
 
       if (kind === 'calm') {
+        if (val === 'done') m.calmed = true;
         return reply(['How do you feel now?'], [opt('after:better', 'A bit calmer'), opt('after:same', 'About the same'), opt('after:worse', 'Still really bad')], { mood: 'calm' });
       }
 
@@ -357,9 +360,21 @@
         return reply(['I’m really glad you talked with me today.', 'Want to save how you feel in a check-in? It helps you spot patterns.'], wrapOptions(), { mood: 'happy' });
       }
 
-      if (kind === 'go') return reply([val === 'lessons' ? 'Opening today’s lesson.' : 'Opening your check-in.'], [opt('nav:restart', 'Start over')], { link: val, mood: 'wave' });
+      if (kind === 'go') {
+        if (val === 'lessons') return reply(['Opening today’s lesson.'], [opt('nav:restart', 'Start over')], { link: val, mood: 'wave' });
+        return reply(['Done! I tucked a Breezy post-card into today’s check-in.', 'You’ll find it at the bottom, any time you look back.'], [opt('nav:restart', 'Start over')], { link: val, mood: 'wave', postcard: postcard() });
+      }
 
       return start(ctx);
+    }
+
+    // A Breezy post-card: a short summary of this chat, saved into today's check-in.
+    // It keeps the English labels; the Arabic version is looked up when it's shown.
+    function postcard() {
+      const label = (list, id) => (list.find(x => x.id === id) || {}).label || null;
+      const thoughts = (THOUGHTS[m.topic] || THOUGHTS.unsure).filter(t => m.picked.includes(t.id)).map(t => t.label);
+      const helped = [m.calmed ? 'Breathed with Sky' : null, m.tried ? 'Picked an idea to try' : null].filter(Boolean);
+      return { feel: label(FEELINGS, m.feel), topic: label(TOPICS, m.topic), size: label(SIZES, m.size), good: label(GOOD, m.good), thoughts, helped };
     }
 
     // Remember the topic for next time (this device only).

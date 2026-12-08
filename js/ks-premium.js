@@ -10,7 +10,7 @@
    (a printable Kumi sticker sheet).
 
    Paying: the first month is FREE (one per account, "Start my free month").
-   After that Premium is just 1 KD per 30-day pass (nothing renews by itself).
+   After that Premium is just 0.950 KD per 30-day pass (nothing renews by itself).
    Payments are a PLACEHOLDER for now (student project): "Pay" opens a
    pretend checkout that clearly says no real money is taken, and the
    server adds the 30 days (chatbot/billing.js). Real payments through
@@ -33,7 +33,7 @@
 
   const PRICING = {
     introKwd: 0,         // the FIRST month is free (one per account)
-    kwd: 1,              // each 30-day pass after that, in Kuwaiti dinar (must match PRICES in chatbot/billing.js)
+    kwd: 0.95,           // each 30-day pass after that, in Kuwaiti dinar (must match PRICES in chatbot/billing.js)
     usdPerKwd: 3.26,     // exchange rate used to show the USD price — check the current rate
     days: 30             // one Premium pass lasts this many days
   };
@@ -59,7 +59,7 @@
   /* ── Prices in both currencies ── */
   const currency = () => (read(KEYS.currency, 'KWD') === 'USD' ? 'USD' : 'KWD');
   const setCurrency = c => { write(KEYS.currency, c === 'USD' ? 'USD' : 'KWD'); changed(); };
-  const kwdText = () => (Number.isInteger(PRICING.kwd) ? `${PRICING.kwd} KD` : `${PRICING.kwd.toFixed(3)} KD`);   // "1 KD"
+  const kwdText = () => (Number.isInteger(PRICING.kwd) ? `${PRICING.kwd} KD` : `${PRICING.kwd.toFixed(3)} KD`);   // "0.950 KD"
   const usdText = () => `$${(PRICING.kwd * PRICING.usdPerKwd).toFixed(2)}`;
   const priceText = (c = currency()) => (c === 'USD' ? usdText() : kwdText());
   const introText = () => 'free';   // the first month
@@ -98,6 +98,9 @@
       paymentsOn = d.paymentsOn !== false;
       write(KEYS.plan, { username: s.username, until: d.until || 0, introUsed: !!d.introUsed, checkedAt: Date.now() });
       if (JSON.stringify(plan()) !== before) changed();
+      // Premium is on but this account never saw Sky's entrance (e.g. it started on another page) → play it now.
+      const Meet = root.KindSkinMeetSky;
+      if (isPremium() && Meet && !Meet.met() && !unlocking && !modal) afterUnlock();
     } catch (e) {
       if (e.code === 'not_logged_in') { write(KEYS.plan, {}); changed(); }   // offline: keep the last answer
     }
@@ -182,7 +185,11 @@
   const talkToSky = () => (root.KindSkinVent ? root.KindSkinVent.open() : (root.location.href = 'app.html#vent'));
 
   /* Premium just started: meet Sky (first time only) → welcome gift (first time only). */
+  let unlocking = false;
   function afterUnlock() {
+    if (unlocking) return;
+    unlocking = true;
+    setTimeout(() => { unlocking = false; }, 3000);
     closeUpgrade();
     const giftWaiting = !giftClaimed();
     const Meet = root.KindSkinMeetSky;
@@ -236,7 +243,7 @@
     afterUnlock();
   });
 
-  // After the free month: just 1 KD per 30 days.
+  // After the free month: just 0.950 KD per 30 days.
   // Real payments (MyFatoorah) only if a payment key was added on the server; until then a
   // placeholder checkout shows what paying will look like, and clearly takes no money.
   const pay = (btn, note) => (paymentsOn
@@ -295,11 +302,11 @@
       <div class="inline-flex rounded-full bg-slate-100 p-1 text-xs font-bold" role="radiogroup" aria-label="Currency">
         ${['KWD', 'USD'].map(c => `<button type="button" role="radio" aria-checked="${c === cur}" data-premium="cur" data-v="${c}" class="rounded-full px-3 py-1 transition ${c === cur ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">${c}</button>`).join('')}
       </div>`;
-    // Big, friendly price: first month free, then "just 1 KD".
+    // Big, friendly price: first month free, then a big "JUST 0.950 KD".
     const priceBox = `
       <div class="mt-6 rounded-2xl bg-gradient-to-br from-pink-50 to-violet-50 px-4 py-5 text-center">
         ${free ? '<p class="text-3xl font-extrabold tracking-tight text-emerald-600">First month free</p><p class="mt-1 text-sm font-semibold text-slate-600">then</p>' : ''}
-        <p class="${free ? '' : 'mt-1'}"><span class="text-lg font-bold text-pink-600">just </span><span class="text-4xl font-extrabold tracking-tight text-slate-900">${priceText()}</span><span class="text-sm font-semibold text-slate-500"> a month</span></p>
+        <p class="${free ? '' : 'mt-1'}"><span class="me-1.5 inline-block -rotate-3 rounded-full bg-pink-500 px-3 py-1 align-middle text-sm font-extrabold uppercase tracking-wide text-white shadow-sm">just</span><span class="text-4xl font-extrabold tracking-tight text-slate-900">${priceText()}</span><span class="text-sm font-semibold text-slate-500"> a month</span></p>
         <div class="mt-3 flex items-center justify-center gap-2 text-xs font-semibold text-slate-400"><span>${otherPriceText()} · never renews by itself</span>${curToggle}</div>
       </div>`;
     const buyBox = free ? `

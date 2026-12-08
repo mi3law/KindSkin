@@ -18,7 +18,7 @@ Works on phones and laptops. On a phone, use **Add to Home Screen** to install i
 - **Learn with Kumi**: a short lesson every day
 - **Mood Check**: a weekly 2-minute check on how your skin makes you feel (based on the CDLQI)
 - **Monthly recap**: when a month ends, Kumi shows how it went in a slideshow you can save as a picture
-- **Premium**: first month free, then just 1 KD a month (payments are a placeholder in this student version)
+- **Premium**: first month free, then just 0.950 KD a month (payments are a placeholder in this student version)
 - **Sky**: a tap-to-talk chat buddy with built-in safety checks
 - **Accounts**: username-only sign up, so check-ins follow you to any device
 

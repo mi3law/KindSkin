@@ -250,6 +250,7 @@
     options = r.options || [];
     save(); render();
     if (r.confetti) confetti();
+    if (r.postcard) document.dispatchEvent(new CustomEvent('kindskin:postcard', { detail: r.postcard }));   // app.html saves it into today's check-in
     if (r.link) setTimeout(() => { close(); location.hash = ''; location.hash = r.link; }, 800);
   }
 

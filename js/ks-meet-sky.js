@@ -9,7 +9,7 @@
    Then the welcome gift opens (js/ks-premium.js).
 
    To change the words, edit GIGGLES, TRAITS, HELLO and POWERS.
-   Saved in this browser: kindSkinMetSky (they've met Sky).
+   Saved in this browser: kindSkinMetSky (list of accounts that have met Sky).
    See it again: KindSkinMeetSky.show() in the browser console.
    ════════════════════════════════════════════════════════════ */
 (function (root) {
@@ -34,8 +34,11 @@
     ['wind', 'Breathe with me']
   ];
 
-  const met = () => { try { return localStorage.getItem(MET) === 'true'; } catch { return false; } };
-  const markMet = () => { try { localStorage.setItem(MET, 'true'); } catch { /* storage blocked */ } };
+  // Remembered per account (a list of usernames), so every new Premium account gets the surprise once.
+  const who = () => { try { const s = JSON.parse(localStorage.getItem('kindSkinAccount') || 'null'); return (s && s.username) || 'guest'; } catch { return 'guest'; } };
+  const metList = () => { try { const v = JSON.parse(localStorage.getItem(MET) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const met = () => metList().includes(who());
+  const markMet = () => { try { localStorage.setItem(MET, JSON.stringify([...new Set([...metList(), who()])])); } catch { /* storage blocked */ } };
   const calm = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const between = (a, b) => a + Math.random() * (b - a);
 
