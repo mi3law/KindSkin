@@ -1,12 +1,12 @@
 /* KindSkin service worker — lets the home-screen app open without internet.
    "Network first": always try for the newest files, and fall back to the
    last saved copy only when offline (so updates are never stuck). */
-const CACHE = 'kindskin-v44';
+const CACHE = 'kindskin-v49';
 const SHELL = [
   './', 'index.html', 'app.html', 'manifest.json',
   'js/ks-schema.js', 'js/ks-engines.js', 'js/ks-cdlqi.js', 'js/ks-reminders.js',
-  'js/ks-safety.js', 'js/ks-illustrations.js', 'js/ks-charts.js', 'js/ks-splash.js', 'js/ks-premium.js', 'js/ks-recap.js', 'js/ks-meet-sky.js', 'js/ks-lessons.js', 'js/ks-stats.js', 'js/ks-i18n.js', 'js/ks-icons.js', 'js/ks-i18n-ar.js', 'js/ks-sky-brain.js', 'js/vent-chat.js', 'js/ks-tour.js', 'js/ks-account.js',
-  'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logo.svg'
+  'js/ks-safety.js', 'js/ks-illustrations.js', 'js/ks-charts.js', 'js/ks-preview.js','js/ks-splash.js', 'js/ks-premium.js', 'js/ks-recap.js', 'js/ks-wardrobe.js', 'js/ks-meet-sky.js', 'js/ks-lessons.js', 'js/ks-stats.js', 'js/ks-i18n.js', 'js/ks-icons.js', 'js/ks-i18n-ar.js', 'js/ks-i18n-fr.js', 'js/ks-sky-brain.js', 'js/vent-chat.js', 'js/ks-tour.js', 'js/ks-account.js',
+  'css/dark.css', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logo.svg'
 ];
 
 self.addEventListener('install', e => {

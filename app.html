@@ -8,6 +8,18 @@
 <meta name="description" content="KindSkin — an AP Capstone peer-research tracker exploring adolescent acne and its psycho-dermatological impact." />
 <!-- Add to Home Screen (works like an app on iPhone, Android and computers) -->
 <meta name="theme-color" content="#F9A8D4" />
+<!-- Light or dark mode: colours in css/dark.css (made by tools/build-dark-css.mjs), switch in the app menu.
+     Not chosen yet → follow the phone or laptop's own setting. Runs first, so the page never flashes white. -->
+<link rel="stylesheet" href="css/dark.css?v=4.43" />
+<script>
+  try {
+    var ksTheme = localStorage.getItem('kindSkinTheme');
+    if (ksTheme === 'dark' || (!ksTheme && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+      document.querySelector('meta[name="theme-color"]').content = '#15121c';
+    }
+  } catch (e) { /* storage blocked: light */ }
+</script>
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/svg+xml" href="icons/logo.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
@@ -223,10 +235,11 @@
 
 <body class="min-h-screen font-sans text-slate-700 antialiased" data-tab="today">
 
-<script src="js/ks-i18n-ar.js?v=4.41"></script>
-<script src="js/ks-i18n.js?v=4.41"></script>   <!-- English / العربية -->
-<script src="js/ks-icons.js?v=4.41"></script>   <!-- emojis → drawn icons -->
-<script src="js/ks-splash.js?v=4.41"></script>   <!-- opening heart animation (once per visit) -->
+<!-- The dictionaries are big (Arabic is about 380 KB), so only download the one for the language chosen -->
+<script>try { var ksLang = localStorage.getItem('kindSkinLang'); if (ksLang === 'ar' || ksLang === 'fr') document.write('<script src="js/ks-i18n-' + ksLang + '.js?v=4.43"><\/script>'); } catch (e) { /* storage blocked: English */ }</script>
+<script src="js/ks-i18n.js?v=4.43"></script>   <!-- English / العربية -->
+<script src="js/ks-icons.js?v=4.43"></script>   <!-- emojis → drawn icons -->
+<script src="js/ks-splash.js?v=4.43"></script>   <!-- opening heart animation (once per visit) -->
 <noscript>
   <div style="padding:16px;background:#fef3c7;color:#92400e;text-align:center;font-family:sans-serif">KindSkin needs JavaScript enabled to save and analyse your check-ins.</div>
 </noscript>
@@ -259,8 +272,14 @@
         <button type="button" id="menuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPanel" class="icon-btn !h-10 !w-10" aria-label="Menu">👤</button>
         <div id="menuPanel" role="menu" class="absolute end-0 top-12 z-50 hidden w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
           <button type="button" role="menuitem" data-action="open-profile" class="menu-item">Profile &amp; account</button>
-          <button type="button" role="menuitem" data-lang-toggle data-i18n-skip class="menu-item" aria-label="English / العربية"><span data-lang-label>العربية</span></button>
+          <div class="flex gap-1 px-2 py-1" role="group" aria-label="Language" data-i18n-skip>
+            <button type="button" role="menuitem" data-set-lang="en" class="chip !px-3 !py-1.5 !text-xs">English</button>
+            <button type="button" role="menuitem" data-set-lang="ar" class="chip !px-3 !py-1.5 !text-xs" lang="ar">العربية</button>
+            <button type="button" role="menuitem" data-set-lang="fr" class="chip !px-3 !py-1.5 !text-xs" lang="fr">Français</button>
+          </div>
+          <button type="button" role="menuitem" data-action="toggle-theme" class="menu-item" id="themeToggle">🌙 Dark mode</button>
           <button type="button" role="menuitem" data-action="open-recap" class="menu-item">My monthly recap</button>
+          <button type="button" role="menuitem" data-action="open-wardrobe" class="menu-item">Kumi’s wardrobe</button>
           <button type="button" role="menuitem" data-tour-start class="menu-item">Take the tour</button>
           <a role="menuitem" href="index.html?home" class="menu-item">KindSkin home page</a>
         </div>
@@ -370,11 +389,10 @@
           <div class="no-print mt-5 border-t border-amber-100 pt-4">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">🗂️ Your data</p>
             <div class="mt-2 flex flex-wrap gap-2">
-              <button type="button" data-action="export" class="btn-mini">⬇ Export JSON</button>
               <button type="button" data-action="install-app" class="btn-mini">📲 Add to Home Screen</button>
               <button type="button" data-action="reset" class="btn-mini !text-rose-500">Reset all</button>
             </div>
-            <p class="mt-2 text-[11px] leading-relaxed text-slate-400">Saved only in this browser — nothing is uploaded.</p>
+            <p class="mt-2 text-[11px] leading-relaxed text-slate-400">Saved on this device and in your own KindSkin account — only you can see it.</p>
           </div>
         </section>
       </div>
@@ -402,9 +420,9 @@
     </div>
 
     <section class="card mt-6 p-5 sm:p-7" data-accent="amber" aria-labelledby="cortisolTitle">
-      <p class="eyebrow text-amber-600">The science, made interactive</p>
+      <p class="eyebrow text-amber-600">The science, made simple</p>
       <h2 id="cortisolTitle" class="mt-1 text-xl font-extrabold text-slate-900">How stress reaches your skin</h2>
-      <p class="mt-1 max-w-2xl text-sm text-slate-500">Drag the slider, try the helpers, and tap each step. Hover or tap the chart to read the levels.</p>
+      <p class="mt-1 max-w-2xl text-sm text-slate-500">Move the slider and tap the steps to see what happens.</p>
       <div id="cortisolWidget" class="mt-5"></div>
     </section>
   </section>
@@ -490,8 +508,8 @@
             </ul>
           </div>
           <div>
-            <p class="font-extrabold text-slate-800">📋 The Mood Check (CDLQI)</p>
-            <p class="mt-2">KindSkin's questionnaire follows the 10 life areas and 0–3 scoring of the Children's Dermatology Life Quality Index (Lewis-Jones &amp; Finlay, 1995), with student-written wording, and uses its published score bands (Waters et al., 2010). The CDLQI is validated for ages 4–16; older teens are usually given the adult DLQI.</p>
+            <p class="font-extrabold text-slate-800">📋 The Mood Check (CDLQI / DLQI)</p>
+            <p class="mt-2">Ages 13–16 get a questionnaire that follows the Children's Dermatology Life Quality Index (CDLQI, Lewis-Jones &amp; Finlay, 1995), with its score bands (Waters et al., 2010). Ages 17–18 automatically get the adult Dermatology Life Quality Index (DLQI, Finlay &amp; Khan, 1994), with its score bands (Hongbo et al., 2005). Both use 10 questions scored 0–3 and student-written wording.</p>
           </div>
           <div>
             <p class="font-extrabold text-slate-800">🔒 Your data</p>
@@ -523,19 +541,20 @@
   // accounts (log in / sign up) and the live counters on the home page (see docs/INTEGRATION.md).
   window.KINDSKIN_CONFIG = { statsEndpoint: '' };
 </script>
-<script src="js/ks-schema.js?v=4.41"></script>
-<script src="js/ks-engines.js?v=4.41"></script>
-<script src="js/ks-cdlqi.js?v=4.41"></script>
-<script src="js/ks-reminders.js?v=4.41"></script>
-<script src="js/ks-safety.js?v=4.41"></script>
-<script src="js/ks-illustrations.js?v=4.41"></script>
-<script src="js/ks-charts.js?v=4.41"></script>
-<script src="js/ks-premium.js?v=4.41"></script>
-<script src="js/ks-recap.js?v=4.41"></script>   <!-- monthly recap slideshow with Kumi -->
-<script src="js/ks-meet-sky.js?v=4.41"></script>   <!-- Sky's entrance when Premium starts -->
-<script src="js/ks-stats.js?v=4.41"></script>
-<script src="js/ks-lessons.js?v=4.41"></script>
-<script src="js/ks-account.js?v=4.41"></script>   <!-- log in / sign up + saving to your account -->
+<script src="js/ks-schema.js?v=4.43"></script>
+<script src="js/ks-engines.js?v=4.43"></script>
+<script src="js/ks-cdlqi.js?v=4.43"></script>
+<script src="js/ks-reminders.js?v=4.43"></script>
+<script src="js/ks-safety.js?v=4.43"></script>
+<script src="js/ks-wardrobe.js?v=4.43"></script>   <!-- Kumi's monthly outfits (claimed in the recap) -->
+<script src="js/ks-illustrations.js?v=4.43"></script>
+<script src="js/ks-charts.js?v=4.43"></script>
+<script src="js/ks-premium.js?v=4.43"></script>
+<script src="js/ks-recap.js?v=4.43"></script>   <!-- monthly recap slideshow with Kumi -->
+<script src="js/ks-meet-sky.js?v=4.43"></script>   <!-- Sky's entrance when Premium starts -->
+<script src="js/ks-stats.js?v=4.43"></script>
+<script src="js/ks-lessons.js?v=4.43"></script>
+<script src="js/ks-account.js?v=4.43"></script>   <!-- log in / sign up + saving to your account -->
 <script>
 (() => {
   'use strict';
@@ -561,10 +580,10 @@
   const STRESS_LABELS = ['Light', 'Manageable', 'Building up', 'Heavy', 'Overwhelming'];
 
   const SLIDERS = {
-    flare:      { label: 'Physical Flare Intensity',     hint: 'How active, sore or inflamed does your skin feel?', brief: true, min: 1, max: 10, step: 1,   suffix: '/10', c1: '#bae6fd', c2: '#fb7185', low: '1 · Calm', high: '10 · Intense',       describe: v => band(v, FLARE_LABELS) },
-    stress:     { label: 'Academic/Social Stress Strain', hint: 'Tests, friends, family, online pressure… also our stand-in (proxy) for cortisol, the stress hormone.', min: 1, max: 10, step: 1, suffix: '/10', c1: '#bae6fd', c2: '#f59e0b', low: '1 · Light', high: '10 · Overwhelming', describe: v => band(v, STRESS_LABELS) },
-    screenTime: { label: 'Recreational Screen Time',     hint: 'Scrolling, gaming, videos — not homework', brief: true, min: 0, max: 12, step: 0.5, suffix: ' hrs', c1: '#e0f2fe', c2: '#0ea5e9', low: '0 hrs', high: '12+ hrs', describe: v => v < 2 ? 'Light' : v < 4 ? 'Moderate' : v < 7 ? 'High' : 'Very high' },
-    sleepHours: { label: 'Sleep last night',             hint: 'Roughly how many hours?', min: 3, max: 12, step: 0.5, suffix: ' hrs', c1: '#e0e7ff', c2: '#818cf8', low: '3 hrs', high: '12 hrs', describe: v => v < 6 ? 'Short' : v < 7 ? 'A bit short' : v < 9.5 ? 'Solid' : 'Long' },
+    flare:      { label: 'Flare level',                  hint: 'How sore or red?', brief: true, min: 1, max: 10, step: 1,   suffix: '/10', c1: '#bae6fd', c2: '#fb7185', low: '1 · Calm', high: '10 · Intense',       describe: v => band(v, FLARE_LABELS) },
+    stress:     { label: 'Stress',                       hint: 'School, friends, family…', min: 1, max: 10, step: 1, suffix: '/10', c1: '#bae6fd', c2: '#f59e0b', low: '1 · Light', high: '10 · Overwhelming', describe: v => band(v, STRESS_LABELS) },
+    screenTime: { label: 'Screen time',                  hint: 'Not homework', brief: true, min: 0, max: 12, step: 0.5, suffix: ' hrs', c1: '#e0f2fe', c2: '#0ea5e9', low: '0 hrs', high: '12+ hrs', describe: v => v < 2 ? 'Light' : v < 4 ? 'Moderate' : v < 7 ? 'High' : 'Very high' },
+    sleepHours: { label: 'Sleep last night',             hint: 'About how many hours?', min: 3, max: 12, step: 0.5, suffix: ' hrs', c1: '#e0e7ff', c2: '#818cf8', low: '3 hrs', high: '12 hrs', describe: v => v < 6 ? 'Short' : v < 7 ? 'A bit short' : v < 9.5 ? 'Solid' : 'Long' },
     sleepQuality: { label: 'Sleep quality',              hint: 'How rested do you feel?', min: 1, max: 5, step: 1, suffix: '/5', c1: '#e0e7ff', c2: '#6366f1', low: '1 · Exhausted', high: '5 · Rested', describe: v => ['Exhausted', 'Tired', 'Okay', 'Rested', 'Fully rested'][v - 1] }
   };
 
@@ -666,13 +685,15 @@
       .forEach(e => seen.set(e.date, normalizeEntry(e)));   // one entry per day, last write wins
     return [...seen.values()].sort(byDateAsc);
   }
-  const loadProfile = () => { const p = readJSON(S.KEYS.profile, {}); return S.normalizeProfile(p && !p.demo ? p : {}); };
+  // Ages 13–16 get the teen Mood Check (CDLQI), 17–18 the adult one (DLQI). See js/ks-cdlqi.js.
+  const pickMoodCheck = p => { Q.setKind(Q.kindForAge(S.ageOf(p))); return p; };
+  const loadProfile = () => { const p = readJSON(S.KEYS.profile, {}); return pickMoodCheck(S.normalizeProfile(p && !p.demo ? p : {})); };
   const loadEvents = () => readArray(S.KEYS.events).map(S.normalizeEvent).filter(Boolean).sort(byDateAsc);
   const loadLabs = () => readArray(S.KEYS.labs).map(S.normalizeLabPanel).filter(Boolean).sort(byDateAsc);
   const loadCdlqi = () => readArray(S.KEYS.cdlqi).map(S.normalizeCdlqi).filter(Boolean).sort(byDateAsc);
 
   const persistLogs = () => writeJSON(S.KEYS.logs, state.logs);
-  const persistProfile = () => writeJSON(S.KEYS.profile, state.profile);
+  const persistProfile = () => { pickMoodCheck(state.profile); return writeJSON(S.KEYS.profile, state.profile); };
   const persistEvents = () => writeJSON(S.KEYS.events, state.events);
   const persistLabs = () => writeJSON(S.KEYS.labs, state.labs);
   const persistCdlqi = () => writeJSON(S.KEYS.cdlqi, state.cdlqi);
@@ -974,7 +995,7 @@
     const done = logMap().has(todayKey()), needsProfile = !state.profile.setupDone;
     const streak = currentStreak();
     const qTrend = Q.trend(state.cdlqi), qDue = Q.dueStatus(state.cdlqi, todayKey());
-    const qBand = qTrend.latest ? Q.band(qTrend.latest.total) : null;
+    const qBand = qTrend.latest ? Q.band(qTrend.latest.total, qTrend.latest.kind) : null;
     const stat = (emoji, value, label, attrs = '') => `
       <${attrs ? 'button type="button"' : 'div'} ${attrs} class="hero-stat flex min-w-0 items-center gap-2.5 rounded-2xl px-3 py-2.5 text-start shadow-sm ${attrs ? 'transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300' : ''}">
         <span class="text-xl leading-none" aria-hidden="true">${emoji}</span>
@@ -1166,7 +1187,7 @@
     if (!picked.length) {
       return `
         <div class="callout callout-violet text-sm leading-relaxed text-slate-600">
-          <b class="text-violet-700">💡 What does each spot mean?</b> Tap an area and KindSkin shows the most common reasons acne appears there — plus one thing that helps.${myth}
+          💡 Tap an area to see what might cause it.
         </div>`;
     }
     return `
@@ -1321,7 +1342,7 @@
     mind: n => `
       ${panelHead(`Step ${n} · Mind & sleep`, 'How are you feeling?', '', 'mind')}
       <div class="qstack">
-        ${aspect('emotions', 'About my skin today, I feel…', '', `<div class="flex flex-wrap gap-2" role="group" aria-label="Emotional state">${EMOTIONS.map(e => chipHTML('emotions', e.label, e.emoji)).join('')}</div>`)}
+        ${aspect('emotions', 'About my skin today, I feel…', '', `<div class="flex flex-wrap gap-2" role="group" aria-label="Emotional state">${EMOTIONS.map(e => chipHTML('emotions', e.label, e.emoji, e.short || e.label)).join('')}</div>`)}
         ${sliderHTML('stress')}
         <div class="grid gap-4 sm:grid-cols-2">${sliderHTML('sleepHours')}${sliderHTML('sleepQuality')}</div>
         ${cycleHTML()}
@@ -1331,7 +1352,7 @@
       return `
       ${panelHead(`Step ${n} · Day`, 'Food &amp; routine', '', 'reflect')}
       <div class="qstack">
-        ${aspect('food', '🍓 Food &amp; drink today', 'Tap what you had. Just patterns — never “good” or “bad”.', `<div class="flex flex-wrap gap-2" role="group" aria-label="Food and drink">${TX.diet.map(f => chipHTML('diet', f.id, f.emoji, f.label)).join('')}</div>`)}
+        ${aspect('food', '🍓 Food &amp; drink today', 'No good or bad foods — just patterns.', `<div class="flex flex-wrap gap-2" role="group" aria-label="Food and drink">${TX.diet.map(f => chipHTML('diet', f.id, f.emoji, f.label)).join('')}</div>`)}
         ${aspect('routine', tracking ? '🧼 Skin basics today' : '🧴 Your routine today', '', `
           <div class="space-y-2">
             ${['am', 'pm'].map(slot => `
@@ -2388,7 +2409,7 @@
     orange:  { chip: 'border-orange-200 bg-orange-50 text-orange-700',    bar: 'bg-orange-400',  hex: '#fb923c' },
     rose:    { chip: 'border-rose-200 bg-rose-50 text-rose-700',          bar: 'bg-rose-500',    hex: '#f43f5e' }
   };
-  const bandStyle = total => BAND_STYLE[Q.band(total).tone];
+  const bandStyle = (total, kind) => BAND_STYLE[Q.band(total, kind).tone];
   const cdlqiText = (item, school) => (item.id === 'q7' && !school ? item.holidayText : item.text);
   const cdlqiEmoji = (item, school) => (item.id === 'q7' && !school ? item.holidayEmoji : item.emoji);
   const points = n => `${n} point${n === 1 ? '' : 's'}`;
@@ -2401,7 +2422,7 @@
   function renderCdlqi() {
     const tr = Q.trend(state.cdlqi), due = Q.dueStatus(state.cdlqi, todayKey());
     if (tr.latest) {
-      const b = Q.band(tr.latest.total);
+      const b = Q.band(tr.latest.total, tr.latest.kind);
       $('#cdlqiStatus').innerHTML = `
         <div class="rounded-3xl border border-white bg-white/85 p-4 shadow-sm">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Latest score</p>
@@ -2462,7 +2483,8 @@
             <div class="min-h-[4.5rem] min-w-0 flex-1 sm:min-h-[4.75rem]">
               <p class="text-[11px] font-bold uppercase tracking-wider text-violet-400">Over the last 7 days…</p>
               <h2 id="cqTitle" class="mt-1 text-lg font-extrabold leading-snug text-slate-800 sm:text-xl">${cdlqiText(item, schoolWeek)}</h2>
-              ${item.id === 'q10' && !E.usesTreatment(state.profile) ? '<p class="mt-1 text-xs text-slate-400">Not using any acne products or medicine? Choose “Not at all”.</p>' : ''}
+              ${item.id === 'q10' && !E.usesTreatment(state.profile) ? '<p class="mt-1 text-xs text-slate-400">Not using any acne products or medicine? Choose “Not at all”.</p>'
+                : item.notApplicable ? '<p class="mt-1 text-xs text-slate-400">Doesn’t apply to you? Choose “Not at all”.</p>' : ''}
             </div>
           </div>
           <div class="mt-6 grid gap-2.5 sm:auto-rows-fr sm:grid-cols-2" role="radiogroup" aria-labelledby="cqTitle">
@@ -2496,7 +2518,7 @@
 
   function saveCdlqi() {
     if (needAccount('general', saveCdlqi)) return;
-    const result = S.normalizeCdlqi({ date: todayKey(), schoolWeek: state.cq.schoolWeek, answers: state.cq.answers });
+    const result = S.normalizeCdlqi({ date: todayKey(), schoolWeek: state.cq.schoolWeek, kind: Q.kind, answers: state.cq.answers });
     const prev = state.cdlqi;
     state.cdlqi = state.cdlqi.filter(r => r.date !== result.date).concat(result).sort(byDateAsc);   // one result per day
     if (!persistCdlqi()) { state.cdlqi = prev; return; }
@@ -2514,8 +2536,8 @@
     </div>`;
 
   function cdlqiResultHTML(r) {
-    const b = Q.band(r.total), st = BAND_STYLE[b.tone];
-    const doms = Q.domainScores(r.answers), top = Q.topDomains(r.answers);
+    const b = Q.band(r.total, r.kind), st = BAND_STYLE[b.tone];
+    const doms = Q.domainScores(r.answers, r.kind), top = Q.topDomains(r.answers, 2, r.kind);
     const prev = state.cdlqi.filter(x => x.date < r.date).pop();
     const delta = prev ? r.total - prev.total : null;
     const w = Q.weekContext(state.logs, r.date);
@@ -2609,9 +2631,9 @@
           ${[7, 13, 19].map(v => `<div class="absolute inset-x-0 border-t border-dashed border-slate-200" style="bottom:${(v / 30) * H}%"><span class="absolute -top-2.5 start-0 text-[9px] text-slate-300">${v}</span></div>`).join('')}
           <div class="relative flex h-full items-end gap-2 ps-4">
             ${list.map(r => `
-              <button type="button" data-action="cq-view" data-id="${r.id}" class="group flex h-full flex-1 flex-col items-center justify-end gap-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300" aria-label="${fmtShort(r.date)}: ${r.total} out of 30, ${Q.band(r.total).label}">
+              <button type="button" data-action="cq-view" data-id="${r.id}" class="group flex h-full flex-1 flex-col items-center justify-end gap-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300" aria-label="${fmtShort(r.date)}: ${r.total} out of 30, ${Q.band(r.total, r.kind).label}">
                 <span class="text-[10px] font-bold tabular-nums text-slate-500">${r.total}</span>
-                <span class="w-full max-w-[2.25rem] rounded-t-xl ${bandStyle(r.total).bar} transition group-hover:opacity-80 ${r.id === viewing ? 'ring-2 ring-violet-400 ring-offset-2' : ''}" style="height:${Math.max(3, (r.total / 30) * H)}%"></span>
+                <span class="w-full max-w-[2.25rem] rounded-t-xl ${bandStyle(r.total, r.kind).bar} transition group-hover:opacity-80 ${r.id === viewing ? 'ring-2 ring-violet-400 ring-offset-2' : ''}" style="height:${Math.max(3, (r.total / 30) * H)}%"></span>
               </button>`).join('')}
           </div>
         </div>
@@ -2655,7 +2677,9 @@
         <ul class="mt-4 space-y-1.5">
           ${Q.BANDS.map(b => `<li class="flex items-center gap-2 text-sm"><span class="h-2.5 w-2.5 shrink-0 rounded-full ${BAND_STYLE[b.tone].bar}"></span><span class="w-12 shrink-0 tabular-nums text-xs font-bold text-slate-500">${b.min}–${b.max}</span><span class="text-slate-700">${b.emoji} ${b.label}</span></li>`).join('')}
         </ul>
-        <p class="mt-4 text-xs leading-relaxed text-slate-500">The Mood Check is based on the CDLQI (Lewis-Jones &amp; Finlay, 1995), which is used by dermatologists and researchers around the world. Each answer scores 0–3, for a total of 0–30; the bands above come from Waters et al. (2010). KindSkin's questions are written in students' own words.</p>
+        <p class="mt-4 text-xs leading-relaxed text-slate-500">${Q.kind === 'dlqi'
+          ? 'Your Mood Check is the adult version (ages 17–18), based on the DLQI (Finlay &amp; Khan, 1994), which is used by dermatologists around the world. Each answer scores 0–3, for a total of 0–30; the bands above come from Hongbo et al. (2005).'
+          : 'Your Mood Check is the teen version (ages 13–16), based on the CDLQI (Lewis-Jones &amp; Finlay, 1995), which is used by dermatologists around the world. Each answer scores 0–3, for a total of 0–30; the bands above come from Waters et al. (2010).'} KindSkin's questions are written in students' own words.</p>
       </section>`;
   }
 
@@ -2704,7 +2728,7 @@
       emotions, events,
       avgSleep: sleep.length ? round1(avg(sleep.map(e => e.sleep.hours))) : null,
       routine: routine && routine.anyRate > 0 ? Math.round(routine.anyRate * 100) : null,   // hidden when no skincare was ticked
-      moodCheck: lastCheck ? { total: lastCheck.total, band: Q.band(lastCheck.total).label, count: moodChecks.length } : null,
+      moodCheck: lastCheck ? { total: lastCheck.total, band: Q.band(lastCheck.total, lastCheck.kind).label, count: moodChecks.length } : null,
       series: entries.map(e => ({ day: Number(e.date.slice(8)), stress: e.stress, flare: e.flare }))
     };
   }
@@ -2774,7 +2798,7 @@
     }
     const first = inMonth[0], last = inMonth[inMonth.length - 1], change = last.total - first.total;
     const mean = round1(avg(inMonth.map(r => r.total)));
-    const areas = Q.DOMAINS.map(x => ({ ...x, share: avg(inMonth.map(r => Q.domainScores(r.answers).find(y => y.id === x.id).share)) })).sort((a, b) => b.share - a.share);
+    const areas = Q.DOMAINS.map(x => ({ ...x, share: avg(inMonth.map(r => (Q.domainScores(r.answers, r.kind).find(y => y.id === x.id) || { share: 0 }).share)) })).sort((a, b) => b.share - a.share);
     const topArea = areas[0].share > 0 ? areas[0] : null;
     const tile = (v, l, cls = 'text-slate-800') => `<div class="rounded-2xl bg-white/80 px-2 py-3"><p class="text-xl font-extrabold tabular-nums ${cls}">${v}</p><p class="text-[10px] font-semibold text-slate-400">${l}</p></div>`;
     return `
@@ -2782,7 +2806,7 @@
         ${head}
         <div class="mt-5 grid gap-5">
           <div class="grid grid-cols-3 gap-2 text-center">
-            ${tile(`${mean}${Q.band(Math.round(mean)).emoji}`, 'average score')}
+            ${tile(`${mean}${Q.band(Math.round(mean), last.kind).emoji}`, 'average score')}
             ${tile(inMonth.length, inMonth.length === 1 ? 'check' : 'checks')}
             ${tile(inMonth.length > 1 ? (change > 0 ? `+${change}` : change) : '—', 'first → last', change < 0 ? 'text-emerald-600' : change > 0 ? 'text-rose-500' : 'text-slate-800')}
           </div>
@@ -2790,8 +2814,8 @@
             ${inMonth.map(r => `
               <li class="flex items-center gap-3 text-xs">
                 <span class="w-20 shrink-0 font-semibold text-slate-500">${fmt(r.date, { month: 'short', day: 'numeric' })}</span>
-                <span class="h-2.5 flex-1 overflow-hidden rounded-full bg-violet-50"><span class="block h-full rounded-full ${bandStyle(r.total).bar}" style="width:${Math.max(3, (r.total / 30) * 100)}%"></span></span>
-                <span class="w-32 shrink-0 text-end tabular-nums text-slate-600"><b>${r.total}</b>/30 · ${Q.band(r.total).label}</span>
+                <span class="h-2.5 flex-1 overflow-hidden rounded-full bg-violet-50"><span class="block h-full rounded-full ${bandStyle(r.total, r.kind).bar}" style="width:${Math.max(3, (r.total / 30) * 100)}%"></span></span>
+                <span class="w-32 shrink-0 text-end tabular-nums text-slate-600"><b>${r.total}</b>/30 · ${Q.band(r.total, r.kind).label}</span>
               </li>`).join('')}
           </ul>
         </div>
@@ -2866,7 +2890,7 @@
     const fresh = list.filter(r => !sent.includes(r.id));
     if (!fresh.length) return;
     // Phone notifications are drawn by the phone, not the page, so translate them here.
-    const I = window.KindSkinI18n, T = t => (I && I.isAr && I.translate(t)) || t;
+    const I = window.KindSkinI18n, T = t => (I && I.translating && I.translate(t)) || t;
     fresh.forEach(r => showNote(`KindSkin ${r.emoji}`, `${T(r.title)} — ${T(r.body)}`, `kindskin-${r.id}`));
     state.remState = { ...state.remState, notified: { [today]: [...sent, ...fresh.map(r => r.id)] } };
     persistRem();
@@ -2942,17 +2966,8 @@
   }
 
   /* ════════════════════════════════════════════════════════════
-     DATA TOOLS · export, reset
+     DATA TOOLS · reset
      ════════════════════════════════════════════════════════════ */
-
-  function exportData() {
-    const blob = new Blob([JSON.stringify({ app: 'KindSkin', schemaVersion: S.SCHEMA_VERSION, exportedAt: new Date().toISOString(), profile: state.profile, logs: state.logs, events: state.events, labs: state.labs, cdlqi: state.cdlqi }, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = Object.assign(document.createElement('a'), { href: url, download: `kindskin-logs-${todayKey()}.json` });
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('Export ready ⬇');
-  }
 
   function resetData() {
     confirmModal({
@@ -3071,6 +3086,7 @@
   }
   // Data arrived from another device → show it.
   window.addEventListener('kindskin:synced', () => { reloadFromStorage(); refreshAll(); });
+  window.addEventListener('kindskin:wardrobe', () => { refreshAll(); renderPrompt(); });   // Kumi changed clothes: draw her again
 
   function openProfile(thenCheckIn, opts = {}) {
     state.afterProfile = !!thenCheckIn;
@@ -3099,6 +3115,9 @@
               <div id="pfLoginHint"></div>
 
               <section data-pf-step="0" class="pf-step space-y-8">
+                <fieldset>${q('Age', 'Picks the right Mood Check for you: the teen version (13–16) or the adult one (17–18).')}
+                  <div class="mt-3 flex flex-wrap gap-2">${[13, 14, 15, 16, 17, 18].map(a => radioPill('pf-age', a, a, S.ageOf(p) === a)).join('')}</div>
+                </fieldset>
                 <fieldset>${q('Sex', 'Only used to decide whether to show period tracking.')}
                   <div class="mt-3 flex flex-wrap gap-2">${[['female', '♀️ Female'], ['male', '♂️ Male']].map(([v, l]) => radioPill('pf-sex', v, l, p.sex === v)).join('')}</div>
                 </fieldset>
@@ -3260,8 +3279,10 @@
   // Reads the open profile form into a clean profile object (without saving it).
   function readProfileForm() {
     const sex = $('input[name="pf-sex"]:checked')?.value || 'unspecified';
+    const age = Number($('input[name="pf-age"]:checked')?.value);
     return S.normalizeProfile({
       ...state.profile,
+      birthYear: age ? new Date().getFullYear() - age : state.profile.birthYear,
       skinType: $('input[name="pf-skin"]:checked')?.value || null,
       sensitiveSkin: !!$('#pf-sensitive')?.checked,
       skinAreas: Object.fromEntries(TX.skinAreas.map(a => [a.id, $(`input[name="pf-area-${a.id}"]:checked`)?.value]).filter(([, v]) => v)),
@@ -3599,8 +3620,8 @@
 
   /* ── Quick log ── */
   const QL_SLIDERS = [
-    ['stress', 'How stressed do you feel?', 1, 10, 1, '#ddd6fe', '#7c3aed', v => `${v}/10 · ${band(v, STRESS_LABELS)}`],
-    ['flare', 'How is your skin today?', 1, 10, 1, '#fecdd3', '#e11d48', v => `${v}/10 · ${band(v, FLARE_LABELS)}`],
+    ['stress', 'Stress', 1, 10, 1, '#ddd6fe', '#7c3aed', v => `${v}/10 · ${band(v, STRESS_LABELS)}`],
+    ['flare', 'Skin today', 1, 10, 1, '#fecdd3', '#e11d48', v => `${v}/10 · ${band(v, FLARE_LABELS)}`],
     ['sleep', 'Sleep last night', 3, 12, 0.5, '#bae6fd', '#0284c7', v => `${v} hours`]
   ];
   function renderQuickLog() {
@@ -3622,7 +3643,7 @@
           </div>`).join('')}
         <div>
           <p class="text-sm font-bold text-slate-700">Mood <span class="font-normal text-slate-400">(optional, tap any)</span></p>
-          <div class="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="Mood">${EMOTIONS.map(e => `<button type="button" class="chip !px-3 !py-1.5 !text-xs" data-action="ql-emotion" data-value="${esc(e.label)}" aria-pressed="${ql.emotions.includes(e.label)}"><span aria-hidden="true">${e.emoji}</span>${esc(e.label)}</button>`).join('')}</div>
+          <div class="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="Mood">${EMOTIONS.map(e => `<button type="button" class="chip !px-3 !py-1.5 !text-xs" data-action="ql-emotion" data-value="${esc(e.label)}" aria-pressed="${ql.emotions.includes(e.label)}"><span aria-hidden="true">${e.emoji}</span>${esc(e.short || e.label)}</button>`).join('')}</div>
         </div>
       </div>
       <button type="button" data-action="ql-save" class="btn-solid mt-6 w-full !py-3">${ql.exists ? 'Update today’s log' : 'Save today’s log'}</button>
@@ -3652,7 +3673,8 @@
   function patSentence(r, n, f) {
     if (r == null) return { body: 'Log a few more days, with some ups and downs, to find a clue.' };
     if (Math.abs(r) < 0.2) return { body: `Your skin didn’t seem to follow your ${f.label.toLowerCase()} much.` };
-    return { body: `On days you ${f.more}, your skin tended to be ${r > 0 ? 'more active' : 'calmer'}.` };
+    const when = ['', ' the next day', ' 2 days later', ' 3 days later'][pat.lag];
+    return { body: `When you ${f.more}, your skin was usually ${r > 0 ? 'more active' : 'calmer'}${when}.` };
   }
 
   function renderExplorer() {
@@ -3670,10 +3692,10 @@
     const head = `
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <span class="icon-badge bg-sky-50" aria-hidden="true">📈</span>
-          <div><p class="eyebrow text-sky-600">Step 2 · Compare</p><h2 id="patTitle" class="mt-0.5 text-lg font-extrabold text-slate-900">${f.label} vs. your skin</h2></div>
+          <span class="icon-badge bg-sky-50" aria-hidden="true">🔍</span>
+          <div><p class="eyebrow text-sky-600">Step 2 · Spot patterns</p><h2 id="patTitle" class="mt-0.5 text-lg font-extrabold text-slate-900">${f.label} & your skin</h2></div>
         </div>
-        <span class="pill border border-slate-200 bg-white text-slate-500">${logged} day${logged === 1 ? '' : 's'} logged in view</span>
+        <span class="text-xs font-semibold text-slate-400">${logged} day${logged === 1 ? '' : 's'}</span>
       </div>${filters}`;
 
     if (logged < 3) {
@@ -3695,67 +3717,58 @@
     const hiD = pairs.filter(p => p[0] > meanX), loD = pairs.filter(p => p[0] <= meanX);
     const avg = list => list.length ? Math.round(list.reduce((t, p) => t + p[1], 0) / list.length * 10) / 10 : null;
     const hiSkin = avg(hiD), loSkin = avg(loD);
-    const face = v => v == null ? '🤷' : v <= 3 ? '😊' : v <= 6 ? '😐' : '😣';
+    const look = v => v == null ? { emoji: '🤷', word: 'Not enough days' } : v <= 3 ? { emoji: '😊', word: 'Mostly calm' } : v <= 6 ? { emoji: '😐', word: 'A bit bumpy' } : { emoji: '😣', word: 'Mostly flaring' };
     const strength = r => r == null ? 0 : Math.abs(r) < 0.2 ? 0 : Math.abs(r) < 0.4 ? 1 : Math.abs(r) < 0.6 ? 2 : 3;
-    const dots = n => [0, 1, 2].map(i => `<span class="inline-block h-2 w-2 rounded-full ${i < n ? 'bg-violet-500' : 'bg-slate-200'}"></span>`).join('');
     const lagName = l => ['Same day', 'Next day', '2 days later', '3 days later'][l];
     const st = strength(cur.r);
     const clueTitle = cur.r == null ? 'No clue yet' : ['No clue yet', 'A tiny hint', 'Kumi found a clue!', 'Kumi found a big clue!'][st];
-    const tile = (label, v, n, tone) => `
-      <div class="rounded-2xl border ${tone} p-4 text-center">
-        <p class="text-xs font-bold text-slate-600">${label}</p>
-        <p class="mt-2 text-3xl" aria-hidden="true" data-keep-emoji>${face(v)}</p>
-        <p class="mt-1 text-sm font-extrabold text-slate-900">${v == null ? 'Not enough days' : `Skin ${v}/10`}</p>
-        <p class="text-[11px] text-slate-400">${n} day${n === 1 ? '' : 's'}</p>
-      </div>`;
+    const tile = (label, v, n) => { const l = look(v); return `
+      <div class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3">
+        <span class="text-3xl leading-none" aria-hidden="true" data-keep-emoji>${l.emoji}</span>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-slate-500">${label}</p>
+          <p class="text-sm font-extrabold text-slate-900">${l.word}</p>
+          <p class="text-[11px] text-slate-400">${n} day${n === 1 ? '' : 's'}</p>
+        </div>
+      </div>`; };
+    const key = C.SKIN_TONES.map(t => `<span class="inline-flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded" style="background:${t.color}"></span>${t.word}</span>`).join('');
 
     el.innerHTML = `${head}
-      <div class="mt-5 flex items-start gap-4 rounded-3xl bg-violet-50/80 p-4 sm:p-5" aria-live="polite">
-        <div class="shrink-0">${Art.step('patterns', 'h-16 w-16')}</div>
+      <div class="mt-5 flex items-center gap-4 rounded-3xl bg-violet-50/80 p-4 sm:p-5" aria-live="polite">
+        <div class="shrink-0">${Art.step('patterns', 'h-14 w-14')}</div>
         <div>
           <p class="text-lg font-extrabold text-slate-900">${clueTitle}</p>
-          <p class="mt-1 text-sm leading-relaxed text-slate-600">${say.body}</p>
+          <p class="mt-0.5 text-sm leading-relaxed text-slate-600">${say.body}</p>
         </div>
       </div>
 
-      <div class="mt-5">
-        <p class="text-sm font-bold text-slate-800">How was your skin?</p>
-        <div class="mt-2 grid grid-cols-2 gap-3">
-          ${tile(f.hi + (pat.lag ? ` · ${lagName(pat.lag).toLowerCase()}` : ''), hiSkin, hiD.length, 'border-violet-100 bg-white')}
-          ${tile(f.lo + (pat.lag ? ` · ${lagName(pat.lag).toLowerCase()}` : ''), loSkin, loD.length, 'border-sky-100 bg-white')}
-        </div>
-        <p class="mt-2 text-[11px] text-slate-400">Lower skin number = calmer skin.</p>
+      <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        ${tile(f.hi, hiSkin, hiD.length)}
+        ${tile(f.lo, loSkin, loD.length)}
       </div>
 
       <div class="mt-6">
-        <p class="text-sm font-bold text-slate-800">When does your skin react?</p>
-        <p class="mt-0.5 text-xs text-slate-500">Skin can take a day or two to catch up. Tap to check.</p>
-        <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="When does your skin react?">
-          ${lags.map(x => `
-            <button type="button" role="radio" aria-checked="${x.lag === pat.lag}" data-action="pat-lag" data-value="${x.lag}" class="choice !flex-col !items-start !gap-1.5 !p-3 text-start">
-              <span class="text-xs font-bold text-slate-700">${lagName(x.lag)}</span>
-              <span class="flex items-center gap-1" aria-hidden="true">${dots(strength(x.r))}</span>
-              ${best && best.lag === x.lag && strength(x.r) > 0 ? '<span class="pill !px-1.5 !py-0 !text-[10px] bg-violet-100 text-violet-700" data-keep-emoji>⭐ Best clue</span>' : ''}
-            </button>`).join('')}
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p class="text-sm font-bold text-slate-800">Day by day</p>
+          <p class="flex flex-wrap gap-3 text-[11px] font-semibold text-slate-500" aria-label="Skin colours">${key}</p>
         </div>
+        <p class="mt-0.5 text-xs text-slate-500">Look for tall bars above red squares. Tap a day to see it.</p>
+        <div id="patSeries" class="mt-3"></div>
       </div>
 
-      <div class="mt-6">
-        <p class="text-sm font-bold text-slate-800">Your days, side by side</p>
-        <p class="mt-0.5 text-[11px] text-slate-400">Tap a day to see it.</p>
-        <div id="patSeries" class="mt-2"></div>
+      <div class="mt-5 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="When does your skin react?">
+        <span class="me-1 text-xs font-bold text-slate-600">Skin can react later:</span>
+        ${lags.map(x => `<button type="button" role="radio" aria-checked="${x.lag === pat.lag}" data-action="pat-lag" data-value="${x.lag}" class="chip !px-3 !py-1.5 !text-xs">${lagName(x.lag)}${best && best.lag === x.lag && strength(x.r) > 0 ? ' <span data-keep-emoji aria-label="best clue">⭐</span>' : ''}</button>`).join('')}
       </div>
-      <p class="mt-4 text-[11px] leading-relaxed text-slate-400">A clue is not proof. Every body is different, so talk to a doctor if something surprises you.</p>`;
+      <p class="mt-4 text-[11px] leading-relaxed text-slate-400">A clue, not proof. Every body is different.</p>`;
 
     const short = k => fmt(k, { month: 'short', day: 'numeric' }), long = k => fmt(k, { weekday: 'short', month: 'short', day: 'numeric' });
-    C.seriesPanel($('#patSeries'), {
+    C.dayStrip($('#patSeries'), {
       dates, xLabel: short, tipTitle: long,
       ariaLabel: `${f.label} and skin over ${dates.length} days`,
-      rows: [
-        { label: f.label, color: C.COLORS.factor, min: f.min, max: f.max, ticks: f.ticks, fmt: f.fmt,
-          values: dates.map(d => { const e = map.get(addDays(d, -pat.lag)); return e ? f.get(e) ?? null : null; }) },
-        { label: 'Skin', color: C.COLORS.flare, min: 0, max: 10, ticks: [0, 5, 10], fmt: v => `${v}/10`, values: dates.map(d => map.get(d)?.flare ?? null) }
-      ]
+      factor: { label: f.label + ['', ' · 1 day earlier', ' · 2 days earlier', ' · 3 days earlier'][pat.lag], color: C.COLORS.factor, min: f.min, max: f.max, fmt: f.fmt,
+        values: dates.map(d => { const e = map.get(addDays(d, -pat.lag)); return e ? f.get(e) ?? null : null; }) },
+      skin: { label: 'Skin', values: dates.map(d => map.get(d)?.flare ?? null) }
     });
   }
 
@@ -3788,6 +3801,17 @@
     if (name === 'report') { const mk = R.reportMonthDue(new Date()); if (mk) { state.remState = R.markReportSeen(state.remState, mk); persistRem(); renderPrompt(); } }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  // Light / dark mode (the colours are in css/dark.css). The choice is saved on this device.
+  function setTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    try { localStorage.setItem('kindSkinTheme', dark ? 'dark' : 'light'); } catch { /* storage blocked */ }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = dark ? '#15121c' : '#F9A8D4';
+    themeLabel();
+  }
+  const themeLabel = () => { const b = $('#themeToggle'); if (b) b.textContent = document.documentElement.classList.contains('dark') ? '☀️ Light mode' : '🌙 Dark mode'; };
+  themeLabel();
 
   // Jump straight to today's check-in from anywhere in the app.
   function goToCheckIn() {
@@ -3859,6 +3883,8 @@
       case 'tab': switchTab(el.dataset.tab); break;
       case 'go-checkin': goToCheckIn(); break;
       case 'checkin-close': closeCheckinFull(); break;
+      case 'open-wardrobe': if (window.KindSkinWardrobe) window.KindSkinWardrobe.open(); break;
+      case 'toggle-theme': setTheme(!document.documentElement.classList.contains('dark')); break;
       case 'startup-go': closeStartup(); goToCheckIn(); break;
       case 'startup-later': closeStartup(); break;
       case 'cq-start': state.cq = { step: 0, schoolWeek: el.dataset.school === '1', answers: Array(Q.ITEMS.length).fill(null) }; renderCdlqi(); $('#cdlqiMain').scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
@@ -3937,7 +3963,6 @@
       case 'strip-prev': state.stripCenter = addDays(state.stripCenter, -7); renderStrip(); break;
       case 'strip-next': { const n = addDays(state.stripCenter, 7), t = todayKey(); state.stripCenter = n > t ? t : n; renderStrip(); break; }
       case 'strip-today': state.stripCenter = todayKey(); openDate(todayKey()); break;
-      case 'export': exportData(); break;
       case 'reset': resetData(); break;
       case 'month-prev': state.reportMonth = shiftMonth(state.reportMonth, -1); renderReport(); break;
       case 'month-next': state.reportMonth = shiftMonth(state.reportMonth, 1); renderReport(); break;
@@ -4064,8 +4089,8 @@
   tickReminders();
 })();
 </script>
-<script src="js/ks-sky-brain.js?v=4.41"></script>   <!-- what Sky says (tap-only chat) -->
-<script src="js/vent-chat.js?v=4.41"></script>
-<script src="js/ks-tour.js?v=4.41"></script>   <!-- first-time tour + tab intros -->
+<script src="js/ks-sky-brain.js?v=4.43"></script>   <!-- what Sky says (tap-only chat) -->
+<script src="js/vent-chat.js?v=4.43"></script>
+<script src="js/ks-tour.js?v=4.43"></script>   <!-- first-time tour + tab intros -->
 </body>
 </html>

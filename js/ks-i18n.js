@@ -1,42 +1,62 @@
 /* ════════════════════════════════════════════════════════════
-   KindSkin · Languages (English / العربية)            js/ks-i18n.js
+   KindSkin · Languages (English / العربية / Français)  js/ks-i18n.js
    ────────────────────────────────────────────────────────────
    How it works (no need to change the rest of the code):
      • The site is written in English.
-     • In Arabic mode this file watches the page and swaps every
-       English text it sees for its Arabic version from the
-       dictionary in js/ks-i18n-ar.js (window.KINDSKIN_AR).
+     • In Arabic or French mode this file watches the page and swaps
+       every English text it sees for its translation from the
+       dictionary: js/ks-i18n-ar.js (window.KINDSKIN_AR) or
+       js/ks-i18n-fr.js (window.KINDSKIN_FR). Each page only downloads
+       the dictionary of the language that's chosen.
+     • To add a language: copy js/ks-i18n-fr.js, translate the right-hand
+       side, add it to LANGS below, and load it in index.html and app.html
+       the same way as the French file.
      • Numbers and dates inside a sentence are handled for you:
        "Step 2 of 4" is looked up as "Step {0} of {1}".
      • Emojis and arrows around a text are kept (arrows are flipped).
-     • The page turns right-to-left and uses an Arabic font.
+     • Arabic: the page turns right-to-left and uses an Arabic font.
      • Anything typed by the user (notes, event names) is left as is.
 
-   To add or fix a translation: open js/ks-i18n-ar.js and edit the
-   Arabic on the right-hand side. Keys are the English text with
+   To add or fix a translation: open js/ks-i18n-ar.js (or -fr.js) and
+   edit the right-hand side. Keys are the English text with
    numbers replaced by {0}, {1}…
 
    Load order: ks-i18n-ar.js, then this file, at the very top of <body>.
    The chosen language is saved in localStorage ("kindSkinLang").
+   Language buttons: <button data-set-lang="fr">Français</button> anywhere on the page.
    ════════════════════════════════════════════════════════════ */
 (function (root) {
   'use strict';
   const STORE = 'kindSkinLang';
+  // Every language KindSkin speaks. locale = how dates and months are written.
+  const LANGS = {
+    en: { name: 'English',  locale: undefined },
+    ar: { name: 'العربية',  locale: 'ar-KW-u-nu-latn', rtl: true, locked: ' (مقفل)' },   // Arabic month/day names, 0–9 digits
+    fr: { name: 'Français', locale: 'fr-FR', locked: ' (verrouillé)' }
+  };
   let lang = 'en';
-  try { lang = localStorage.getItem(STORE) === 'ar' ? 'ar' : 'en'; } catch { /* storage blocked */ }
+  try { const saved = localStorage.getItem(STORE); if (LANGS[saved]) lang = saved; } catch { /* storage blocked */ }
   const isAr = lang === 'ar';
-  const AR = root.KINDSKIN_AR || {};
-  const locale = isAr ? 'ar-KW-u-nu-latn' : undefined;   // Arabic month/day names, 0–9 digits
+  const translating = lang !== 'en';
+  // The dictionary in use. (In English the Arabic one is used only to list missing text — see startCollect.)
+  const AR = (lang === 'fr' ? root.KINDSKIN_FR : root.KINDSKIN_AR) || {};
+  const locale = LANGS[lang].locale;
 
   function setLang(l) {
-    try { localStorage.setItem(STORE, l === 'ar' ? 'ar' : 'en'); } catch { /* ignore */ }
+    try { localStorage.setItem(STORE, LANGS[l] ? l : 'en'); } catch { /* ignore */ }
     location.reload();
   }
 
   /* ── Turning a piece of text into a dictionary key ──
      "✍️ Step 2 of 4 →"  →  prefix "✍️ ", key "Step {0} of {1}", suffix " →", values ["2","4"]
      Numbers and runs of Arabic letters (from Arabic dates) become {0}, {1}… */
-  const TOKEN = /\d+(?:[.,:]\d+)*|[؀-ۿ](?:[؀-ۿ\s،]*[؀-ۿ])?/g;
+  const TOKEN_AR = /\d+(?:[.,:]\d+)*|[؀-ۿ](?:[؀-ۿ\s،]*[؀-ۿ])?/g;
+  // French dates are written with words ("8 décembre", "lun. 7"), so a run of day/month words and
+  // numbers counts as ONE value: "Today · 8 décembre" is looked up as "Today · {0}".
+  const FR_DATE = '(?<!\\p{L})(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|' +
+    '(?:lun|mar|mer|jeu|ven|sam|dim|janv|févr|avr|juil|sept|oct|nov|déc)\\.)(?!\\p{L})';
+  const NUM = '\\d+(?:[.,:]\\d+)*';
+  const TOKEN = lang === 'fr' ? new RegExp(`(?:${FR_DATE}|${NUM})(?:[\\s,]+(?:${FR_DATE}|${NUM}))*`, 'gu') : TOKEN_AR;
   function parse(text) {
     if (!/[A-Za-z]/.test(text)) return null;
     const pre = (text.match(/^[^A-Za-z0-9“"'‘(\[]*/) || [''])[0];
@@ -48,7 +68,7 @@
     return key ? { pre, suf, key, vals } : null;
   }
   const FLIP = { '→': '←', '←': '→', '‹': '›', '›': '‹' };
-  const flip = s => s.replace(/[→←‹›]/g, c => FLIP[c]);
+  const flip = s => (isAr ? s.replace(/[→←‹›]/g, c => FLIP[c]) : s);   // arrows point the other way only right-to-left
   function lookup(text) {
     const p = parse(text);
     if (!p) return null;
@@ -121,7 +141,7 @@
     const parts = inner.split(SEP);
     if (locked || parts.length > 1) {
       const out = parts.map((x, i) => (i % 2 || !/[A-Za-z]/.test(x) ? x : lookup(x)));
-      if (out.every(x => x != null)) return flip(p.pre) + out.join('') + (locked ? ' (مقفل)' : '') + flip(p.suf);
+      if (out.every(x => x != null)) return flip(p.pre) + out.join('') + (locked ? LANGS[lang].locked || ' (locked)' : '') + flip(p.suf);
     }
     if (collecting) note(p.key, text);
     return null;
@@ -149,7 +169,7 @@
       if (isAr && /[→←‹›]/.test(v) && !/[\p{L}\d]/u.test(v)) { const f = flip(v); done.set(node, f); node.nodeValue = f; }
       return;
     }
-    const out = isAr ? translate(v) : (collecting ? (translate(v), null) : null);
+    const out = translating ? translate(v) : (collecting ? (translate(v), null) : null);
     if (out != null && out !== v) { done.set(node, out); node.nodeValue = out; } else done.set(node, v);
   }
 
@@ -161,7 +181,7 @@
   const INLINE = new Set(['B', 'STRONG', 'EM', 'I', 'U', 'MARK']);   // spans and line breaks are left as they are (they're usually a separate line or colour)
   const blockDone = new WeakMap();
   function doBlock(el) {
-    if (!(isAr || collecting) || skipped(el) || el.isContentEditable || blockDone.get(el) === el.textContent) return;
+    if (!(translating || collecting) || skipped(el) || el.isContentEditable || blockDone.get(el) === el.textContent) return;
     let words = 0, parts = 0;
     for (const c of el.childNodes) {
       if (c.nodeType === 3) { if (/[A-Za-z]/.test(c.nodeValue)) { words++; parts++; } continue; }
@@ -174,7 +194,7 @@
     const text = el.textContent;
     const out = lookup(text);
     if (out == null) { if (collecting) note(parse(text)?.key || text, text); return; }
-    if (!isAr) return;
+    if (!translating) return;
     el.textContent = out;
     blockDone.set(el, out);
   }
@@ -183,7 +203,7 @@
     for (const a of ATTRS) {
       const v = el.getAttribute && el.getAttribute(a);
       if (!v || el.dataset['i18n' + a.replace(/-./g, m => m[1].toUpperCase())] === v) continue;
-      const out = isAr ? translate(v) : (collecting ? (translate(v), null) : null);
+      const out = translating ? translate(v) : (collecting ? (translate(v), null) : null);
       if (out != null && out !== v) { el.setAttribute(a, out); el.dataset['i18n' + a.replace(/-./g, m => m[1].toUpperCase())] = out; }
     }
   }
@@ -235,20 +255,23 @@
     ].join('\n');
     document.head.appendChild(st);
   }
-  if (isAr) start();
+  if (lang === 'fr') document.documentElement.lang = 'fr';
+  if (translating) start();
 
-  /* ── Language switch button: <button data-lang-toggle></button> anywhere on the page ── */
+  /* ── Language buttons: <button data-set-lang="fr">Français</button>, or a <select data-lang-select> ── */
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-lang-toggle]');
-    if (b) setLang(isAr ? 'en' : 'ar');
+    const b = e.target.closest('[data-set-lang]');
+    if (b && b.dataset.setLang !== lang) setLang(b.dataset.setLang);
   });
-  // The button shows the OTHER language: "العربية" in English mode, "English" in Arabic mode
+  document.addEventListener('change', e => { if (e.target.matches('[data-lang-select]')) setLang(e.target.value); });
+  // Mark the language in use (aria-pressed on buttons, the chosen option in a select)
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-lang-label]').forEach(el => { el.textContent = isAr ? 'English' : 'العربية'; });
+    document.querySelectorAll('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
+    document.querySelectorAll('[data-lang-select]').forEach(s => { s.value = lang; });
   });
 
   root.KindSkinI18n = {
-    lang, isAr, locale, setLang, translate,
+    lang, isAr, locale, setLang, translate, LANGS, translating,
     // For building the dictionary: KindSkinI18n.startCollect(), use the site, then KindSkinI18n.missing()
     startCollect() { collecting = true; done = new WeakMap(); start(); walk(document.documentElement); },
     missing: () => Object.fromEntries(missing),

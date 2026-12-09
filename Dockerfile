@@ -14,7 +14,7 @@ COPY . .
 
 # 3. Build the styles into normal CSS files (css/app.css, css/index.css), so every browser,
 #    Safari on iPhone included, gets finished styles instead of building them while loading
-RUN node tools/build-css.mjs
+RUN node tools/build-css.mjs && node tools/build-dark-css.mjs
 
 # 4. Start the server (Cloud Run tells it which port to use)
 ENV NODE_ENV=production

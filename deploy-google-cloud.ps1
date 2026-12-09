@@ -47,7 +47,7 @@ $number = & gcloud projects describe $Project --format='value(projectNumber)'
 Run projects add-iam-policy-binding $Project --member="serviceAccount:$number-compute@developer.gserviceaccount.com" --role=roles/run.builder --condition=None --quiet --format=none
 
 Step '5/5 Building and uploading the website + server (3-5 minutes)'
-Run run deploy $Service --source . --region $Region --service-account $sa --allow-unauthenticated --max-instances 2 --memory 512Mi --quiet
+Run run deploy $Service --source . --region $Region --service-account $sa --allow-unauthenticated --max-instances 2 --memory 512Mi --cpu-boost --quiet
 
 $url = & gcloud run services describe $Service --region $Region --format='value(status.url)'
 Write-Host "`nKindSkin is online: $url" -ForegroundColor Green

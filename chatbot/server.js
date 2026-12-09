@@ -16,8 +16,10 @@
 
 import http from 'node:http';
 import path from 'node:path';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import worker from './worker.js';
 import { makeStores } from './store.js';
 
@@ -46,12 +48,20 @@ const fillInServerAddress = html => html.replace(/statsEndpoint:\s*''/, 'statsEn
 // Styles: the HTML files build their CSS in the browser with the Tailwind CDN (handy while editing).
 // When tools/build-css.mjs has made css/app.css and css/index.css (Google Cloud does this while
 // building, see Dockerfile), swap the CDN for that finished file: faster, and it works on every iPhone.
-const BUILT_CSS = {};
-for (const page of ['app', 'index']) {
-  try { BUILT_CSS[page + '.html'] = (await stat(path.join(SITE, 'css', page + '.css'))).mtimeMs.toFixed(0); } catch { /* not built: keep the CDN */ }
+// A built file older than the page or the scripts is out of date (it would be missing new styles,
+// like the home page preview's height), so then the CDN is used instead. Run tools/build-css.mjs to refresh it.
+async function newestSource(page) {
+  const files = [page + '.html', ...(await readdir(path.join(SITE, 'js'))).map(f => 'js/' + f)];
+  const times = await Promise.all(files.map(f => stat(path.join(SITE, f)).then(s => s.mtimeMs, () => 0)));
+  return Math.max(...times);
 }
-function useBuiltCss(html, rel) {
-  const version = BUILT_CSS[rel];
+async function builtCssVersion(page) {
+  try {
+    const built = (await stat(path.join(SITE, 'css', page + '.css'))).mtimeMs;
+    return built >= await newestSource(page) ? built.toFixed(0) : null;
+  } catch { return null; }   // not built: keep the CDN
+}
+function useBuiltCss(html, rel, version) {
   if (!version) return html;
   return html
     .replace(/<script src="https:\/\/cdn\.tailwindcss\.com[^"]*"><\/script>\s*<script>\s*tailwind\.config[\s\S]*?<\/script>/,
@@ -78,11 +88,27 @@ async function serveFile(req, res, pathname) {
     return res.end('Not found');
   }
   const ext = path.extname(rel);
-  if (ext === '.html') body = Buffer.from(useBuiltCss(fillInServerAddress(body.toString('utf8')), rel));
+  if (ext === '.html') body = Buffer.from(useBuiltCss(fillInServerAddress(body.toString('utf8')), rel, await builtCssVersion(rel.replace('.html', ''))));
   // Pages and the service worker: always check for a newer copy. Scripts/icons: keep for 5 minutes.
   const cache = ext === '.html' || rel === 'sw.js' || rel === 'manifest.json' ? 'no-cache' : 'public, max-age=300';
-  res.writeHead(200, { 'Content-Type': TYPES[ext], 'Content-Length': body.length, 'Cache-Control': cache, ...SECURITY_HEADERS });
+  // A "fingerprint" of the file. If the browser already has this exact copy, answer "not changed" (304)
+  // instead of sending it all again — like a teacher saying "you already have this worksheet".
+  const etag = '"' + createHash('sha1').update(body).digest('base64url').slice(0, 20) + '"';
+  const headers = { 'Content-Type': TYPES[ext], 'Cache-Control': cache, ETag: etag, Vary: 'Accept-Encoding', ...SECURITY_HEADERS };
+  if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
+  // Text files shrink to about a third when zipped (gzip), so they download much faster.
+  if (ext !== '.png' && ext !== '.webp' && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    body = zipped(etag, body);
+    headers['Content-Encoding'] = 'gzip';
+  }
+  res.writeHead(200, { ...headers, 'Content-Length': body.length });
   res.end(req.method === 'HEAD' ? undefined : body);
+}
+// Zip each file once and remember it (files don't change while the server runs).
+const ZIPPED = new Map();
+function zipped(etag, body) {
+  if (!ZIPPED.has(etag)) ZIPPED.set(etag, gzipSync(body));
+  return ZIPPED.get(etag);
 }
 
 function readBody(req) {

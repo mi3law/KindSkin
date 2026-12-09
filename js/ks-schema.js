@@ -44,23 +44,24 @@
       { label: 'Itching',                emoji: '✋', hint: 'Itchy or prickly sensations' }
     ],
     // valence: -1 = heavy feeling, +1 = protective feeling (used by the mood forecast)
+    // short: the name shown on the check-in chip (label is what gets saved, so don't change labels)
     emotions: [
       { label: 'Self-conscious',      emoji: '😳', valence: -1 },
-      { label: 'Avoiding Mirrors',    emoji: '🪞', valence: -1 },
-      { label: 'Social Discomfort',   emoji: '🫣', valence: -1 },
-      { label: 'Isolated',            emoji: '🌧️', valence: -1 },
-      { label: 'Anxious/Overwhelmed', emoji: '🌊', valence: -1 },
+      { label: 'Avoiding Mirrors',    short: 'Avoiding mirrors', emoji: '🪞', valence: -1 },
+      { label: 'Social Discomfort',   short: 'Awkward around people', emoji: '🫣', valence: -1 },
+      { label: 'Isolated',            short: 'Lonely', emoji: '🌧️', valence: -1 },
+      { label: 'Anxious/Overwhelmed', short: 'Anxious', emoji: '🌊', valence: -1 },
       { label: 'Frustrated',          emoji: '😤', valence: -1 },
       { label: 'Angry',               emoji: '😠', valence: -1 },
-      { label: 'Urge to Pick Skin',   emoji: '🤏', valence: -1 },
-      { label: 'Feeling Confident',   emoji: '🌤️', valence: 1 },
+      { label: 'Urge to Pick Skin',   short: 'Want to pick', emoji: '🤏', valence: -1 },
+      { label: 'Feeling Confident',   short: 'Confident', emoji: '🌤️', valence: 1 },
       { label: 'Hopeful',             emoji: '🌱', valence: 1 }
     ],
     // v2 fields store short ids.
     acneTypes: [
-      { id: 'comedonal',    label: 'Comedonal',    sub: 'Blackheads & whiteheads',                       emoji: '⚫' },
-      { id: 'inflammatory', label: 'Inflammatory', sub: 'Red bumps (papules) & pus-filled spots (pustules)', emoji: '🔴' },
-      { id: 'severe',       label: 'Severe',       sub: 'Deep, painful nodules or cysts',                 emoji: '🟣' }
+      { id: 'comedonal',    label: 'Clogged pores', sub: 'Blackheads & whiteheads',                      emoji: '⚫' },
+      { id: 'inflammatory', label: 'Red spots',    sub: 'Red or pus-filled bumps',                      emoji: '🔴' },
+      { id: 'severe',       label: 'Deep lumps',   sub: 'Painful, under the skin',                      emoji: '🟣' }
     ],
     severities: [
       { id: 'mild',     label: 'Mild',     dots: 1 },
@@ -303,6 +304,7 @@
       skinAreas: Object.fromEntries(TAXONOMY.skinAreas
         .map(a => [a.id, oneOf(p.skinAreas && p.skinAreas[a.id], TAXONOMY.skinAreaStates)]).filter(([, v]) => v)),
       sex: ['female', 'male', 'unspecified'].includes(p.sex) ? p.sex : 'unspecified',
+      birthYear: Number.isInteger(Number(p.birthYear)) && p.birthYear >= 1990 && p.birthYear <= 2020 ? Number(p.birthYear) : null,
       trackCycle: typeof p.trackCycle === 'boolean' ? p.trackCycle : null,
       cycleLength: clamp(Math.round(Number(p.cycleLength)) || 28, 21, 45),
       lastPeriodStart: isDateKey(p.lastPeriodStart) ? p.lastPeriodStart : null,
@@ -323,6 +325,11 @@
       setupDone: !!p.setupDone,
       demo: !!p.demo
     };
+  }
+
+  // Age in years from the birth year (about right — off by at most a few months). null if not given.
+  function ageOf(profile, today = new Date()) {
+    return profile && profile.birthYear ? today.getFullYear() - profile.birthYear : null;
   }
 
   // Hormonal-phase tracking is shown for female profiles (unless switched off),
@@ -375,6 +382,7 @@
       id: r.id || newId('cdlqi'),
       date: r.date,
       schoolWeek: r.schoolWeek !== false,
+      kind: r.kind === 'dlqi' ? 'dlqi' : 'cdlqi',   // teen CDLQI or adult DLQI (js/ks-cdlqi.js)
       answers,
       total: answers.reduce((a, b) => a + b, 0),
       createdAt: r.createdAt || Date.now(),
@@ -428,6 +436,6 @@
   return {
     SCHEMA_VERSION, KEYS, TAXONOMY, dates, isDateKey,
     normalizeEntry, normalizeProfile, normalizeEvent, normalizeLabPanel, normalizeCdlqi,
-    cycleEnabled, migrate
+    cycleEnabled, ageOf, migrate
   };
 });

@@ -19,7 +19,7 @@
 
   const Art = window.KindSkinArt;
   // Remembered per language: switching to Arabic shows the tour (and tab intros) again, in Arabic.
-  const LANG = window.KindSkinI18n && window.KindSkinI18n.isAr ? 'Ar' : '';
+  const LANG = ({ ar: 'Ar', fr: 'Fr' })[window.KindSkinI18n && window.KindSkinI18n.lang] || '';
   const DONE_KEY = 'kindSkinTourDone' + LANG, INTRO_KEY = 'kindSkinTabIntros' + LANG;
   const read = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? fb; } catch { return fb; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };

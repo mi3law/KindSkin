@@ -105,7 +105,7 @@
       if (e.code === 'not_logged_in') { write(KEYS.plan, {}); changed(); }   // offline: keep the last answer
     }
   }
-  const untilText = () => new Date(premiumUntil()).toLocaleDateString(ar() ? 'ar-KW' : 'en-GB', { day: 'numeric', month: 'long' });
+  const untilText = () => new Date(premiumUntil()).toLocaleDateString((root.KindSkinI18n && root.KindSkinI18n.locale) || 'en-GB', { day: 'numeric', month: 'long' });
 
   /* ── Sky chats ── */
   function usage() {

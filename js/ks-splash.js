@@ -71,16 +71,17 @@
       minis +
     '</div><p class="splash-name">KindSkin</p><p class="splash-tag">Skin &amp; mind, tracked kindly</p></div></div>');
 
-  // Hide once the page has loaded (at least ~2.6 s so it can play, at most 4.5 s).
+  // Hide once the page is ready (at least ~1.4 s so the heart can draw, at most 3 s).
   var splash = document.getElementById('splash'), start = Date.now(), gone = false;
-  var minTime = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 2600;
+  var minTime = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 1400;
   function hide() {
     if (gone) return;
     gone = true;
     splash.classList.add('splash-out');
     setTimeout(function () { splash.remove(); }, 600);
   }
-  window.addEventListener('load', function () { setTimeout(hide, Math.max(0, minTime - (Date.now() - start))); });
-  setTimeout(hide, 4500);
+  function ready() { setTimeout(hide, Math.max(0, minTime - (Date.now() - start))); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+  setTimeout(hide, 3000);
   splash.addEventListener('click', hide);
 })();

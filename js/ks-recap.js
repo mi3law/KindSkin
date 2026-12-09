@@ -6,6 +6,10 @@
    The last slide can download a picture with the main numbers
    and a graph, or open the full detailed report.
 
+   Each month has its own look (October = fall colours, falling leaves)
+   and Kumi wears that month's outfit from js/ks-wardrobe.js. After a
+   FINISHED month, the last slide lets you claim the outfit.
+
    app.html works out the numbers (recapData) and calls:
      KindSkinRecap.open(data, { onDetails })
    This file only shows them. Nothing is saved here.
@@ -15,7 +19,7 @@
 
   const Art = root.KindSkinArt;
   const I18n = root.KindSkinI18n;
-  const T = s => (I18n && I18n.isAr && I18n.translate(s)) || s;   // for text drawn into the picture
+  const T = s => (I18n && I18n.translating && I18n.translate(s)) || s;   // for text drawn into the picture
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // Older Safari (before iPhone iOS 16) can't draw rounded rectangles on a canvas: add it.
@@ -63,22 +67,25 @@
 
   // One slide per highlight. Slides with nothing to show are skipped.
   function slides(d) {
+    const W = root.KindSkinWardrobe, outfit = W && W.forMonth(d.month);
+    const dressed = (mood, opt = {}, cls) => kumi(mood, { ...opt, wear: outfit ? [outfit.id] : [] }, cls);
     const list = [];
-    list.push({ bg: 'linear-gradient(160deg,#FFE4EC,#F5E8FF 55%,#E0F2FE)', floats: '💗', html: `
-      ${kumi('happy', { wave: true })}
+    list.push({ bg: outfit ? outfit.bg : 'linear-gradient(160deg,#FFE4EC,#F5E8FF 55%,#E0F2FE)', floats: outfit ? outfit.floats : '💗', html: `
+      ${dressed('happy', { wave: true })}
+      ${outfit ? `<p class="ks-recap-rise mx-auto mt-1 w-fit rounded-full bg-white/70 px-3 py-1 text-xs font-extrabold text-slate-700"><span data-keep-emoji aria-hidden="true">${outfit.emoji}</span> ${esc(outfit.season)} edition</p>` : ''}
       <p class="ks-recap-rise mt-2 text-sm font-extrabold uppercase tracking-widest text-pink-500">${d.finished ? 'Month complete' : 'Your month so far'}</p>
       ${h(`Your ${esc(d.monthName)} recap`, 0.1)}
       ${p('Kumi put your month together. Tap Next to see how it went.')}` });
 
     list.push({ bg: 'linear-gradient(160deg,#E0F2FE,#EDE9FE)', floats: '⭐', html: `
-      ${kumi('wow', {}, 'h-28 w-36')}
+      ${dressed('wow', {}, 'h-28 w-36')}
       ${big(d.daysLogged)}
       ${h(d.daysLogged === 1 ? 'day you checked in' : 'days you checked in', 0.2)}
       ${d.streak > 1 ? p(`Your longest streak: ${d.streak} days in a row.`, 0.35) : ''}
       ${p(d.daysLogged >= 20 ? 'That’s amazing consistency!' : d.daysLogged >= 10 ? 'Nice work showing up for yourself.' : 'Every check-in helps KindSkin learn about you.', 0.5)}` });
 
     list.push({ bg: 'linear-gradient(160deg,#EDE9FE,#FCE7F3)', html: `
-      ${kumi('calm', {}, 'h-28 w-36')}
+      ${dressed('calm', {}, 'h-28 w-36')}
       ${h('Your stress this month')}
       <div class="mt-5 space-y-4">${bar('Average stress', d.avgStress, 10, 'linear-gradient(90deg,#c4b5fd,#8b5cf6)', 0.2)}</div>
       <div class="mt-4 grid gap-2">
@@ -88,7 +95,7 @@
 
     const trendLine = { better: 'Your skin got calmer as the month went on.', worse: 'Your skin had a tougher second half. That’s okay, it happens to everyone.', steady: 'Your skin stayed fairly steady.' }[d.trend];
     list.push({ bg: 'linear-gradient(160deg,#FCE7F3,#DCFCE7)', floats: '🌸', html: `
-      ${kumi(d.trend === 'worse' ? 'smile' : 'happy', {}, 'h-28 w-36')}
+      ${dressed(d.trend === 'worse' ? 'smile' : 'happy', {}, 'h-28 w-36')}
       ${h('Your skin')}
       <div class="mt-5 grid grid-cols-2 gap-3">
         <div class="ks-recap-pop rounded-3xl bg-emerald-50 px-3 py-4" style="animation-delay:.2s"><p class="text-4xl font-extrabold text-emerald-600" data-count="${d.calmDays}">0</p><p class="text-sm font-bold text-emerald-800">calm days</p></div>
@@ -100,7 +107,7 @@
     if (d.stressLink) {
       const linked = d.stressLink.high >= d.stressLink.calm + 0.5;
       list.push({ bg: 'linear-gradient(160deg,#FEF3C7,#FCE7F3)', html: `
-        ${kumi(linked ? 'wow' : 'smile', {}, 'h-28 w-36')}
+        ${dressed(linked ? 'wow' : 'smile', {}, 'h-28 w-36')}
         ${h('Stress and your skin')}
         <div class="mt-5 space-y-4">
           ${bar('Skin on stressful days', d.stressLink.high, 10, 'linear-gradient(90deg,#fda4af,#f43f5e)', 0.2)}
@@ -120,14 +127,14 @@
 
     if (d.events.length) {
       list.push({ bg: 'linear-gradient(160deg,#FEF3C7,#E0F2FE)', floats: '🎉', html: `
-        ${kumi('wink', {}, 'h-24 w-32')}
+        ${dressed('wink', {}, 'h-24 w-32')}
         ${h('Your big days')}
         <div class="mt-4 grid gap-2">${d.events.slice(0, 4).map((e, i) => chip(`${e.emoji} ${esc(e.dateText)}`, `${esc(e.title)}${e.skinAfter != null ? ` · skin after: ${e.skinAfter}/10` : ''}`, 0.2 + i * 0.12)).join('')}</div>` });
     }
 
     if (d.avgSleep != null || d.routine != null) {
       list.push({ bg: 'linear-gradient(160deg,#EDE9FE,#E0F2FE)', floats: '🌙', html: `
-        ${kumi('calm', {}, 'h-28 w-36')}
+        ${dressed('calm', {}, 'h-28 w-36')}
         ${h('Sleep & skincare')}
         <div class="mt-5 grid grid-cols-2 gap-3">
           ${d.avgSleep != null ? `<div class="ks-recap-pop rounded-3xl bg-white/80 px-3 py-4" style="animation-delay:.2s"><p class="text-4xl font-extrabold text-indigo-600">${d.avgSleep}h</p><p class="text-sm font-bold text-slate-700">average sleep</p></div>` : ''}
@@ -138,16 +145,23 @@
 
     if (d.moodCheck) {
       list.push({ bg: 'linear-gradient(160deg,#FCE7F3,#EDE9FE)', html: `
-        ${kumi('smile', {}, 'h-28 w-36')}
+        ${dressed('smile', {}, 'h-28 w-36')}
         ${h('Your Mood Check')}
         ${big(d.moodCheck.total, '<span class="text-3xl text-slate-400">/30</span>')}
         ${p(`${esc(d.moodCheck.band)}. Lower means your skin bothered you less.`, 0.4)}` });
     }
 
-    list.push({ bg: 'linear-gradient(160deg,#FFE4EC,#FEF3C7 50%,#DCFCE7)', floats: '💗', final: true, html: `
-      ${kumi('happy', { wave: true })}
+    const owned = outfit && W.owns(outfit.id);
+    const gift = !outfit ? ''
+      : !d.finished ? `<p class="ks-recap-rise mt-4 rounded-2xl bg-white/70 px-4 py-3 text-sm font-semibold text-slate-700" style="animation-delay:.3s">${outfit.emoji} Finish ${esc(d.monthName)} to unlock Kumi’s ${esc(outfit.name)}!</p>`
+      : `<div data-recap-gift class="ks-recap-rise mt-4" style="animation-delay:.3s">${owned
+        ? `<button type="button" data-recap="wardrobe" class="w-full rounded-full bg-white px-5 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-95">👗 Dress up Kumi</button>`
+        : `<button type="button" data-recap="claim" class="ks-recap-pop w-full rounded-full bg-gradient-to-r from-amber-400 to-pink-500 px-5 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:scale-[1.02] active:scale-95">🎁 Claim Kumi’s ${esc(outfit.name)}</button>`}</div>`;
+    list.push({ bg: outfit ? outfit.bg : 'linear-gradient(160deg,#FFE4EC,#FEF3C7 50%,#DCFCE7)', floats: outfit ? outfit.floats : '💗', final: true, html: `
+      ${dressed('happy', { wave: true })}
       ${h(d.finished ? `${esc(d.monthName)}: done!` : 'That’s your month so far!')}
       ${p('Be proud of every check-in. Kumi is!')}
+      ${gift}
       <div class="ks-recap-rise mt-6 grid gap-2" style="animation-delay:.4s">
         <button type="button" data-recap="download" class="w-full rounded-full bg-pink-500 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-pink-600 active:scale-95">⬇ Download my month as a picture</button>
         <button type="button" data-recap="details" class="w-full rounded-full bg-white px-5 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-95">See every detail</button>
@@ -251,6 +265,20 @@
     btn.disabled = false;
   }
 
+  // Claim this month's outfit: a little burst of confetti, then she's wearing it.
+  function claimOutfit(d, btn) {
+    const W = root.KindSkinWardrobe, outfit = W && W.forMonth(d.month);
+    if (!outfit || !W.claim(outfit.id)) return;
+    const slot = btn.closest('[data-recap-gift]');
+    slot.innerHTML = `
+      <p class="ks-recap-pop text-base font-extrabold text-slate-900">${outfit.emoji} It’s yours! Kumi is wearing her ${esc(outfit.name)}.</p>
+      <button type="button" data-recap="wardrobe" class="mt-3 w-full rounded-full bg-white px-5 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-95">👗 Open Kumi’s wardrobe</button>`;
+    const stage = slot.closest('.ks-recap-stage');
+    if (stage) stage.insertAdjacentHTML('beforeend', Array.from({ length: 12 }, (_, k) =>
+      `<span class="ks-recap-float text-2xl" style="left:${4 + k * 8}%;bottom:-2rem;animation-delay:${(k % 4) * 0.15}s;animation-iteration-count:1" aria-hidden="true" data-keep-emoji>${k % 2 ? '🎉' : outfit.emoji}</span>`).join(''));
+    if (I18n && I18n.rescan) I18n.rescan();
+  }
+
   /* ── The slideshow ── */
   let box = null, lastFocus = null;
   function close() {
@@ -292,7 +320,7 @@
       box.style.background = s.bg;
       box.querySelectorAll('.ks-recap-bars i').forEach((bar, j) => { bar.style.width = j <= at ? '100%' : '0'; });
       stage.innerHTML = `<div class="ks-recap-slide${back ? ' back' : ''}">${s.html}</div>` +
-        (s.floats ? Array.from({ length: 7 }, (_, k) => `<span class="ks-recap-float text-2xl" style="left:${8 + k * 13}%;bottom:-2rem;animation-delay:${k * 0.45}s" aria-hidden="true">${s.floats}</span>`).join('') : '');
+        (s.floats ? Array.from({ length: 7 }, (_, k) => `<span class="ks-recap-float text-2xl" style="left:${8 + k * 13}%;bottom:-2rem;animation-delay:${k * 0.45}s" aria-hidden="true" data-keep-emoji>${s.floats}</span>`).join('') : '');
       // Numbers count up from 0
       stage.querySelectorAll('[data-count]').forEach(el => {
         const end = Number(el.dataset.count), t0 = performance.now();
@@ -314,6 +342,8 @@
       if (a === 'next') { if (list[at].final) close(); else show(at + 1); }
       if (a === 'download') download(d, b);
       if (a === 'details') { close(); if (onDetails) onDetails(); }
+      if (a === 'claim') claimOutfit(d, b);
+      if (a === 'wardrobe') { close(); if (root.KindSkinWardrobe) root.KindSkinWardrobe.open(); }
     });
     // Swipe left/right on phones
     let x0 = null;

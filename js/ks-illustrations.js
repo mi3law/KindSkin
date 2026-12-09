@@ -47,7 +47,8 @@
   /* ════════════════════════════════════════════════════════════
      KUMI — draw her anywhere: kumi(centerX, centerY, size, mood, options)
        mood: smile · happy · calm · worried · sad · wow · wink
-       options: { fill, wave: true (right arm up), sprout: false, bow: false, blush, girl }
+       options: { fill, wave: true (right arm up), sprout: false, bow: false, blush, girl, wear: ['oct'] }
+       wear: clothes from js/ks-wardrobe.js. Left out → she wears what was picked in Kumi's wardrobe.
        girl: lashes are only drawn on girl characters. Kumi is a girl, so it's
              on by default. A character drawn with bow: false (a friend) is
              not a girl unless you also pass girl: true.
@@ -58,6 +59,12 @@
     const fill = opt.fill || '#FFC6D3', deep = opt.deep || '#FDA4B8';
     const X = v => (cx + v * s).toFixed(1), Y = v => (cy + v * s).toFixed(1), S = v => (v * s).toFixed(2);
     const girl = opt.girl ?? opt.bow !== false;
+    // Clothes (js/ks-wardrobe.js). Only Kumi herself dresses up, not her friends in other colours, and
+    // hats are skipped when the scene already gives her something on her head (sprout: false).
+    const W = root.KindSkinWardrobe;
+    const wear = !W ? [] : (opt.wear || (opt.fill || opt.bow === false ? [] : W.worn())).filter(id => !(opt.sprout === false && W.layerOf(id) === 'head'));
+    const hat = !!W && wear.some(W.hidesSprout);
+    const dress = layer => wear.filter(id => W.layerOf(id) === layer).map(id => W.draw(id, { X, Y, S })).join('');
     const side = x => (x < 0 ? -1 : 1);   // which way the lashes flick: outwards
     const lash = d => (girl ? `<path d="${d}" stroke="${INK}" stroke-width="${S(1.7)}" fill="none" stroke-linecap="round"/>` : '');
     const eyeOpen = (x) => { const o = side(x);
@@ -89,7 +96,7 @@
     const armR = opt.wave
       ? `<ellipse cx="${X(36)}" cy="${Y(-14)}" rx="${S(5.5)}" ry="${S(9)}" transform="rotate(28 ${X(36)} ${Y(-14)})" fill="${fill}"/>`
       : `<ellipse cx="${X(33)}" cy="${Y(12)}" rx="${S(5.5)}" ry="${S(8)}" transform="rotate(-22 ${X(33)} ${Y(12)})" fill="${fill}"/>`;
-    const sprout = opt.sprout === false ? '' : `
+    const sprout = opt.sprout === false || hat ? '' : `
       <path d="M${X(0)} ${Y(-30)} q${S(-1)} ${S(-8)} ${S(3)} ${S(-12)}" stroke="#34D399" stroke-width="${S(2.6)}" fill="none" stroke-linecap="round"/>
       <path d="M${X(1)} ${Y(-36)} q${S(-9)} ${S(-3)} ${S(-10)} ${S(-10)} q${S(8)} ${S(0)} ${S(10)} ${S(10)}z" fill="#6EE7B7"/>
       ${heart(X(4), Y(-45), S(0.6), '#FB7185')}`;
@@ -101,14 +108,16 @@
       <path d="M${X(0)} ${Y(-30)} C${X(22)} ${Y(-30)} ${X(35)} ${Y(-14)} ${X(34)} ${Y(4)} C${X(33)} ${Y(22)} ${X(19)} ${Y(31)} ${X(0)} ${Y(31)} C${X(-19)} ${Y(31)} ${X(-33)} ${Y(22)} ${X(-34)} ${Y(4)} C${X(-35)} ${Y(-14)} ${X(-22)} ${Y(-30)} ${X(0)} ${Y(-30)} Z" fill="${fill}"/>
       <ellipse cx="${X(0)}" cy="${Y(21)}" rx="${S(20)}" ry="${S(8)}" fill="#fff" opacity=".28"/>
       <ellipse cx="${X(-15)}" cy="${Y(-17)}" rx="${S(8)}" ry="${S(4.6)}" transform="rotate(-28 ${X(-15)} ${Y(-17)})" fill="#fff" opacity=".6"/>
+      ${dress('neck')}
       ${sprout}
-      ${opt.bow === false ? '' : `<g>
+      ${opt.bow === false || hat ? '' : `<g>
         <path d="M${X(19)} ${Y(-24)} l${S(-8)} ${S(-6)} q${S(-2)} ${S(5)} ${S(1)} ${S(10)} z" fill="#F472B6"/>
         <path d="M${X(19)} ${Y(-24)} l${S(8)} ${S(-7)} q${S(3)} ${S(6)} ${S(-1)} ${S(11)} z" fill="#F472B6"/>
         <circle cx="${X(19)}" cy="${Y(-24)}" r="${S(2.6)}" fill="#EC4899"/></g>`}
       <circle cx="${X(-20)}" cy="${Y(-6)}" r="${S(1.7)}" fill="#FB9AB0"/><circle cx="${X(21)}" cy="${Y(-9)}" r="${S(1.4)}" fill="#FB9AB0"/>
       <ellipse cx="${X(-19)}" cy="${Y(9)}" rx="${S(6.5)}" ry="${S(3.8)}" fill="#FB7185" opacity="${opt.blush || 0.42}"/><ellipse cx="${X(19)}" cy="${Y(9)}" rx="${S(6.5)}" ry="${S(3.8)}" fill="#FB7185" opacity="${opt.blush || 0.42}"/>
       ${brows}${eyes}${mouth}${tear}
+      ${dress('face')}${dress('head')}${dress('hair')}
     </g>`;
   }
 

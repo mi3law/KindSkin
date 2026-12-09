@@ -6,6 +6,7 @@
 
      KindSkinCharts.mountCortisol(el)          interactive "how stress reaches your skin"
      KindSkinCharts.seriesPanel(el, options)   stacked line charts with one shared date axis
+     KindSkinCharts.dayStrip(el, options)      bars + coloured skin squares, one column per day
      KindSkinCharts.scatterPanel(el, options)  dot chart: one thing vs another, with a trend line
      KindSkinCharts.pearson(pairs)             correlation r (−1 … +1)
 
@@ -189,6 +190,91 @@
   }
 
   /* ════════════════════════════════════════════════════════════
+     1b · DAY STRIP: the easy-to-scan chart on the Patterns tab
+     Top row: one bar per day (stress, sleep…). Bottom row: one coloured
+     square per day for skin (green calm, yellow mild, red flaring).
+     Read it by eye: do tall bars sit above red squares?
+     options = {
+       dates, xLabel, tipTitle, ariaLabel,
+       factor: { label, color, values, min, max, fmt },
+       skin:   { label, values }            (values 1–10)
+     }
+     ════════════════════════════════════════════════════════════ */
+  const SKIN_TONES = [
+    { upTo: 3,  color: '#34D399', word: 'Calm' },
+    { upTo: 6,  color: '#FBBF24', word: 'Mild' },
+    { upTo: 10, color: '#F43F5E', word: 'Flaring' }
+  ];
+  const skinTone = v => SKIN_TONES.find(t => v <= t.upTo) || SKIN_TONES[2];
+
+  function dayStrip(el, o) {
+    el.style.position = 'relative';
+    const tip = tooltip(el);
+    let geo = null, active = -1;
+
+    function draw(W) {
+      const n = o.dates.length, padL = 4, padR = 4, labelH = 20, barH = W < 420 ? 64 : 80, gap = 14, axisH = 22;
+      const plotW = W - padL - padR, step = plotW / Math.max(1, n);
+      const xAt = i => padL + step * (i + 0.5);
+      const barW = clamp(step * 0.62, 2, 18), tile = clamp(step * 0.78, 3, 22);
+      const barTop = labelH, barBottom = barTop + barH;
+      const skinTop = barBottom + gap + labelH, H = skinTop + tile + 8 + axisH;
+      const f = o.factor;
+      let svg = '<g class="ks-hl"></g>';
+      // Row 1 · the factor as bars
+      svg += text(padL, 13, f.label, `font-size="12" font-weight="800" fill="${INK}" class="ks-ink"`);
+      svg += `<line x1="${padL}" x2="${W - padR}" y1="${barBottom}" y2="${barBottom}" stroke="${AXIS}" stroke-width="1"/>`;
+      f.values.forEach((v, i) => {
+        if (v == null) { svg += `<circle cx="${xAt(i)}" cy="${barBottom - 2}" r="1.5" fill="${AXIS}"/>`; return; }
+        const h = Math.max(3, ((clamp(v, f.min, f.max) - f.min) / (f.max - f.min)) * barH);
+        svg += `<rect x="${xAt(i) - barW / 2}" y="${barBottom - h}" width="${barW}" height="${h}" rx="${Math.min(4, barW / 2)}" fill="${f.color}" opacity=".85"/>`;
+      });
+      // Row 2 · skin as coloured squares
+      svg += text(padL, skinTop - 7, o.skin.label, `font-size="12" font-weight="800" fill="${INK}" class="ks-ink"`);
+      o.skin.values.forEach((v, i) => {
+        const x = xAt(i) - tile / 2, r = Math.min(6, tile / 3);
+        svg += v == null
+          ? `<rect x="${x + 0.5}" y="${skinTop + 0.5}" width="${tile - 1}" height="${tile - 1}" rx="${r}" fill="none" stroke="${AXIS}" stroke-dasharray="2 2"/>`
+          : `<rect x="${x}" y="${skinTop}" width="${tile}" height="${tile}" rx="${r}" fill="${skinTone(v).color}"/>`;
+      });
+      // Dates: about one every 70px
+      const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotW / 70))));
+      o.dates.forEach((k, i) => { if ((i % every === 0 && n - 1 - i >= every * 0.7) || i === n - 1) svg += text(xAt(i), H - 6, o.xLabel(k), `text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" font-size="10"`); });
+      el.querySelector(':scope > svg')?.remove();
+      el.insertAdjacentHTML('afterbegin', `<svg class="ks-strip" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${esc(o.ariaLabel || 'Day by day chart')}" style="display:block;outline:none;touch-action:pan-y">${svg}</svg>`);
+      geo = { n, xAt, step, padL, top: barTop - 4, bottom: skinTop + tile + 4 };
+      if (active >= 0) focus(active);
+    }
+
+    function focus(i) {
+      if (!geo || !geo.n) return;
+      active = clamp(i, 0, geo.n - 1);
+      const x = geo.xAt(active), w = Math.max(6, geo.step);
+      el.querySelector('.ks-hl').innerHTML = `<rect x="${x - w / 2}" y="${geo.top}" width="${w}" height="${geo.bottom - geo.top}" rx="${Math.min(8, w / 2)}" fill="#94a3b8" opacity=".16"/>`;
+      const fv = o.factor.values[active], sv = o.skin.values[active];
+      tip.show(x, geo.top, o.tipTitle(o.dates[active]), [
+        { value: fv == null ? '—' : o.factor.fmt(fv), label: o.factor.label, color: o.factor.color },
+        { value: sv == null ? '—' : skinTone(sv).word, label: o.skin.label, color: sv == null ? AXIS : skinTone(sv).color }
+      ]);
+    }
+    function clear() { active = -1; const hl = el.querySelector('.ks-hl'); if (hl) hl.innerHTML = ''; tip.hide(); }
+    const indexFromEvent = e => Math.floor((e.clientX - el.getBoundingClientRect().left - geo.padL) / geo.step);
+
+    if (!el._ksBound) {
+      el._ksBound = true;
+      el.addEventListener('pointermove', e => { if (geo) focus(indexFromEvent(e)); });
+      el.addEventListener('pointerdown', e => { if (geo) focus(indexFromEvent(e)); });
+      el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') clear(); });
+      el.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); focus((active < 0 ? geo.n - 1 : active) + (e.key === 'ArrowRight' ? 1 : -1)); }
+        if (e.key === 'Escape') clear();
+      });
+      el.addEventListener('focusout', clear);
+    }
+    autoSize(el, draw);
+  }
+
+  /* ════════════════════════════════════════════════════════════
      2 · SCATTER: does one thing go up when the other does?
      options = { points: [{ x, y, title }], xLabel, yLabel, xMin, xMax, yMin, yMax,
                  xTicks, yTicks, xFmt, yFmt, color }
@@ -262,14 +348,14 @@
   const STAGES = [
     { t: 0,  emoji: '⚡', title: 'Stress hits', when: 'Hour 0',
       body: 'A test, an argument, a packed day. Your brain’s alarm system switches on.' },
-    { t: 3,  emoji: '🧪', title: 'Cortisol rises', when: 'Minutes to hours',
-      body: 'Stress hormones like cortisol and CRH climb. They attach to receptors in your skin and can change how oil glands make oil (Branisteanu et al., 2022, NIH PMC).' },
+    { t: 3,  emoji: '🧪', title: 'Stress hormones rise', when: 'Minutes to hours',
+      body: 'Your body makes stress hormones, like cortisol. They tell your skin to make more oil.' },
     { t: 15, emoji: '💧', title: 'Oil glands speed up', when: 'About a day',
-      body: 'Glands make more oil (sebum). Extra oil plus dead skin cells can block pores.' },
+      body: 'Extra oil plus dead skin cells can block pores.' },
     { t: 46, emoji: '🔥', title: 'Inflammation builds', when: '1–3 days',
-      body: 'Blocked pores get irritated and red. This delay is why a flare often shows up a day or two after the stressful moment, not during it.' },
+      body: 'Blocked pores get red and sore. That’s why spots often show up a day or two after the stress, not during it.' },
     { t: 84, emoji: '🌤️', title: 'Settling down', when: '3–4 days',
-      body: 'Levels drift back to normal. Sleep, calm breaks and gentle skincare help this part go faster.' }
+      body: 'Things go back to normal. Sleep, calm breaks and gentle skincare help.' }
   ];
 
   function cortisolModel(stress, sleep, calm) {
@@ -300,9 +386,9 @@
     const st = { stress: 7, sleep: false, calm: false, stage: 1 };
     const id = 'ksc' + Math.random().toString(36).slice(2, 7);
     const SERIES = [
-      { key: 'cortisol', label: 'Cortisol (stress hormone)', color: COLORS.cortisol },
+      { key: 'cortisol', label: 'Stress hormone', color: COLORS.cortisol },
       { key: 'oil', label: 'Skin oil', color: COLORS.oil },
-      { key: 'flare', label: 'Redness & flare risk', color: COLORS.flare }
+      { key: 'flare', label: 'Breakout risk', color: COLORS.flare }
     ];
     el.innerHTML = `
       <div class="ksc grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
@@ -334,7 +420,7 @@
           <div class="ksc-readout grid grid-cols-2 gap-2"></div>
         </div>
       </div>
-      <p class="mt-4 text-[11px] leading-relaxed text-slate-400">An illustration of what research describes, not a measurement — every body is different. Based on <a class="underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8753972/" target="_blank" rel="noopener">Branisteanu et al., 2022</a> and <a class="underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10773853/" target="_blank" rel="noopener">Jin et al., 2023</a> (NIH PubMed Central) on stress hormones and oil glands, and <a class="underline" href="https://www.niams.nih.gov/health-topics/acne" target="_blank" rel="noopener">NIAMS</a>, which lists stress as something that can make acne worse.</p>`;
+      <p class="mt-4 text-[11px] leading-relaxed text-slate-400">A drawing of what research says, not a measurement. Sources: <a class="underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8753972/" target="_blank" rel="noopener">Branisteanu 2022</a> · <a class="underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10773853/" target="_blank" rel="noopener">Jin 2023</a> · <a class="underline" href="https://www.niams.nih.gov/health-topics/acne" target="_blank" rel="noopener">NIAMS</a></p>`;
 
     const chart = el.querySelector('.ksc-chart');
     chart.style.position = 'relative';
@@ -388,8 +474,8 @@
       el.querySelector('.ksc-sv').textContent = `${st.stress}/10`;
       const flarePk = model.peaks.flare, saved = Math.round(base.peaks.flare.flare - flarePk.flare);
       el.querySelector('.ksc-readout').innerHTML = `
-        <div class="rounded-2xl border border-slate-200 bg-white p-3"><p class="text-[11px] font-bold text-slate-500">Flare risk peaks</p><p class="mt-0.5 text-xl font-extrabold text-slate-900">~${Math.round(flarePk.t / 12) * 12}h</p><p class="text-[11px] text-slate-500">after the stress</p></div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-3"><p class="text-[11px] font-bold text-slate-500">Flare risk</p><p class="mt-0.5 text-xl font-extrabold text-slate-900">${Math.round(flarePk.flare)}<span class="text-sm font-bold text-slate-400">/100</span></p><p class="text-[11px] ${saved > 0 ? 'font-bold text-emerald-600' : 'text-slate-500'}">${saved > 0 ? `${saved} lower with helpers` : 'try a helper ↑'}</p></div>`;
+        <div class="rounded-2xl border border-slate-200 bg-white p-3"><p class="text-[11px] font-bold text-slate-500">Skin reacts</p><p class="mt-0.5 text-lg font-extrabold text-slate-900">${flarePk.t < 36 ? 'Next day' : flarePk.t < 60 ? '2 days later' : '3 days later'}</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-3"><p class="text-[11px] font-bold text-slate-500">Breakout risk</p><p class="mt-0.5 text-lg font-extrabold ${flarePk.flare >= 55 ? 'text-rose-600' : flarePk.flare >= 30 ? 'text-amber-600' : 'text-emerald-600'}">${flarePk.flare >= 55 ? 'High' : flarePk.flare >= 30 ? 'Medium' : 'Low'}</p><p class="text-[11px] ${saved > 0 ? 'font-bold text-emerald-600' : 'text-slate-500'}">${saved > 0 ? 'Lower with helpers ✓' : 'Try a helper ↑'}</p></div>`;
       el.querySelectorAll('.ksc-stage').forEach((b, i) => {
         const on = i === st.stage;
         b.setAttribute('aria-pressed', String(on));
@@ -409,5 +495,5 @@
     update();
   }
 
-  root.KindSkinCharts = { COLORS, pearson, seriesPanel, scatterPanel, mountCortisol, round1 };
+  root.KindSkinCharts = { COLORS, SKIN_TONES, skinTone, pearson, seriesPanel, dayStrip, scatterPanel, mountCortisol, round1 };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
