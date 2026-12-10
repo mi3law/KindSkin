@@ -63,17 +63,25 @@ $null = & gcloud iam workload-identity-pools describe github --location=global 2
 if ($LASTEXITCODE -ne 0) {
   Run iam workload-identity-pools create github --location=global --display-name='GitHub'
 }
+# The ID card must say: this repo AND this branch. Anything else is turned away at the door.
+$trust = @(
+  '--location=global', '--workload-identity-pool=github',
+  "--attribute-mapping=google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref",
+  "--attribute-condition=assertion.repository=='$Repo' && assertion.ref=='refs/heads/$Branch'"
+)
 $null = & gcloud iam workload-identity-pools providers describe kindskin-repo --location=global --workload-identity-pool=github 2>$null
 if ($LASTEXITCODE -ne 0) {
-  Run iam workload-identity-pools providers create-oidc kindskin-repo `
-    --location=global --workload-identity-pool=github --display-name='KindSkin repo' `
-    --issuer-uri='https://token.actions.githubusercontent.com' `
-    --attribute-mapping='google.subject=assertion.sub,attribute.repository=assertion.repository' `
-    --attribute-condition="assertion.repository=='$Repo'"
-} else { Write-Host 'Already set up.' }
+  Run iam workload-identity-pools providers create-oidc kindskin-repo @trust `
+    --display-name='KindSkin repo' --issuer-uri='https://token.actions.githubusercontent.com'
+} else {
+  Run iam workload-identity-pools providers update-oidc kindskin-repo @trust
+}
 
 Step "4/4 Only $Repo, $Branch branch, may use the robot account"
-$principal = "principal://iam.googleapis.com/projects/$number/locations/global/workloadIdentityPools/github/subject/repo:${Repo}:ref:refs/heads/$Branch"
+$principal = "principalSet://iam.googleapis.com/projects/$number/locations/global/workloadIdentityPools/github/attribute.repository/$Repo"
 Run iam service-accounts add-iam-policy-binding $deployer --member=$principal --role=roles/iam.workloadIdentityUser --quiet --format=none
+# Remove the old rule from the first version of this script (it never matched GitHub's ID cards)
+$old = "principal://iam.googleapis.com/projects/$number/locations/global/workloadIdentityPools/github/subject/repo:${Repo}:ref:refs/heads/$Branch"
+$null = & gcloud iam service-accounts remove-iam-policy-binding $deployer --member=$old --role=roles/iam.workloadIdentityUser --quiet --format=none 2>$null
 
 Write-Host "`nDone! Push to $Branch and watch it deploy: https://github.com/$Repo/actions" -ForegroundColor Green
