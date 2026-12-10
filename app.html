@@ -9,12 +9,13 @@
 <!-- Add to Home Screen (works like an app on iPhone, Android and computers) -->
 <meta name="theme-color" content="#F9A8D4" />
 <!-- Light or dark mode: colours in css/dark.css (made by tools/build-dark-css.mjs), switch in the app menu.
-     Not chosen yet → follow the phone or laptop's own setting. Runs first, so the page never flashes white. -->
+     Everyone starts in light mode. Dark mode is an option once you're signed in (kindSkinAccount).
+     Runs first, so the page never flashes. -->
 <link rel="stylesheet" href="css/dark.css?v=4.43" />
 <script>
   try {
-    var ksTheme = localStorage.getItem('kindSkinTheme');
-    if (ksTheme === 'dark' || (!ksTheme && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
+    var ksSignedIn = !!(JSON.parse(localStorage.getItem('kindSkinAccount') || 'null') || {}).token;
+    if (ksSignedIn && localStorage.getItem('kindSkinTheme') === 'dark') {
       document.documentElement.classList.add('dark');
       document.querySelector('meta[name="theme-color"]').content = '#15121c';
     }
@@ -277,7 +278,7 @@
             <button type="button" role="menuitem" data-set-lang="ar" class="chip !px-3 !py-1.5 !text-xs" lang="ar">العربية</button>
             <button type="button" role="menuitem" data-set-lang="fr" class="chip !px-3 !py-1.5 !text-xs" lang="fr">Français</button>
           </div>
-          <button type="button" role="menuitem" data-action="toggle-theme" class="menu-item" id="themeToggle">🌙 Dark mode</button>
+          <button type="button" role="menuitem" data-action="toggle-theme" class="menu-item hidden" id="themeToggle">🌙 Dark mode</button>
           <button type="button" role="menuitem" data-action="open-recap" class="menu-item">My monthly recap</button>
           <button type="button" role="menuitem" data-action="open-wardrobe" class="menu-item">Kumi’s wardrobe</button>
           <button type="button" role="menuitem" data-tour-start class="menu-item">Take the tour</button>
@@ -3802,16 +3803,28 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Light / dark mode (the colours are in css/dark.css). The choice is saved on this device.
+  // Light / dark mode (the colours are in css/dark.css).
+  // Everyone starts in light mode. Once signed in, the menu shows a Dark mode button,
+  // and the choice is saved in their account (so it follows them to other devices).
+  const signedIn = () => !!(window.KindSkinAccount && KindSkinAccount.loggedIn && KindSkinAccount.loggedIn());
   function setTheme(dark) {
-    document.documentElement.classList.toggle('dark', dark);
+    if (!signedIn()) dark = false;
     try { localStorage.setItem('kindSkinTheme', dark ? 'dark' : 'light'); } catch { /* storage blocked */ }
+    applyTheme();
+  }
+  function applyTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem('kindSkinTheme'); } catch { /* storage blocked */ }
+    const dark = signedIn() && saved === 'dark';
+    document.documentElement.classList.toggle('dark', dark);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = dark ? '#15121c' : '#F9A8D4';
-    themeLabel();
+    const b = $('#themeToggle');
+    if (b) { b.classList.toggle('hidden', !signedIn()); b.textContent = dark ? '☀️ Light mode' : '🌙 Dark mode'; }
   }
-  const themeLabel = () => { const b = $('#themeToggle'); if (b) b.textContent = document.documentElement.classList.contains('dark') ? '☀️ Light mode' : '🌙 Dark mode'; };
-  themeLabel();
+  applyTheme();
+  window.addEventListener('kindskin:account', applyTheme);   // signed in or out
+  window.addEventListener('kindskin:synced', applyTheme);    // their saved choice arrived from the account
 
   // Jump straight to today's check-in from anywhere in the app.
   function goToCheckIn() {
