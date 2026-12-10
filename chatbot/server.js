@@ -58,6 +58,9 @@ async function newestSource(page) {
 async function builtCssVersion(page) {
   try {
     const built = (await stat(path.join(SITE, 'css', page + '.css'))).mtimeMs;
+    // Online (Google Cloud) the CSS is always built fresh by the Dockerfile, so trust it.
+    // (Comparing file times there fails: the uploaded files keep this computer's clock.)
+    if (process.env.NODE_ENV === 'production') return built.toFixed(0);
     return built >= await newestSource(page) ? built.toFixed(0) : null;
   } catch { return null; }   // not built: keep the CDN
 }
