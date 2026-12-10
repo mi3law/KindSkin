@@ -1,0 +1,62 @@
+# Automatic deploy: every time the main branch on GitHub changes, GitHub
+# builds KindSkin and puts the newest version online on Google Cloud Run.
+# It does the same job as running deploy-google-cloud.ps1 by hand.
+#
+# Watch it run: GitHub repo -> "Actions" tab.
+# One-time setup (lets GitHub log in to Google Cloud): setup-auto-deploy.ps1
+
+name: Deploy to Google Cloud
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab, to deploy by hand
+
+# If you push twice quickly, finish one deploy before starting the next.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: kindskin-uas-2026
+  REGION: me-central1
+  SERVICE: kindskin
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # lets GitHub prove to Google "I am the KindSkin repo" (no passwords stored)
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Log in to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1055437778374/locations/global/workloadIdentityPools/github/providers/kindskin-repo
+          service_account: github-deployer@kindskin-uas-2026.iam.gserviceaccount.com
+
+      - name: Install the gcloud tool
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and put online (3-5 minutes)
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --project "$PROJECT_ID" \
+            --region "$REGION" \
+            --source . \
+            --service-account "kindskin-server@$PROJECT_ID.iam.gserviceaccount.com" \
+            --max-instances 2 \
+            --memory 512Mi \
+            --cpu-boost \
+            --quiet
+
+      - name: Show the live link
+        run: |
+          url=$(gcloud run services describe "$SERVICE" --project "$PROJECT_ID" --region "$REGION" --format='value(status.url)')
+          echo "KindSkin is online: $url"
+          echo "### KindSkin is online: $url" >> "$GITHUB_STEP_SUMMARY"

@@ -30,6 +30,7 @@ Works on phones and laptops. On a phone, use **Add to Home Screen** to install i
 | `chatbot/server.js` | The server on **Google Cloud Run**: sends out the website and runs accounts, saved data and counters |
 | `chatbot/store.js` | Saves data in **Firestore**, Google's database (region: Doha, `me-central1`) |
 | `deploy-google-cloud.ps1` | Puts the newest version online with one command |
+| `.github/workflows/deploy.yml` | Puts the newest version online automatically on every push to `main` |
 
 Full guide: [`docs/INTEGRATION.md`](docs/INTEGRATION.md).
 
@@ -42,6 +43,10 @@ node chatbot/server.js
 Then open http://localhost:8080. Data is kept in memory while testing.
 
 ## Update the live site
+
+**Automatic:** push to the `main` branch on GitHub and the site updates by itself in about 5 minutes. Watch it in the repo's **Actions** tab ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). One-time setup: `setup-auto-deploy.ps1`.
+
+**By hand** (still works):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File deploy-google-cloud.ps1 -Project kindskin-uas-2026
